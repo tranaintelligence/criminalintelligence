@@ -1,5 +1,17 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-04] - Widescreen Situational Video Theater & Expanded Curated Section Examples
+
+### Changes
+1. **Added Curated Stories for Initial & Top-Listed Converter Sections (`src/lib/converter-illustrations.ts`)**:
+   - Added full curated 3-scene real-world illustrations specifically for top-of-list API converter rows (`IPC 34 ➔ BNS 3` lookout common-intention story, `IPC 141/147/149 ➔ BNS 189–191` unlawful assembly & rioting, `IPC 279 ➔ BNS 281`, `IPC 300 ➔ BNS 101`, `IPC 304A ➔ BNS 106` hit-and-run vs reporting, `IPC 405 ➔ BNS 316` watchmaker breach of trust, `CrPC 41 ➔ BNSS 35` warrantless arrest 7-year test, `IEA 61 ➔ BSA 56` best-evidence sale deed) plus dedicated example generators for extortion, robbery/dacoity, defamation, criminal intimidation, trespass, forgery, anticipatory bail, and HC quashing.
+   - Removed generic placeholder wording in fallback builder so every section displays concrete real-world statutory context.
+
+2. **Upgraded Video Player to Widescreen Full-Text Layout (`src/components/ConverterPixelExplainer.tsx`)**:
+   - Converted the split-column player into a full-width widescreen 16-bit cinema stage (`max-w-4xl mx-auto` stage floor + dialogue cards + non-truncated **Scene Subtitle** box) so dialogue bubbles and narration never cramp or truncate on iPad or laptop widths.
+   - Added a full-width synchronized **Situation Story & Legal Takeaways** breakdown card cleanly below the video scrubber (`grid-cols-1 md:grid-cols-2 gap-4`).
+
+
 ## [2026-12-04] - Replaced Converter Video With Real-World Situational Illustration Storyboard
 
 ### Changes
