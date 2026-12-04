@@ -14,6 +14,7 @@ import {
   PixelOppositionAvatar,
   PixelDefenseAvatar,
 } from "@/components/CourtroomPixelScene";
+import { STUDY_DOMAINS } from "@/lib/student-study-domains";
 
 export const Route = createFileRoute("/_authenticated/student/")({
   head: () => ({
@@ -343,7 +344,7 @@ function StudentOverviewPage() {
                   <GraduationCap className="h-5 w-5" />
                 </div>
                 <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 font-bold tracking-wider shadow-sm">
-                  Academic Hub
+                  16 Legal Domains
                 </span>
               </div>
 
@@ -352,15 +353,15 @@ function StudentOverviewPage() {
               </h3>
 
               <p className="text-xs text-neutral-300 leading-relaxed font-light">
-                Master criminal jurisprudence with 60-second timed MCQ drills, Bare Act AI conceptual explainer, daily moot court challenges, and 4 structured exam revision cheat-sheets.
+                Master 16 legal disciplines — Criminal, Constitutional, Civil, Administrative, Family, IP, Tax, Banking/IBC, Cyber, International & Law Structures — with timed MCQs, explainers & revision guides.
               </p>
 
               <div className="flex flex-wrap gap-1.5 pt-1">
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
-                  Timed MCQs
+                  16 Domains
                 </span>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
-                  AI Explainer
+                  Timed MCQs
                 </span>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
                   Revision Guides
@@ -369,10 +370,38 @@ function StudentOverviewPage() {
             </div>
 
             <div className="mt-6 pt-3.5 border-t border-emerald-500/20 flex items-center justify-between text-xs font-mono font-bold text-emerald-300 group-hover:text-emerald-200">
-              <span>Open Study Centre</span>
+              <span>Explore 16 Domains</span>
               <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
             </div>
           </Link>
+        </div>
+
+        {/* Clean Quick-Jump Strip across all 16 Study Centre Legal Disciplines */}
+        <div className="rounded-2xl bg-black/55 border border-emerald-500/20 p-4 md:p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-300 font-bold flex items-center gap-2">
+              <GraduationCap className="h-3.5 w-3.5" />
+              <span>Study Centre — Direct Subject Jump (16 Domains)</span>
+            </span>
+            <Link
+              to="/student/study"
+              className="text-[11px] font-mono text-neutral-400 hover:text-emerald-300 transition-colors"
+            >
+              Open Full Directory →
+            </Link>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {STUDY_DOMAINS.map((dom) => (
+              <Link
+                key={dom.id}
+                to="/student/study"
+                search={{ domain: dom.id }}
+                className="apple-glass-pill px-3 py-1.5 text-[11px] text-neutral-200 hover:text-white border-white/10 hover:border-emerald-400/50 hover:bg-emerald-950/30 transition-all"
+              >
+                {dom.title}
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
 

@@ -1,5 +1,29 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-04] - Multi-Domain Study Centre Expansion (16 Legal Disciplines)
+
+### Changes
+1. **16-Domain Backend Legal Study Catalog (`legal_sources/study_catalog.py`, `legal_sources/library_service.py`, `main.py`)**:
+   - Created a structured curriculum catalog (`STUDY_DOMAINS_META`, `DOMAIN_MCQS`, `DOMAIN_DAILY_PROBLEMS`, `DOMAIN_JUDGMENTS`, `DOMAIN_CONCEPTS`, `DOMAIN_REVISION_GUIDES`) spanning **16 dedicated legal domains** grouped into 4 thematic sections:
+     - *Core Public, Procedural & Structural*: **Criminal Law** (`criminal-law`, preserving all existing BNS/BNSS/BSA/POCSO/NDPS modules intact), **Constitutional Law** (`constitutional-law`), **Civil Law** (`civil-law`), **Administrative Law** (`administrative-law`), **Jurisprudence** (`jurisprudence`), and **Various Law Structures** (`law-structures`).
+     - *Personal, Property & Workplace*: **Family Law** (`family-law`), **Property & Real Estate Law** (`property-real-estate`), and **Labour & Employment Law** (`labour-employment`).
+     - *Commercial, Fiscal & IP*: **Intellectual Property (IP) Law** (`ip-law`), **Tax Law** (`tax-law`), and **Banking, Finance & Bankruptcy Law** (`banking-finance-ibc`).
+     - *Technology, Media, Health & Global*: **Cyber & Data Privacy Law** (`cyber-data-privacy`), **Media & Entertainment Law** (`media-entertainment`), **Health & Medical Law** (`health-medical`), and **International Law** (`international-law`).
+   - Added FastAPI endpoints in `main.py`: `GET /api/study/domains`, `GET /api/study/domains/{domain_id}`, and `GET /api/study/concept/{domain_id}/{concept_key}`, plus backward-compatible optional `domain` query support on `/api/study/mcq`, `/api/study/daily-question`, and `/api/study/judgment-of-day`.
+
+2. **Frontend Domain Client & Offline Fallback Resilience (`src/lib/student-study-domains.ts`)**:
+   - Added typed domain catalog models, API fetchers (`fetchStudyDomains`, `fetchDomainStudyBundle`, `fetchDomainConceptDetail`), `localStorage` per-domain progress tracking (`trana_study_domain_progress_v1`), and client fallback data so every domain works offline or during backend cold starts.
+
+3. **Two-Level Study Centre UI & Law Structures Matrices (`src/routes/_authenticated/student.study.tsx`)**:
+   - **Level 1 — 16-Domain Directory Hub (`/student/study`)**: Searchable directory organizing all 16 domains into 4 uncluttered groups with jewel-tone gradient cards, statute tags, MCQ counts, and per-domain best-score badges.
+   - **Level 2 — Focused Domain Study Workspace (`/student/study?domain=<slug>`)**: Breadcrumb + instant domain switcher dropdown paired with the 5 study tabs (`MCQ Practice Quiz` with 60s timer, `Bare Act / Provision & Doctrine Explainer`, `Practice Factum Problem`, `Landmark Judgment`, and `Exam Revision Guides & Law Structures`).
+   - **Various Law Structures**: Added clean visual **Institutional Hierarchy & Appellate Matrix** tables covering India's Unified Three-Tier Courts (including BNSS Sec. 6 omission of Metropolitan Magistrates), Statutory Tribunals (NCLT/NCLAT, NGT, CAT, SAT, Consumer Commissions), and ADR Architecture (Arbitration Act 1996, Mediation Act 2023 Sec. 27 decree status, Lok Adalats).
+
+4. **Student Overview Integration & Tests (`src/routes/_authenticated/student.index.tsx`, `tests/test_legal_library_service.py`)**:
+   - Updated the **Study Centre** dashboard card to showcase 16 domains and added a clean **"Direct Subject Jump (16 Domains)"** pill strip linking directly to `/student/study?domain=<slug>`.
+   - Added `test_multi_domain_study_catalogue` verifying all 16 domains, MCQs, daily problems, landmark judgments, concept explainers, and law structure hierarchy tables.
+
+
 ## [2026-11-15] - Courtroom Case Simulator: Clean Step Down, Adjourned Session Recovery & Scroll Lock Fix
 
 ### Changes

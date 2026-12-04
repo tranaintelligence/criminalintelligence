@@ -997,19 +997,118 @@ def get_law_concordance_mappings(source_act: str, query: Optional[str] = None) -
     return mappings
 
 
-def get_daily_question() -> Dict[str, Any]:
+def get_daily_question(domain: Optional[str] = None) -> Dict[str, Any]:
+    if domain and domain != "criminal-law":
+        from legal_sources.study_catalog import DOMAIN_DAILY_PROBLEMS
+        q = DOMAIN_DAILY_PROBLEMS.get(domain)
+        if q:
+            return q
     return DAILY_LEGAL_QUESTIONS[0]
 
 
-def get_judgment_of_the_day() -> Dict[str, Any]:
+def get_judgment_of_the_day(domain: Optional[str] = None) -> Dict[str, Any]:
+    if domain and domain != "criminal-law":
+        from legal_sources.study_catalog import DOMAIN_JUDGMENTS
+        j = DOMAIN_JUDGMENTS.get(domain)
+        if j:
+            return j
     return JUDGMENTS_OF_THE_DAY[0]
 
 
-def get_study_mcqs(act: Optional[str] = None, topic: Optional[str] = None) -> List[Dict[str, Any]]:
-    if not act:
-        return STUDY_MCQS
-    norm = act.upper().strip()
-    return [m for m in STUDY_MCQS if norm in m.get("act", "").upper()]
+def get_study_mcqs(
+    act: Optional[str] = None,
+    topic: Optional[str] = None,
+    domain: Optional[str] = None,
+) -> List[Dict[str, Any]]:
+    from legal_sources.study_catalog import DOMAIN_MCQS
+
+    if domain and domain != "criminal-law":
+        pool = list(DOMAIN_MCQS.get(domain, []))
+    elif domain == "criminal-law":
+        pool = list(STUDY_MCQS)
+    else:
+        pool = list(STUDY_MCQS)
+
+    if act:
+        norm = act.upper().strip()
+        pool = [m for m in pool if norm in m.get("act", "").upper()]
+    if topic:
+        t_norm = topic.upper().strip()
+        pool = [m for m in pool if t_norm in m.get("topic", "").upper()]
+    return pool
+
+
+def get_study_domains() -> List[Dict[str, Any]]:
+    """Return catalog summary of all 16 legal study domains."""
+    from legal_sources.study_catalog import get_all_domains_summary
+    return get_all_domains_summary(criminal_mcq_count=len(STUDY_MCQS))
+
+
+def get_study_domain_bundle(domain_id: str) -> Optional[Dict[str, Any]]:
+    """Return complete study bundle (metadata, MCQs, explainers, problem, judgment, guides) for a domain."""
+    from legal_sources.study_catalog import (
+        STUDY_DOMAINS_META,
+        DOMAIN_MCQS,
+        DOMAIN_DAILY_PROBLEMS,
+        DOMAIN_JUDGMENTS,
+        DOMAIN_CONCEPTS,
+        DOMAIN_REVISION_GUIDES,
+    )
+
+    meta = next((d for d in STUDY_DOMAINS_META if d["id"] == domain_id), None)
+    if not meta:
+        return None
+
+    if domain_id == "criminal-law":
+        return {
+            "domain": meta,
+            "mcqs": list(STUDY_MCQS),
+            "daily_question": DAILY_LEGAL_QUESTIONS[0],
+            "judgment": JUDGMENTS_OF_THE_DAY[0],
+            "concepts": [],
+            "revision_guides": [],
+        }
+
+    return {
+        "domain": meta,
+        "mcqs": list(DOMAIN_MCQS.get(domain_id, [])),
+        "daily_question": DOMAIN_DAILY_PROBLEMS.get(domain_id),
+        "judgment": DOMAIN_JUDGMENTS.get(domain_id),
+        "concepts": list(DOMAIN_CONCEPTS.get(domain_id, [])),
+        "revision_guides": list(DOMAIN_REVISION_GUIDES.get(domain_id, [])),
+    }
+
+
+def get_study_concept_detail(domain_id: str, concept_key: str) -> Optional[Dict[str, Any]]:
+    """Return detailed doctrine/provision explanation within a domain."""
+    from legal_sources.study_catalog import DOMAIN_CONCEPTS
+
+    concepts = DOMAIN_CONCEPTS.get(domain_id, [])
+    norm = concept_key.lower().strip()
+    for c in concepts:
+        if (
+            c.get("key", "").lower() == norm
+            or c.get("section_number", "").lower() == norm
+            or norm in c.get("heading", "").lower()
+            or norm in c.get("section_number", "").lower()
+        ):
+            return c
+    if concepts:
+        return {
+            "key": norm,
+            "act_code": domain_id.upper().replace("-", " "),
+            "section_number": concept_key.strip(),
+            "heading": f"{concept_key.strip()} — Domain Concept Analysis",
+            "bare_act_text": f"Reference principle and statutory text relating to '{concept_key.strip()}' under {domain_id.replace('-', ' ').title()}.",
+            "simple_explanation": f"Analytical study summary for '{concept_key.strip()}' within {domain_id.replace('-', ' ').title()}. Combine bare provisions with Supreme Court precedent and structural elements listed below.",
+            "ingredients": [
+                f"Primary Rule: Statutory or constitutional foundation governing {concept_key.strip()}.",
+                "Judicial Standard: Threshold test evolved by Constitutional / Appellate Courts.",
+                "Exceptions & Defences: Applicable statutory carve-outs and proportionality checks.",
+            ],
+            "punishment": "Consequences and remedies depend on the governing statute or constitutional writ jurisdiction.",
+        }
+    return None
 
 
 def get_simulation_templates(difficulty: Optional[str] = None) -> List[Dict[str, Any]]:

@@ -4307,24 +4307,56 @@ def search_law_converter(
     }
 
 
+@app.get("/api/study/domains", tags=["Study Centre"])
+def get_study_domains():
+    """List all 16 legal study domains with grouped metadata and resource counts."""
+    domains = lib_svc.get_study_domains()
+    return {"total": len(domains), "domains": domains}
+
+
+@app.get("/api/study/domains/{domain_id}", tags=["Study Centre"])
+def get_study_domain_bundle(domain_id: str):
+    """Retrieve complete study hub bundle (MCQs, explainers, moot problem, judgment, revision guides) for a domain."""
+    bundle = lib_svc.get_study_domain_bundle(domain_id=domain_id)
+    if not bundle:
+        raise HTTPException(status_code=404, detail=f"Study domain '{domain_id}' not found.")
+    return bundle
+
+
+@app.get("/api/study/concept/{domain_id}/{concept_key}", tags=["Study Centre"])
+def get_study_concept_detail(domain_id: str, concept_key: str):
+    """Retrieve detailed statutory/doctrine analysis for a concept inside a study domain."""
+    if domain_id == "criminal-law":
+        raise HTTPException(status_code=400, detail="Use /api/legal/sections/{act_code}/{section_number} for Criminal Law Bare Acts.")
+    detail = lib_svc.get_study_concept_detail(domain_id=domain_id, concept_key=concept_key)
+    if not detail:
+        raise HTTPException(status_code=404, detail=f"Concept '{concept_key}' not found in domain '{domain_id}'.")
+    return {"concept": detail}
+
+
 @app.get("/api/study/daily-question", tags=["Study Centre"])
-def get_daily_legal_question():
+def get_daily_legal_question(
+    domain: Optional[str] = Query(None, description="Optional law domain slug (e.g. criminal-law, constitutional-law)"),
+):
     """Retrieve featured daily legal problem scenario with explanation and statutory reference."""
-    return {"question": lib_svc.get_daily_question()}
+    return {"question": lib_svc.get_daily_question(domain=domain)}
 
 
 @app.get("/api/study/judgment-of-day", tags=["Study Centre"])
-def get_judgment_of_the_day():
+def get_judgment_of_the_day(
+    domain: Optional[str] = Query(None, description="Optional law domain slug"),
+):
     """Retrieve handpicked landmark judgment of the day with ratio decidendi."""
-    return {"judgment": lib_svc.get_judgment_of_the_day()}
+    return {"judgment": lib_svc.get_judgment_of_the_day(domain=domain)}
 
 
 @app.get("/api/study/mcq", tags=["Study Centre"])
 def get_study_mcqs(
     act: Optional[str] = Query(None, description="Filter by Act (e.g. BNS, BNSS, BSA, POCSO, NDPS)"),
+    domain: Optional[str] = Query(None, description="Optional law domain slug"),
 ):
     """Retrieve practice multiple-choice questions for law students."""
-    return {"questions": lib_svc.get_study_mcqs(act=act)}
+    return {"questions": lib_svc.get_study_mcqs(act=act, domain=domain)}
 
 
 @app.get("/api/simulator/templates", tags=["Case Simulator"])

@@ -87,6 +87,49 @@ class TestLegalLibraryService(unittest.TestCase):
         mcqs = ls.get_study_mcqs()
         self.assertGreaterEqual(len(mcqs), 5)
 
+    def test_multi_domain_study_catalogue(self):
+        domains = ls.get_study_domains()
+        self.assertEqual(len(domains), 16)
+        domain_ids = {d["id"] for d in domains}
+        expected_ids = {
+            "criminal-law",
+            "constitutional-law",
+            "civil-law",
+            "administrative-law",
+            "family-law",
+            "property-real-estate",
+            "jurisprudence",
+            "ip-law",
+            "tax-law",
+            "labour-employment",
+            "banking-finance-ibc",
+            "cyber-data-privacy",
+            "international-law",
+            "media-entertainment",
+            "health-medical",
+            "law-structures",
+        }
+        self.assertEqual(domain_ids, expected_ids)
+
+        for did in expected_ids:
+            bundle = ls.get_study_domain_bundle(did)
+            self.assertIsNotNone(bundle, f"Missing bundle for {did}")
+            self.assertGreaterEqual(len(bundle["mcqs"]), 3, f"Expected >=3 MCQs for {did}")
+            self.assertIsNotNone(bundle["daily_question"], f"Missing daily_question for {did}")
+            self.assertIsNotNone(bundle["judgment"], f"Missing judgment for {did}")
+            if did != "criminal-law":
+                self.assertGreaterEqual(len(bundle["concepts"]), 1, f"Missing concepts for {did}")
+                self.assertGreaterEqual(len(bundle["revision_guides"]), 1, f"Missing guides for {did}")
+
+        struct_bundle = ls.get_study_domain_bundle("law-structures")
+        self.assertTrue(any("structure_tiers" in g for g in struct_bundle["revision_guides"]))
+
+        concept = ls.get_study_concept_detail("constitutional-law", "art-14")
+        self.assertIsNotNone(concept)
+        self.assertEqual(concept["section_number"], "Article 14")
+
+        self.assertIsNone(ls.get_study_domain_bundle("non-existent-domain"))
+
     def test_simulation_templates(self):
         templates = ls.get_simulation_templates()
         self.assertGreaterEqual(len(templates), 3)
