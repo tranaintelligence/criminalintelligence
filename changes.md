@@ -1,5 +1,15 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-04] - Law Converters Comparative Modal Portal Fix & Spacious Layout
+
+### Changes
+1. **Escaped Sidebar Stacking Trap & Fixed Viewport Centering (`src/routes/_authenticated/student.tsx`, `src/routes/_authenticated/student.converters.tsx`)**:
+   - **Root Cause Fixed**: `<main>` in `student.tsx` previously carried `relative z-10` beneath `<aside className="... z-40">`, which trapped any `fixed inset-0 z-50` child modal underneath the sidebar's layer and squeezed it against the left edge on tablet/desktop screens.
+   - Removed the trapping `z-10` class from `<main>` in `student.tsx` and rendered the Law Converters comparative modal via React `createPortal(..., document.body)` at `z-[120]` with click-outside backdrop dismissal and `Escape` key support.
+2. **Ample External & Internal Modal Spacing (`src/routes/_authenticated/student.converters.tsx`)**:
+   - Increased outer viewport padding (`p-6 sm:p-10 md:p-14`), modal padding (`p-7 sm:p-10 md:p-12`), vertical section cadence (`space-y-8`), comparative statutory/ingredients grid gaps (`gap-6 lg:gap-8`, `p-6 md:p-7` cards, `leading-7` Bare Act typography), and concordance list row padding (`p-5 md:p-6`, `gap-4`) so nothing appears cramped on iPad or desktop.
+
+
 ## [2026-12-04] - Legal Library Uniform Lively Folder Grid & Natural Subject Naming
 
 ### Changes
