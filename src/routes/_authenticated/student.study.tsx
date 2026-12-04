@@ -1610,13 +1610,27 @@ function StudentStudyPage() {
                         <a
                           href={
                             criminalExplainerResult.source_url ||
-                            "https://www.indiacode.nic.in/"
+                            `https://www.indiacode.nic.in/handle/123456789/${
+                              criminalExplainerResult.act_code === "BNSS"
+                                ? "21809"
+                                : criminalExplainerResult.act_code === "BSA"
+                                ? "21810"
+                                : criminalExplainerResult.act_code === "IPC"
+                                ? "2263"
+                                : criminalExplainerResult.act_code === "CrPC"
+                                ? "1611"
+                                : criminalExplainerResult.act_code === "IEA"
+                                ? "2188"
+                                : "21808"
+                            }`
                           }
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-[10px] font-mono text-emerald-300 hover:underline flex items-center gap-1"
                         >
-                          <span>Source: India Code Gazette</span>
+                          <span>
+                            Source: India Code ({criminalExplainerResult.act_code || "BNS"} Official Text)
+                          </span>
                           <ExternalLink className="h-2.5 w-2.5" />
                         </a>
                       </div>
@@ -2461,13 +2475,18 @@ function StudentStudyPage() {
                             <a
                               href={
                                 domainSources[0]?.url ||
-                                "https://www.indiacode.nic.in/"
+                                DOMAIN_SOURCES_FALLBACK[activeDomain]?.[0]?.url ||
+                                "https://www.indiacode.nic.in/handle/123456789/21808"
                               }
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-[11px] font-mono text-emerald-300 hover:underline flex items-center gap-1"
                             >
-                              <span>India Code Source</span>
+                              <span>
+                                {domainSources[0]?.label ||
+                                  DOMAIN_SOURCES_FALLBACK[activeDomain]?.[0]?.label ||
+                                  "Official Statutory Source"}
+                              </span>
                               <ExternalLink className="h-3 w-3" />
                             </a>
                             <Link

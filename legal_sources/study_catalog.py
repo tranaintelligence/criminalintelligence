@@ -1139,6 +1139,8 @@ DOMAIN_JUDGMENTS: Dict[str, Dict[str, Any]] = {
         "summary": "The petitioner's passport was impounded in public interest under Section 10(3)(c) of the Passports Act without communicating reasons or granting a hearing. Challenging Gopalan's compartmentalized reading of Fundamental Rights, the Court re-examined Article 21.",
         "legal_significance": "Integrated Articles 14, 19, and 21 into the 'Golden Triangle': 'procedure established by law' under Article 21 must be fair, just, and reasonable—never arbitrary, fanciful, or oppressive—introducing substantive due process into Indian constitutionalism.",
         "linked_sections": ["Constitution Art. 14", "Constitution Art. 19", "Constitution Art. 21"],
+        "source_label": "Supreme Court Constitution Bench / Indian Kanoon",
+        "source_url": "https://indiankanoon.org/doc/1766147/",
     },
     "civil-law": {
         "id": "jotd-civil-1",
@@ -1149,6 +1151,8 @@ DOMAIN_JUDGMENTS: Dict[str, Dict[str, Any]] = {
         "summary": "A minor mortgaged his immovable property to a money-lender who knew of his minority. When the minor later sued to cancel the mortgage deed, the lender claimed restitution of the advanced loan amount.",
         "legal_significance": "Settle the foundational rule under Section 11 of the Indian Contract Act, 1872: an agreement with a minor is not merely voidable, but strictly void ab initio (non-existent in law), and Sections 64/65 restitution does not ordinarily compel repayment against a minor.",
         "linked_sections": ["Contract Act Sec. 10", "Contract Act Sec. 11", "Specific Relief Act Sec. 33"],
+        "source_label": "India Code — Indian Contract Act, 1872 (Sec. 11)",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/2182",
     },
     "administrative-law": {
         "id": "jotd-admin-1",
@@ -1169,6 +1173,8 @@ DOMAIN_JUDGMENTS: Dict[str, Dict[str, Any]] = {
         "summary": "Reconsidering its earlier State of Bombay v. United Motors ruling on inter-state sales tax, the Supreme Court examined whether Article 141 ('law declared by the Supreme Court shall be binding on all courts') prevents the Supreme Court from overruling its own decisions.",
         "legal_significance": "Clarified the jurisprudential limits of stare decisis in India: the phrase 'all courts' in Article 141 refers to courts other than the Supreme Court itself, enabling the apex court to overrule plainly erroneous constitutional precedents.",
         "linked_sections": ["Constitution Art. 141", "Stare Decisis", "Overruling"],
+        "source_label": "Supreme Court Constitution Bench / Indian Kanoon",
+        "source_url": "https://indiankanoon.org/doc/1305415/",
     },
     "law-structures": {
         "id": "jotd-struct-1",
@@ -1189,6 +1195,8 @@ DOMAIN_JUDGMENTS: Dict[str, Dict[str, Any]] = {
         "summary": "Petition challenging the constitutional validity of instant irrevocable talaq-e-biddat (triple talaq) practiced unilaterally without reconciliation or statutory restraint.",
         "legal_significance": "By a 3:2 majority, declared instant triple talaq unconstitutional and void—Justice Nariman & Lalit holding it manifestly arbitrary under Article 14, and Justice Kurian Joseph holding it un-Islamic and contrary to Quranic tenets, paving way for the 2019 Act.",
         "linked_sections": ["Constitution Art. 14", "Muslim Personal Law", "Manifest Arbitrariness"],
+        "source_label": "Supreme Court Constitution Bench / Indian Kanoon",
+        "source_url": "https://indiankanoon.org/doc/115701246/",
     },
     "property-real-estate": {
         "id": "jotd-prop-1",
@@ -1199,6 +1207,8 @@ DOMAIN_JUDGMENTS: Dict[str, Dict[str, Any]] = {
         "summary": "Examined widespread real estate market practice of transferring title via unregistered General Power of Attorney (GPA), Agreement to Sell, and Will ('SA/GPA/Will transactions') to evade stamp duty and registration.",
         "legal_significance": "Reaffirmed Section 54 of the Transfer of Property Act: immovable property exceeding ₹100 can only be legally conveyed via a registered deed of conveyance; SA/GPA/Will sales confer no title and cannot be recognized as valid transfers.",
         "linked_sections": ["TPA Sec. 54", "Registration Act Sec. 17", "GPA Conveyancing"],
+        "source_label": "Supreme Court of India / Indian Kanoon",
+        "source_url": "https://indiankanoon.org/doc/1565619/",
     },
     "labour-employment": {
         "id": "jotd-lab-1",
@@ -1209,6 +1219,8 @@ DOMAIN_JUDGMENTS: Dict[str, Dict[str, Any]] = {
         "summary": "Public interest litigation filed after the brutal assault of social worker Bhanwari Devi highlighted the complete absence of domestic legislation against sexual harassment at workplaces.",
         "legal_significance": "Invoking Articles 14, 15, 19(1)(g), 21, 32, and CEDAW principles, the Court framed legally binding 'Vishaka Guidelines' mandating preventive complaint committees at workplaces until Parliament enacted the POSH Act in 2013.",
         "linked_sections": ["Arts. 14, 19(1)(g), 21", "POSH Act 2013", "CEDAW"],
+        "source_label": "Supreme Court of India / Indian Kanoon",
+        "source_url": "https://indiankanoon.org/doc/1031794/",
     },
     "ip-law": {
         "id": "jotd-ip-1",
@@ -1219,6 +1231,8 @@ DOMAIN_JUDGMENTS: Dict[str, Dict[str, Any]] = {
         "summary": "Swiss pharma major challenged rejection of its patent for Gleevec (beta-crystalline form of Imatinib Mesylate), arguing enhanced thermodynamic stability and 30% higher bioavailability proved efficacy under Section 3(d).",
         "legal_significance": "Upheld India's public-health TRIPS flexibility: Section 3(d) is an anti-evergreening safeguard; 'efficacy' in medicine strictly means 'therapeutic efficacy', requiring clinical proof of better healing effect rather than incremental salt modifications.",
         "linked_sections": ["Patents Act Sec. 3(d)", "TRIPS Art. 27", "Evergreening"],
+        "source_label": "Supreme Court of India / Indian Kanoon",
+        "source_url": "https://indiankanoon.org/doc/165776436/",
     },
     "tax-law": {
         "id": "jotd-tax-1",
@@ -1229,6 +1243,8 @@ DOMAIN_JUDGMENTS: Dict[str, Dict[str, Any]] = {
         "summary": "Tax authorities sought to tax an offshore $11.2B transfer of shares of a Cayman Islands holding company whose downstream subsidiary held telecom assets in India under Section 9(1)(i) Income Tax Act.",
         "legal_significance": "Established the 'Look At' (not 'Look Through') corporate structure principle for cross-border FDI: legitimate offshore holding structures created for business continuity over years cannot be pierced arbitrarily without express statutory retrospective/indirect transfer authority.",
         "linked_sections": ["Income Tax Act Sec. 9(1)(i)", "Capital Gains", "Corporate Veil"],
+        "source_label": "Supreme Court of India / Indian Kanoon",
+        "source_url": "https://indiankanoon.org/doc/1946059/",
     },
     "banking-finance-ibc": {
         "id": "jotd-ibc-1",
@@ -1239,6 +1255,8 @@ DOMAIN_JUDGMENTS: Dict[str, Dict[str, Any]] = {
         "summary": "Constitutional challenge to the Insolvency and Bankruptcy Code, 2016 questioning distinction between Financial and Operational Creditors, Section 12A withdrawal, and Section 29A promoter disqualification.",
         "legal_significance": "Upheld IBC's constitutionality in entirety as economic legislation designed for corporate revival over liquidation, validating the intelligible differentia between financial and operational creditors and broad disqualifications of wilful defaulters under Section 29A.",
         "linked_sections": ["IBC Sec. 5(7)/(20)", "IBC Sec. 29A", "Constitution Art. 14"],
+        "source_label": "Supreme Court of India / Indian Kanoon",
+        "source_url": "https://indiankanoon.org/doc/17372683/",
     },
     "cyber-data-privacy": {
         "id": "jotd-cyber-1",
@@ -1249,6 +1267,8 @@ DOMAIN_JUDGMENTS: Dict[str, Dict[str, Any]] = {
         "summary": "Challenge to Section 66A of the IT Act, 2000 criminalizing sending 'grossly offensive' or 'menacing' electronic messages, alongside Sections 69A (website blocking) and 79 (intermediary liability).",
         "legal_significance": "Struck down Section 66A in toto as vague, overbroad, and causing a chilling effect outside Article 19(2) exceptions; upheld Section 69A due to procedural safeguards; and read down Section 79(3)(b) intermediary liability to require court orders or government notifications.",
         "linked_sections": ["IT Act Sec. 66A (Struck Down)", "IT Act Sec. 69A & 79", "Constitution Art. 19(1)(a)"],
+        "source_label": "Supreme Court of India / Indian Kanoon",
+        "source_url": "https://indiankanoon.org/doc/110813504/",
     },
     "media-entertainment": {
         "id": "jotd-media-1",
@@ -1259,6 +1279,8 @@ DOMAIN_JUDGMENTS: Dict[str, Dict[str, Any]] = {
         "summary": "Constitutional challenge contending that criminal defamation (Sections 499-500 IPC, now Section 356 BNS) creates an unconstitutional chilling effect upon political commentary and investigative journalism.",
         "legal_significance": "Upheld the constitutionality of criminal defamation by balancing Article 19(1)(a) free expression with an individual's right to reputation under Article 21 dignity, holding reputation cannot be sacrificed solely at the altar of another's speech.",
         "linked_sections": ["BNS Sec. 356", "Constitution Art. 19(2)", "Right to Reputation (Art. 21)"],
+        "source_label": "Supreme Court of India / Indian Kanoon",
+        "source_url": "https://indiankanoon.org/doc/95255479/",
     },
     "health-medical": {
         "id": "jotd-health-1",
@@ -1269,6 +1291,8 @@ DOMAIN_JUDGMENTS: Dict[str, Dict[str, Any]] = {
         "summary": "PIL seeking legal recognition of 'Living Wills' / Advance Medical Directives enabling terminally ill or comatose patients to decline extraordinary life-prolonging medical intervention.",
         "legal_significance": "Declared that the Right to Die with Dignity forms an integral part of Article 21 liberty and bodily integrity, legalizing passive euthanasia and Advance Medical Directives (with procedural simplifications added by a 5-judge order in Jan 2023).",
         "linked_sections": ["Constitution Art. 21", "Advance Directives", "Passive Euthanasia"],
+        "source_label": "Supreme Court Constitution Bench / Indian Kanoon",
+        "source_url": "https://indiankanoon.org/doc/184449972/",
     },
     "international-law": {
         "id": "jotd-intl-1",
@@ -1279,6 +1303,8 @@ DOMAIN_JUDGMENTS: Dict[str, Dict[str, Any]] = {
         "summary": "Environmental litigation concerning severe groundwater pollution caused by untreated tanneries discharging effluents in Tamil Nadu, invoking emerging norms of international environmental law.",
         "legal_significance": "Adopted Sustainable Development, the Precautionary Principle, and the Polluter Pays Principle from Customary International Law directly into Indian municipal law under Article 21 and Article 51(c), holding customary international norms not contrary to domestic statute are part of Indian law.",
         "linked_sections": ["Constitution Art. 51(c) & 21", "Customary International Law", "Precautionary Principle"],
+        "source_label": "Supreme Court of India / Indian Kanoon",
+        "source_url": "https://indiankanoon.org/doc/1934103/",
     },
 }
 

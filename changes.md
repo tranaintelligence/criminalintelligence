@@ -1,5 +1,24 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-05] - Direct Topic-Specific Deep Links for All Study Centre & Legal Library External Sources
+
+### Changes
+1. **Replaced All Generic Portal Homepages With Direct Act, Statute, Treaty & Judgment Links (`legal_sources/study_enrichments.py`, `src/lib/student-study-domains.ts`)**:
+   - Replaced generic portal root URLs (`indiacode.nic.in/`, `sci.gov.in/judgments/`, `indiankanoon.org/`, `doj.gov.in/`, `nalsa.gov.in/`, `mohua.gov.in/`, `labour.gov.in/`, `wcd.gov.in/`, `ipindia.gov.in/`, `incometaxindia.gov.in/`, `cbic.gov.in/`, `ibbi.gov.in/`, `rbi.org.in/`, `meity.gov.in/`, `mib.gov.in/`, `mohfw.gov.in/`, `treaties.un.org/`, `icj-cij.org/`, and `indiankanoon.org/search/...`) across all 16 domains in `DOMAIN_SOURCES_MAP`, `DOMAIN_SOURCES_FALLBACK`, `LIBRARY_DOMAIN_FOLDERS`, `SEED_LIBRARY_DOMAIN_FOLDERS`, `DOMAIN_SECOND_PROBLEMS`, and `buildClientFallbackBundle`.
+   - Mapped every source badge, Library volume (`official_url` and `source_url`), and Practice Problem link to the verified topic-specific India Code `/handle/123456789/<id>` or `/bitstream/...` PDF, official Ministry act page (`meity.gov.in/content/...`, `ibbi.gov.in/legal-framework/act`, `labour.gov.in/labour-codes`), UN/ICJ treaty text (`legal.un.org/ilc/texts/.../1_1_1969.pdf`, `icj-cij.org/statute`), or specific judgment page.
+
+2. **Direct Case-Specific Links Across Domain & Study Judgments (`legal_sources/study_catalog.py`, `legal_sources/study_enrichments.py`, `legal_sources/library_service.py`)**:
+   - Added verified per-judgment `source_url` entries across `DOMAIN_JUDGMENTS` and fixed generic/mismatched links in `DOMAIN_ADDITIONAL_JUDGMENTS` and `JUDGMENTS_OF_THE_DAY[0]` (e.g., `In Re: Policy Strategy for Grant of Bail`, `Satender Kumar Antil`, `Maneka Gandhi`, `Bengal Immunity`, `Salomon v. Salomon`, `Shayara Bano`, `Suraj Lamp`, `Vishaka`, `Aureliano Fernandes`, `Novartis AG`, `Vodafone`, `Mohit Minerals`, `Swiss Ribbons`, `Ghanashyam Mishra`, `Shreya Singhal`, `Anuradha Bhasin`, `Subramanian Swamy`, `Common Cause`, `Pt. Parmanand Katara`, `Vellore Citizens`).
+
+3. **Act-Matched Bare Act & Domain Fallbacks (`legal_sources/library_service.py`, `src/lib/student-legal-library.ts`, `src/routes/_authenticated/student.library.tsx`, `src/routes/_authenticated/student.study.tsx`)**:
+   - Updated section detail fallback links (`get_section_detail` and `fetchSectionDetail`) to resolve dynamically by `act_code` (BNS `21808`, BNSS `21809`, BSA `21810`, IPC `2263`, CrPC `1611`, IEA `2188`, etc.).
+   - Updated Criminal Law Folder header link in `student.library.tsx` and study explainer/revision source fallbacks in `student.study.tsx` to always open topic-specific India Code/domain links instead of generic root portals.
+
+### Considerations
+- `Select-String` audit after edits confirmed zero generic root-portal URLs remaining across `legal_sources/` and `src/` student routes/libs.
+- Verified HTTP status & titles for Indian Kanoon, MeitY, IBBI, Labour Codes, UN Treaty PDFs, and ICJ Statute links; note `indiacode.nic.in` handles timed out from headless PowerShell requests so India Code handles rely on retrieved search citations and existing verified `library_service.py` mappings (`python` is not installed in the local Windows shell, so `py_compile` could not run locally; Vite + Nitro production build succeeded with exit code 0).
+
+
 ## [2026-12-05] - Added 5 Real-World Illustrations & Active-Recall Verdicts to Every Story Chapter
 
 ### Changes

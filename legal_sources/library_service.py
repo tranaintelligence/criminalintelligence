@@ -866,6 +866,13 @@ def get_section_detail(act_code: str, section_number: str) -> Optional[Dict[str,
                 "relationship": "Newly enacted corresponding provision under BNS 2023"
             })
 
+    act_meta = next((a for a in ACTS_CATALOG if a["code"] == code), None)
+    default_act_url = (
+        act_meta["official_url"]
+        if act_meta and act_meta.get("official_url")
+        else "https://www.indiacode.nic.in/handle/123456789/21808"
+    )
+
     return {
         "act_code": code,
         "section_number": sec,
@@ -874,7 +881,7 @@ def get_section_detail(act_code: str, section_number: str) -> Optional[Dict[str,
         # Tab 1: Bare Act (Official Gazette text)
         "bare_act_text": exact_text,
         "is_official_gazette": bool(rec and rec.get("exact_text")),
-        "source_url": rec.get("source_url") if rec else "https://www.indiacode.nic.in",
+        "source_url": rec.get("source_url") if rec else default_act_url,
         "source_hash": rec.get("source_hash") if rec else None,
         # Tab 2: Simple Explanation (AI Generated)
         "simple_explanation": explanation,
@@ -1142,13 +1149,16 @@ def get_study_domain_bundle(domain_id: str) -> Optional[Dict[str, Any]]:
 
     sources = DOMAIN_SOURCES_MAP.get(domain_id, [])
     meta_with_sources = {**meta, "sources": sources}
-    primary_source = sources[0] if sources else {"label": "India Code & Supreme Court Reports", "url": "https://www.indiacode.nic.in/"}
+    primary_source = sources[0] if sources else {
+        "label": "India Code — Bharatiya Nyaya Sanhita (BNS), 2023",
+        "url": "https://www.indiacode.nic.in/handle/123456789/21808",
+    }
 
     if domain_id == "criminal-law":
         base_judg = {
             **JUDGMENTS_OF_THE_DAY[0],
-            "source_label": "Supreme Court of India Official Judgment",
-            "source_url": "https://www.sci.gov.in/judgments/",
+            "source_label": "Supreme Court of India / Indian Kanoon (SMW (Crl) 4/2021)",
+            "source_url": "https://indiankanoon.org/doc/195024227/",
             "exam_application": "Cite directly for BNSS Section 479 one-third undertrial detention relief and Article 21 liberty.",
         }
         judgments = [base_judg] + list(DOMAIN_ADDITIONAL_JUDGMENTS.get("criminal-law", []))
@@ -1178,8 +1188,8 @@ def get_study_domain_bundle(domain_id: str) -> Optional[Dict[str, Any]]:
     if base_j:
         judgments.append({
             **base_j,
-            "source_label": sources[-1]["label"] if sources else primary_source["label"],
-            "source_url": sources[-1]["url"] if sources else primary_source["url"],
+            "source_label": base_j.get("source_label") or (sources[0]["label"] if sources else primary_source["label"]),
+            "source_url": base_j.get("source_url") or (sources[0]["url"] if sources else primary_source["url"]),
             "exam_application": f"Cite {base_j.get('case_name')} ({base_j.get('citation')}) as leading authority under {meta['title']}.",
         })
     judgments.extend(DOMAIN_ADDITIONAL_JUDGMENTS.get(domain_id, []))
@@ -1229,7 +1239,10 @@ def get_study_concept_detail(domain_id: str, concept_key: str) -> Optional[Dict[
     from legal_sources.study_enrichments import DOMAIN_SOURCES_MAP
 
     sources = DOMAIN_SOURCES_MAP.get(domain_id, [])
-    primary_source = sources[0] if sources else {"label": "India Code Portal", "url": "https://www.indiacode.nic.in/"}
+    primary_source = sources[0] if sources else {
+        "label": "India Code — Bharatiya Nyaya Sanhita (BNS), 2023",
+        "url": "https://www.indiacode.nic.in/handle/123456789/21808",
+    }
     concepts = DOMAIN_CONCEPTS.get(domain_id, [])
     norm = concept_key.lower().strip()
     for c in concepts:

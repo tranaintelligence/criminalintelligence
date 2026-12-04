@@ -1280,13 +1280,13 @@ function StudentLibraryPage() {
 
               <div className="flex flex-wrap items-center gap-2.5">
                 <a
-                  href="https://www.indiacode.nic.in/"
+                  href="https://www.indiacode.nic.in/handle/123456789/21808"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="apple-glass-pill px-3.5 py-1.5 text-xs text-emerald-300 hover:text-white border-emerald-500/30 flex items-center gap-1.5"
                 >
                   <ShieldCheck className="h-3.5 w-3.5" />
-                  <span>Source: Gazette of India / India Code</span>
+                  <span>Source: India Code — BNS 2023 Act</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
 

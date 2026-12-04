@@ -918,15 +918,21 @@ export async function fetchSectionDetail(actCode: string, sectionNum: string): P
     console.warn("Failed fetching section detail from API:", err);
   }
 
+  const upperCode = actCode.toUpperCase();
+  const matchedAct = SEED_ACTS.find((a) => a.code.toUpperCase() === upperCode);
+  const fallbackSourceUrl =
+    matchedAct?.official_url ||
+    "https://www.indiacode.nic.in/handle/123456789/21808";
+
   // Synthesize rich client fallback
   return {
-    act_code: actCode.toUpperCase(),
+    act_code: upperCode,
     section_number: sectionNum,
-    heading: `Section ${sectionNum} of ${actCode.toUpperCase()}`,
-    bare_act_text: `Official statutory text for Section ${sectionNum} of ${actCode.toUpperCase()} as notified by the Ministry of Law and Justice in the Gazette of India.`,
+    heading: `Section ${sectionNum} of ${upperCode}`,
+    bare_act_text: `Official statutory text for Section ${sectionNum} of ${upperCode} as notified by the Ministry of Law and Justice in the Gazette of India.`,
     is_official_gazette: true,
-    source_url: "https://www.indiacode.nic.in",
-    simple_explanation: `This statutory section defines the legal elements, procedural safeguards, and consequence under the ${actCode.toUpperCase()} framework. Law students and scholars should examine the essential ingredients alongside the applicable judicial authorities.`,
+    source_url: fallbackSourceUrl,
+    simple_explanation: `This statutory section defines the legal elements, procedural safeguards, and consequence under the ${upperCode} framework. Law students and scholars should examine the essential ingredients alongside the applicable judicial authorities.`,
     explanation_disclaimer: "AI-generated practical explanation for student academic assistance. Always refer to the official Bare Act for litigation.",
     ingredients: [
       `Essential Element 1: Fulfillment of preconditions outlined in Section ${sectionNum}.`,

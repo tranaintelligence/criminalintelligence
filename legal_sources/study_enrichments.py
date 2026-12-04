@@ -14,70 +14,79 @@ from typing import Any, Dict, List
 
 DOMAIN_SOURCES_MAP: Dict[str, List[Dict[str, str]]] = {
     "criminal-law": [
-        {"label": "Gazette of India / India Code (BNS, BNSS, BSA 2023)", "url": "https://www.indiacode.nic.in/"},
-        {"label": "BPR&D Criminal Law Reforms Compendium", "url": "https://bprd.nic.in/"},
-        {"label": "Supreme Court of India Judgments Archive", "url": "https://www.sci.gov.in/judgments/"},
+        {"label": "India Code — Bharatiya Nyaya Sanhita (BNS), 2023", "url": "https://www.indiacode.nic.in/handle/123456789/21808"},
+        {"label": "India Code — Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023", "url": "https://www.indiacode.nic.in/handle/123456789/21809"},
+        {"label": "India Code — Bharatiya Sakshya Adhiniyam (BSA), 2023", "url": "https://www.indiacode.nic.in/handle/123456789/21810"},
+        {"label": "Arnesh Kumar v. State of Bihar ((2014) 8 SCC 273) — SC Arrest Safeguards", "url": "https://indiankanoon.org/doc/2982624/"},
     ],
     "constitutional-law": [
         {"label": "Legislative Dept. — Constitution of India (Official Text)", "url": "https://legislative.gov.in/constitution-of-india/"},
-        {"label": "Supreme Court of India Constitution Bench Reports", "url": "https://www.sci.gov.in/judgments/"},
+        {"label": "Kesavananda Bharati v. State of Kerala (1973) — Basic Structure Ruling", "url": "https://indiankanoon.org/doc/257876/"},
+        {"label": "Maneka Gandhi v. Union of India (1978) — Art. 21 Golden Triangle", "url": "https://indiankanoon.org/doc/1766147/"},
     ],
     "civil-law": [
-        {"label": "India Code — CPC 1908, Contract Act 1872 & SRA 1963", "url": "https://www.indiacode.nic.in/"},
-        {"label": "Law Commission of India Reports (Civil Justice)", "url": "https://lawcommissionofindia.nic.in/"},
+        {"label": "India Code — Code of Civil Procedure, 1908", "url": "https://www.indiacode.nic.in/handle/123456789/2191"},
+        {"label": "India Code — Indian Contract Act, 1872", "url": "https://www.indiacode.nic.in/handle/123456789/2182"},
+        {"label": "India Code — Specific Relief Act, 1963 (Amended 2018)", "url": "https://www.indiacode.nic.in/handle/123456789/1601"},
     ],
     "administrative-law": [
-        {"label": "Supreme Court of India — Judicial Review & Natural Justice Rulings", "url": "https://www.sci.gov.in/judgments/"},
-        {"label": "India Code — Lokpal & Administrative Tribunals Acts", "url": "https://www.indiacode.nic.in/"},
+        {"label": "India Code — Lokpal and Lokayuktas Act, 2013", "url": "https://www.indiacode.nic.in/handle/123456789/2130"},
+        {"label": "A.K. Kraipak v. Union of India ((1969) 2 SCC 262) — Natural Justice", "url": "https://indiankanoon.org/doc/639803/"},
     ],
     "jurisprudence": [
-        {"label": "Supreme Court Constitutional Precedents (Art. 141 Jurisprudence)", "url": "https://www.sci.gov.in/judgments/"},
-        {"label": "Oxford Jurisprudence & Hohfeldian Analytical Corpus", "url": "https://indiankanoon.org/"},
+        {"label": "Minerva Mills Ltd. v. Union of India ((1980) 3 SCC 625) — Constitutional Principles", "url": "https://indiankanoon.org/doc/1939993/"},
+        {"label": "Bengal Immunity Co. Ltd. v. State of Bihar (AIR 1955 SC 661) — Art. 141 Stare Decisis", "url": "https://indiankanoon.org/doc/1305415/"},
     ],
     "law-structures": [
-        {"label": "Department of Justice (DoJ) — Judicial & Court Hierarchy", "url": "https://doj.gov.in/"},
-        {"label": "India Code — Mediation Act 2023 & Arbitration Act 1996", "url": "https://www.indiacode.nic.in/"},
-        {"label": "NALSA — Legal Services Authorities & Lok Adalats", "url": "https://nalsa.gov.in/"},
+        {"label": "India Code — The Mediation Act, 2023", "url": "https://www.indiacode.nic.in/handle/123456789/2157"},
+        {"label": "India Code — Arbitration and Conciliation Act, 1996", "url": "https://www.indiacode.nic.in/handle/123456789/1978"},
+        {"label": "India Code — Legal Services Authorities Act, 1987 (Lok Adalat)", "url": "https://www.indiacode.nic.in/handle/123456789/1908"},
     ],
     "family-law": [
-        {"label": "India Code — Hindu Marriage, Succession & Special Marriage Acts", "url": "https://www.indiacode.nic.in/"},
-        {"label": "Supreme Court of India Matrimonial & Coparcenary Rulings", "url": "https://www.sci.gov.in/judgments/"},
+        {"label": "India Code — Hindu Marriage Act, 1955", "url": "https://www.indiacode.nic.in/handle/123456789/1592"},
+        {"label": "India Code — Hindu Succession Act, 1956 (2005 Amendment)", "url": "https://www.indiacode.nic.in/handle/123456789/1630"},
+        {"label": "Vineeta Sharma v. Rakesh Sharma ((2020) 9 SCC 1) — Coparcenary Ruling", "url": "https://indiankanoon.org/doc/67965481/"},
     ],
     "property-real-estate": [
-        {"label": "India Code — Transfer of Property Act 1882 & RERA 2016", "url": "https://www.indiacode.nic.in/"},
-        {"label": "Ministry of Housing & Urban Affairs — RERA Framework", "url": "https://mohua.gov.in/"},
+        {"label": "India Code — Transfer of Property Act, 1882", "url": "https://www.indiacode.nic.in/handle/123456789/2338"},
+        {"label": "India Code — Real Estate (Regulation & Development) Act, 2016 (RERA)", "url": "https://www.indiacode.nic.in/handle/123456789/2159"},
     ],
     "labour-employment": [
-        {"label": "Ministry of Labour & Employment — Four Labour Codes", "url": "https://labour.gov.in/"},
-        {"label": "Ministry of Women & Child Development — POSH Act 2013", "url": "https://wcd.gov.in/"},
+        {"label": "Ministry of Labour & Employment — Four Labour Codes Compendium", "url": "https://www.labour.gov.in/labour-codes"},
+        {"label": "India Code — Industrial Relations Code, 2020", "url": "https://www.indiacode.nic.in/handle/123456789/15982"},
+        {"label": "India Code — POSH Act, 2013 (Sexual Harassment at Workplace)", "url": "https://www.indiacode.nic.in/handle/123456789/2104"},
     ],
     "ip-law": [
-        {"label": "Office of CGPDTM (IP India) — Patents, Trademarks & Copyright", "url": "https://ipindia.gov.in/"},
-        {"label": "India Code — Patents Act 1970, Trade Marks Act 1999 & Copyright Act", "url": "https://www.indiacode.nic.in/"},
+        {"label": "India Code — The Patents Act, 1970", "url": "https://www.indiacode.nic.in/handle/123456789/1392"},
+        {"label": "India Code — Trade Marks Act, 1999", "url": "https://www.indiacode.nic.in/handle/123456789/1993"},
+        {"label": "India Code — The Copyright Act, 1957", "url": "https://www.indiacode.nic.in/handle/123456789/1363"},
     ],
     "tax-law": [
-        {"label": "Income Tax Department — Income Tax Act 1961", "url": "https://www.incometaxindia.gov.in/"},
-        {"label": "CBIC & GST Council — CGST / IGST Acts & Constitutional Text", "url": "https://www.cbic.gov.in/"},
+        {"label": "India Code — Income-tax Act, 1961", "url": "https://www.indiacode.nic.in/handle/123456789/2435"},
+        {"label": "India Code — Central Goods and Services Tax (CGST) Act, 2017", "url": "https://www.indiacode.nic.in/handle/123456789/15689"},
     ],
     "banking-finance-ibc": [
-        {"label": "Insolvency & Bankruptcy Board of India (IBBI) — IBC 2016", "url": "https://ibbi.gov.in/"},
-        {"label": "Reserve Bank of India & India Code — SARFAESI / NI Act Sec. 138", "url": "https://www.rbi.org.in/"},
+        {"label": "IBBI Legal Framework — Insolvency & Bankruptcy Code, 2016", "url": "https://ibbi.gov.in/legal-framework/act"},
+        {"label": "India Code — SARFAESI Act, 2002", "url": "https://www.indiacode.nic.in/handle/123456789/2006"},
+        {"label": "India Code — Negotiable Instruments Act, 1881 (Sec. 138)", "url": "https://www.indiacode.nic.in/handle/123456789/2134"},
     ],
     "cyber-data-privacy": [
-        {"label": "MeitY — Digital Personal Data Protection Act 2023 & IT Act 2000", "url": "https://www.meity.gov.in/"},
-        {"label": "CERT-In & India Code Cyber Governance Framework", "url": "https://www.cert-in.org.in/"},
+        {"label": "MeitY — Digital Personal Data Protection (DPDP) Act, 2023", "url": "https://www.meity.gov.in/content/digital-personal-data-protection-act-2023"},
+        {"label": "India Code — Information Technology Act, 2000", "url": "https://www.indiacode.nic.in/handle/123456789/1999"},
     ],
     "media-entertainment": [
-        {"label": "Ministry of Information & Broadcasting / MeitY IT Rules 2021", "url": "https://mib.gov.in/"},
-        {"label": "India Code — BNS Sec. 356, Cinematograph Act & Contempt Act", "url": "https://www.indiacode.nic.in/"},
+        {"label": "India Code — Cinematograph Act, 1952", "url": "https://www.indiacode.nic.in/handle/123456789/1553"},
+        {"label": "India Code — Contempt of Courts Act, 1971", "url": "https://www.indiacode.nic.in/handle/123456789/1628"},
+        {"label": "Shreya Singhal v. Union of India ((2015) 5 SCC 1) — Online Speech", "url": "https://indiankanoon.org/doc/110813504/"},
     ],
     "health-medical": [
-        {"label": "Ministry of Health & Family Welfare — MTP, Mental Healthcare & THOA", "url": "https://mohfw.gov.in/"},
-        {"label": "Supreme Court of India Medical Ethics & Art. 21 Rulings", "url": "https://www.sci.gov.in/judgments/"},
+        {"label": "India Code — Mental Healthcare Act, 2017", "url": "https://www.indiacode.nic.in/handle/123456789/2249"},
+        {"label": "India Code — Medical Termination of Pregnancy Act, 1971 (PDF)", "url": "https://www.indiacode.nic.in/bitstream/123456789/6832/1/mtp-act-1971.pdf"},
+        {"label": "Common Cause v. Union of India ((2018) 5 SCC 1) — Passive Euthanasia", "url": "https://indiankanoon.org/doc/184449972/"},
     ],
     "international-law": [
-        {"label": "International Court of Justice (ICJ) Statute & Case Archive", "url": "https://www.icj-cij.org/"},
-        {"label": "United Nations Treaty Collection — VCLT 1969 & UNCLOS 1982", "url": "https://treaties.un.org/"},
+        {"label": "International Court of Justice — Official Statute of the ICJ", "url": "https://www.icj-cij.org/statute"},
+        {"label": "UN Treaty Series — Vienna Convention on the Law of Treaties (1969)", "url": "https://legal.un.org/ilc/texts/instruments/english/conventions/1_1_1969.pdf"},
     ],
 }
 
@@ -108,8 +117,8 @@ DOMAIN_ADDITIONAL_JUDGMENTS: Dict[str, List[Dict[str, Any]]] = {
             "legal_significance": "Classified offences into Categories A–D and directed that Category A offences (≤7 years) warrant appearance summons/bailable consideration without routine custody upon charge-sheet; urged consideration of a dedicated Bail Act and strict compliance with Sec. 41/41A CrPC (now Sec. 35 BNSS).",
             "exam_application": "Essential citation for bail strategy essays, moot memorials, and undertrial liberty arguments alongside Section 479 BNSS.",
             "linked_sections": ["BNSS Sec. 35", "BNSS Sec. 479", "BNSS Sec. 480"],
-            "source_label": "Supreme Court of India Official Judgment",
-            "source_url": "https://www.sci.gov.in/judgments/",
+            "source_label": "Supreme Court / Indian Kanoon",
+            "source_url": "https://indiankanoon.org/doc/157241280/",
         },
         {
             "id": "jotd-crim-lalita",
@@ -220,8 +229,8 @@ DOMAIN_ADDITIONAL_JUDGMENTS: Dict[str, List[Dict[str, Any]]] = {
             "legal_significance": "Canonical jurisprudence authority establishing Separate Legal Personality: once validly incorporated, a juristic corporate entity possesses legal rights and liabilities completely distinct from its human promoters and shareholders (subject to narrow veil-piercing).",
             "exam_application": "Pair with Indian Idol / Corporate Personality jurisprudence (Shriomani Gurdwara Prabandhak Committee v. Som Nath Dass).",
             "linked_sections": ["Juristic Personality", "Corporate Veil", "Legal Rights"],
-            "source_label": "Bailii / Comparative Common Law Archive",
-            "source_url": "https://indiankanoon.org/search/?formInput=Salomon+v+Salomon",
+            "source_label": "Case Reference — Salomon v A Salomon [1897] AC 22",
+            "source_url": "https://en.wikipedia.org/wiki/Salomon_v_A_Salomon_%26_Co_Ltd",
         },
         {
             "id": "jotd-juris-golak",
@@ -345,8 +354,8 @@ DOMAIN_ADDITIONAL_JUDGMENTS: Dict[str, List[Dict[str, Any]]] = {
             "legal_significance": "Issued mandatory nationwide directions to all Union/State Ministries, universities, bar councils, and private employers to audit IC constitution, display ICC details prominently, conduct sensitization workshops, and uphold Audi Alteram Partem during inquiries.",
             "exam_application": "Modern enforcement companion to Vishaka (1997) in POSH workplace compliance questions.",
             "linked_sections": ["POSH Act Sec. 4 & 11", "Natural Justice", "Workplace Compliance"],
-            "source_label": "Supreme Court of India Official Judgment",
-            "source_url": "https://www.sci.gov.in/judgments/",
+            "source_label": "Supreme Court of India / Indian Kanoon",
+            "source_url": "https://indiankanoon.org/doc/38950634/",
         },
     ],
     "ip-law": [
@@ -388,8 +397,8 @@ DOMAIN_ADDITIONAL_JUDGMENTS: Dict[str, List[Dict[str, Any]]] = {
             "legal_significance": "Held GST Council decisions under Article 279A have persuasive value grounded in cooperative federalism, not mandatory binding legislative command—affirming simultaneous legislative autonomy of Union and States under Article 246A while striking down double taxation on ocean freight.",
             "exam_application": "Core constitutional GST authority linking cooperative federalism with indirect taxation.",
             "linked_sections": ["Arts. 246A & 279A", "IGST Act", "Cooperative Federalism"],
-            "source_label": "Supreme Court of India Official Judgment",
-            "source_url": "https://www.sci.gov.in/judgments/",
+            "source_label": "Supreme Court of India / Indian Kanoon",
+            "source_url": "https://indiankanoon.org/doc/177708082/",
         },
         {
             "id": "jotd-tax-dilip",
@@ -416,8 +425,8 @@ DOMAIN_ADDITIONAL_JUDGMENTS: Dict[str, List[Dict[str, Any]]] = {
             "legal_significance": "Affirmed that the Commercial Wisdom of the CoC is supreme and non-justiciable beyond Sec. 30(2) compliance; equitable treatment does not mandate identical payout percentages; struck down the word 'mandatorily' before 330 days where litigation causes delay.",
             "exam_application": "Mandatory authority for CoC commercial wisdom and Section 53/30(2) IBC analysis.",
             "linked_sections": ["IBC Sec. 30(2)", "IBC Sec. 12", "CoC Wisdom"],
-            "source_label": "IBBI / Supreme Court Judgment Archive",
-            "source_url": "https://ibbi.gov.in/",
+            "source_label": "IBBI Legal Framework — IBC 2016",
+            "source_url": "https://ibbi.gov.in/legal-framework/act",
         },
         {
             "id": "jotd-ibc-ghanashyam",
@@ -429,8 +438,8 @@ DOMAIN_ADDITIONAL_JUDGMENTS: Dict[str, List[Dict[str, Any]]] = {
             "legal_significance": "Cemented the 'Clean Slate Doctrine' under Section 31 IBC: once a resolution plan receives NCLT approval, all undecided claims (including statutory/tax dues owed to governments) not forming part of the plan stand permanently extinguished.",
             "exam_application": "Pair with Section 31 IBC when advising successful resolution applicants on legacy liabilities.",
             "linked_sections": ["IBC Sec. 31(1)", "Clean Slate Principle", "Tax Claims"],
-            "source_label": "Supreme Court / IBBI Archive",
-            "source_url": "https://ibbi.gov.in/",
+            "source_label": "Supreme Court / Indian Kanoon",
+            "source_url": "https://indiankanoon.org/doc/144133469/",
         },
     ],
     "cyber-data-privacy": [
@@ -444,8 +453,8 @@ DOMAIN_ADDITIONAL_JUDGMENTS: Dict[str, List[Dict[str, Any]]] = {
             "legal_significance": "Declared freedom of expression and trade/commerce through the internet constitutionally protected under Article 19(1)(a) & 19(1)(g). Indefinite suspension is impermissible; every shutdown order must be published, reasoned, reviewed every 7 days, and pass strict proportionality.",
             "exam_application": "Connects digital access rights with Telecom Rules, Section 69A IT Act, and proportionality.",
             "linked_sections": ["Arts. 19(1)(a)/(g)", "IT Act Sec. 69A", "Proportionality"],
-            "source_label": "Supreme Court of India Official Judgment",
-            "source_url": "https://www.sci.gov.in/judgments/",
+            "source_label": "Supreme Court of India / Indian Kanoon",
+            "source_url": "https://indiankanoon.org/doc/82461587/",
         },
         {
             "id": "jotd-cyber-arjun",
@@ -567,7 +576,7 @@ DOMAIN_SECOND_PROBLEMS: Dict[str, Dict[str, Any]] = {
         "applicable_section": "BNS Section 303(2) Proviso",
         "related_act": "BNS 2023",
         "source_label": "India Code • Bharatiya Nyaya Sanhita, 2023",
-        "source_url": "https://www.indiacode.nic.in/",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/21808",
     },
     "constitutional-law": {
         "id": "dlq-const-2",
@@ -605,7 +614,7 @@ DOMAIN_SECOND_PROBLEMS: Dict[str, Dict[str, Any]] = {
         "applicable_section": "Specific Relief Act Secs. 10 & 16",
         "related_act": "Specific Relief Act, 1963",
         "source_label": "India Code • Specific Relief Act, 1963",
-        "source_url": "https://www.indiacode.nic.in/",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/1601",
     },
     "administrative-law": {
         "id": "dlq-admin-2",
@@ -642,8 +651,8 @@ DOMAIN_SECOND_PROBLEMS: Dict[str, Dict[str, Any]] = {
         "explanation": "Bridges v. Hawkesworth illustrates the interplay of Corpus and Animus: an occupier lacks manifest intent to control items accidentally dropped in publicly accessible shop floors (unlike items attached to or beneath private land as in Sharman).",
         "applicable_section": "Salmond on Possession • Finder's Title",
         "related_act": "Jurisprudence",
-        "source_label": "Analytical Jurisprudence Comparative Archive",
-        "source_url": "https://indiankanoon.org/",
+        "source_label": "Supreme Court Art. 141 & Legal Principles (Minerva Mills)",
+        "source_url": "https://indiankanoon.org/doc/1939993/",
     },
     "law-structures": {
         "id": "dlq-struct-2",
@@ -661,8 +670,8 @@ DOMAIN_SECOND_PROBLEMS: Dict[str, Dict[str, Any]] = {
         "explanation": "Under Sec. 21(2) LSA Act and State of Punjab v. Jalour Singh (2008), a Lok Adalat award passes by consent and bars ordinary statutory appeals; only extraordinary Art. 226/227 writ petitions on very limited grounds like fraud lie.",
         "applicable_section": "LSA Act 1987 Sec. 21(2) • ADR Architecture",
         "related_act": "Legal Services Authorities Act, 1987",
-        "source_label": "NALSA / India Code",
-        "source_url": "https://nalsa.gov.in/",
+        "source_label": "India Code • Legal Services Authorities Act, 1987",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/1908",
     },
     "family-law": {
         "id": "dlq-fam-2",
@@ -681,7 +690,7 @@ DOMAIN_SECOND_PROBLEMS: Dict[str, Dict[str, Any]] = {
         "applicable_section": "HMA Sec. 13(1)(ia) • Samar Ghosh",
         "related_act": "Hindu Marriage Act, 1955",
         "source_label": "India Code • Hindu Marriage Act, 1955",
-        "source_url": "https://www.indiacode.nic.in/",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/1592",
     },
     "property-real-estate": {
         "id": "dlq-prop-2",
@@ -700,7 +709,7 @@ DOMAIN_SECOND_PROBLEMS: Dict[str, Dict[str, Any]] = {
         "applicable_section": "Transfer of Property Act Sec. 60",
         "related_act": "Transfer of Property Act, 1882",
         "source_label": "India Code • Transfer of Property Act, 1882",
-        "source_url": "https://www.indiacode.nic.in/",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/2338",
     },
     "labour-employment": {
         "id": "dlq-lab-2",
@@ -718,8 +727,8 @@ DOMAIN_SECOND_PROBLEMS: Dict[str, Dict[str, Any]] = {
         "explanation": "Payment of notice wages and statutory retrenchment compensation concurrently at termination is a mandatory condition precedent (Anoop Sharma v. Public Health Division).",
         "applicable_section": "ID Act Sec. 25F / IR Code Sec. 70",
         "related_act": "Industrial Relations Code, 2020",
-        "source_label": "Ministry of Labour & Employment",
-        "source_url": "https://labour.gov.in/",
+        "source_label": "India Code • Industrial Relations Code, 2020",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/15982",
     },
     "ip-law": {
         "id": "dlq-ip-2",
@@ -737,8 +746,8 @@ DOMAIN_SECOND_PROBLEMS: Dict[str, Dict[str, Any]] = {
         "explanation": "Bayer v. Natco (Bom HC / IPAB) upheld India's first compulsory license under Section 84 where the drug reached <2% of patients and exceeded affordable pricing, consistent with TRIPS Article 31.",
         "applicable_section": "Patents Act Sec. 84 • Bayer v. Natco",
         "related_act": "Patents Act, 1970",
-        "source_label": "IP India (CGPDTM) • Patents Act",
-        "source_url": "https://ipindia.gov.in/",
+        "source_label": "India Code • The Patents Act, 1970",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/1392",
     },
     "tax-law": {
         "id": "dlq-tax-2",
@@ -756,8 +765,8 @@ DOMAIN_SECOND_PROBLEMS: Dict[str, Dict[str, Any]] = {
         "explanation": "Section 148A introduced statutory natural justice safeguards before reopening assessments; bypassing the mandatory show-cause hearing and reasoned order renders the Sec. 148 notice vulnerable to Article 226 quashing.",
         "applicable_section": "Income Tax Act Secs. 148 & 148A",
         "related_act": "Income Tax Act, 1961",
-        "source_label": "Income Tax Department Official Portal",
-        "source_url": "https://www.incometaxindia.gov.in/",
+        "source_label": "India Code • Income-tax Act, 1961",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/2435",
     },
     "banking-finance-ibc": {
         "id": "dlq-ibc-2",
@@ -775,8 +784,8 @@ DOMAIN_SECOND_PROBLEMS: Dict[str, Dict[str, Any]] = {
         "explanation": "IBC cannot be misused as a coercive recovery tool against solvent companies over genuine commercial disputes: pre-existing dispute prior to Section 8 demand notice requires rejection of Section 9 CIRP.",
         "applicable_section": "IBC Secs. 8 & 9 • Mobilox Innovations",
         "related_act": "Insolvency & Bankruptcy Code, 2016",
-        "source_label": "IBBI / Supreme Court Judgment Archive",
-        "source_url": "https://ibbi.gov.in/",
+        "source_label": "IBBI Legal Framework • IBC 2016",
+        "source_url": "https://ibbi.gov.in/legal-framework/act",
     },
     "cyber-data-privacy": {
         "id": "dlq-cyber-2",
@@ -794,8 +803,8 @@ DOMAIN_SECOND_PROBLEMS: Dict[str, Dict[str, Any]] = {
         "explanation": "Safe harbour under Section 79 is strictly conditional: platforms must function neutrally without initiating or modifying transmissions and must comply expeditiously with court orders or notified due diligence rules.",
         "applicable_section": "IT Act Sec. 79(2)-(3) & IT Rules 2021",
         "related_act": "Information Technology Act, 2000",
-        "source_label": "MeitY • Information Technology Act, 2000",
-        "source_url": "https://www.meity.gov.in/",
+        "source_label": "India Code • Information Technology Act, 2000",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/1999",
     },
     "media-entertainment": {
         "id": "dlq-media-2",
@@ -813,8 +822,8 @@ DOMAIN_SECOND_PROBLEMS: Dict[str, Dict[str, Any]] = {
         "explanation": "Section 13(b) Contempt of Courts Act permits truth as a defence in contempt proceedings when invoked bona fide and in public interest (applied in Indirect Tax Practitioners Association v. R.K. Jain).",
         "applicable_section": "Contempt of Courts Act Sec. 13(b)",
         "related_act": "Contempt of Courts Act, 1971",
-        "source_label": "India Code • Contempt of Courts Act",
-        "source_url": "https://www.indiacode.nic.in/",
+        "source_label": "India Code • Contempt of Courts Act, 1971",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/1628",
     },
     "health-medical": {
         "id": "dlq-health-2",
@@ -832,8 +841,8 @@ DOMAIN_SECOND_PROBLEMS: Dict[str, Dict[str, Any]] = {
         "explanation": "Parmanand Katara affirmed that saving life precedes procedural police formalities, reinforced by the Clinical Establishments Act and Motor Vehicles Act Golden Hour emergency provisions.",
         "applicable_section": "Art. 21 • Pt. Parmanand Katara (1989)",
         "related_act": "Health & Medical Law",
-        "source_label": "MoHFW / Supreme Court Archive",
-        "source_url": "https://mohfw.gov.in/",
+        "source_label": "Pt. Parmanand Katara v. Union of India (1989) — SC Judgment",
+        "source_url": "https://indiankanoon.org/doc/498126/",
     },
     "international-law": {
         "id": "dlq-intl-2",
@@ -890,8 +899,8 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
         "folder_title": "Civil Law",
         "accent": "sky",
         "description": "Civil procedure, commercial agreements, specific performance, limitation periods, and tortious remedies.",
-        "source_label": "India Code Civil Statutes Repository",
-        "source_url": "https://www.indiacode.nic.in/",
+        "source_label": "India Code — Code of Civil Procedure, 1908",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/2191",
         "volumes": [
             {
                 "id": "cpc-1908",
@@ -899,7 +908,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "Code of Civil Procedure, 1908",
                 "year": 1908,
                 "status": "In Force",
-                "official_url": "https://www.indiacode.nic.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/2191",
                 "summary": "Governs civil court jurisdiction (Sec. 9), Res Judicata (Sec. 11), pleadings (Orders VI-VIII), temporary injunctions (Order XXXIX), appeals, and decree execution.",
                 "key_provisions": [
                     {"ref": "Section 9", "title": "Courts to try all civil suits unless barred", "text": "The Courts shall have jurisdiction to try all suits of a civil nature excepting suits of which their cognizance is either expressly or impliedly barred."},
@@ -913,7 +922,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "Indian Contract Act, 1872",
                 "year": 1872,
                 "status": "In Force",
-                "official_url": "https://www.indiacode.nic.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/2182",
                 "summary": "Foundational statute defining proposal, acceptance, consideration, free consent (Secs. 13-22), void agreements, frustration (Sec. 56), damages (Secs. 73-74), indemnity, guarantee, bailment, and agency.",
                 "key_provisions": [
                     {"ref": "Section 10", "title": "What agreements are contracts", "text": "All agreements are contracts if made by free consent of competent parties, for lawful consideration and lawful object, and not expressly declared void."},
@@ -927,7 +936,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "Specific Relief Act, 1963 (Amended 2018)",
                 "year": 1963,
                 "status": "In Force",
-                "official_url": "https://www.indiacode.nic.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/1601",
                 "summary": "Provides equitable civil remedies including recovery of possession, mandatory specific performance of contracts (2018 Amendment), injunctions, and declaratory decrees.",
                 "key_provisions": [
                     {"ref": "Section 10 (Amended 2018)", "title": "Specific performance in respect of contracts", "text": "The specific performance of a contract shall be enforced by the court subject to the provisions contained in Sections 11(2), 14, and 16."},
@@ -941,8 +950,8 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
         "folder_title": "Administrative Law",
         "accent": "indigo",
         "description": "Principles of natural justice, administrative rule-making limits, Ombudsman/Lokpal, and Tribunal accountability.",
-        "source_label": "India Code & Supreme Court Review Corpus",
-        "source_url": "https://www.indiacode.nic.in/",
+        "source_label": "India Code — Lokpal and Lokayuktas Act, 2013",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/2130",
         "volumes": [
             {
                 "id": "lokpal-2013",
@@ -950,7 +959,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "Lokpal and Lokayuktas Act, 2013",
                 "year": 2013,
                 "status": "In Force",
-                "official_url": "https://www.indiacode.nic.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/2130",
                 "summary": "Establishes independent anti-corruption Ombudsman mechanisms (Lokpal at Union, Lokayuktas in States) to inquire into allegations against public functionaries.",
                 "key_provisions": [
                     {"ref": "Principle I", "title": "Audi Alteram Partem & Reasoned Decisions", "text": "No administrative decision entailing adverse civil consequences may pass without prior notice, fair disclosure of material, hearing opportunity, and recorded reasons."},
@@ -964,8 +973,8 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
         "folder_title": "Jurisprudence",
         "accent": "fuchsia",
         "description": "Canonical texts on Analytical Positivism, Natural Law, Hohfeldian Jural Relations, and Precedent Theory.",
-        "source_label": "Supreme Court Art. 141 Jurisprudence",
-        "source_url": "https://www.sci.gov.in/judgments/",
+        "source_label": "Supreme Court Art. 141 — Bengal Immunity & Minerva Mills",
+        "source_url": "https://indiankanoon.org/doc/1939993/",
         "volumes": [
             {
                 "id": "juris-canon",
@@ -973,7 +982,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "Analytical & Constitutional Jurisprudence Compendium",
                 "year": 1950,
                 "status": "Academic Reference",
-                "official_url": "https://www.sci.gov.in/judgments/",
+                "official_url": "https://indiankanoon.org/doc/1305415/",
                 "summary": "Synthesizes Austin, H.L.A. Hart (Primary/Secondary Rules), Kelsen (Grundnorm), Roscoe Pound (Social Engineering), Hohfeldian Correlatives, and Article 141 Precedent.",
                 "key_provisions": [
                     {"ref": "Hohfeld Table", "title": "Jural Correlatives", "text": "Right ↔ Duty | Privilege (Liberty) ↔ No-right | Power ↔ Liability | Immunity ↔ Disability."},
@@ -987,8 +996,8 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
         "folder_title": "Various Law Structures",
         "accent": "emerald",
         "description": "Indian Unified Judicial Hierarchy, Statutory Tribunals, Legal Services / Lok Adalats & Mediation Act 2023.",
-        "source_label": "Department of Justice (DoJ) & NALSA",
-        "source_url": "https://doj.gov.in/",
+        "source_label": "India Code — Legal Services Authorities & ADR Statutes",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/1908",
         "volumes": [
             {
                 "id": "mediation-2023",
@@ -996,7 +1005,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "The Mediation Act, 2023",
                 "year": 2023,
                 "status": "In Force",
-                "official_url": "https://www.indiacode.nic.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/2157",
                 "summary": "Codifies institutional, court-annexed, online, and community mediation across India, creating the Mediation Council of India and enforcing mediated settlements like decrees.",
                 "key_provisions": [
                     {"ref": "Section 27", "title": "Enforcement of Mediated Settlement Agreement", "text": "A mediated settlement agreement signed by parties and authenticated by the mediator is final, binding, and enforceable in the same manner as a judgment or decree of a court."},
@@ -1009,7 +1018,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "Arbitration and Conciliation Act, 1996",
                 "year": 1996,
                 "status": "In Force",
-                "official_url": "https://www.indiacode.nic.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/1978",
                 "summary": "Governs domestic arbitration, international commercial arbitration, interim court measures (Sec. 9), Kompetenz-Kompetenz (Sec. 16), and narrow award setting-aside (Sec. 34).",
                 "key_provisions": [
                     {"ref": "Section 16", "title": "Competence of Arbitral Tribunal (Kompetenz-Kompetenz)", "text": "The arbitral tribunal may rule on its own jurisdiction, including any objections with respect to existence or validity of the arbitration agreement."},
@@ -1023,8 +1032,8 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
         "folder_title": "Family Law",
         "accent": "rose",
         "description": "Matrimonial statutes, Hindu Coparcenary Succession, Special Marriage Act, Adoption & Maintenance.",
-        "source_label": "India Code Personal & Family Laws",
-        "source_url": "https://www.indiacode.nic.in/",
+        "source_label": "India Code — Hindu Marriage Act & Family Statutes",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/1592",
         "volumes": [
             {
                 "id": "hma-1955",
@@ -1032,7 +1041,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "Hindu Marriage Act, 1955",
                 "year": 1955,
                 "status": "In Force",
-                "official_url": "https://www.indiacode.nic.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/1592",
                 "summary": "Regulates conditions for valid marriage (Sec. 5), restitution of conjugal rights (Sec. 9), judicial separation, nullity (Secs. 11-12), fault/mutual consent divorce (Secs. 13-13B), and maintenance.",
                 "key_provisions": [
                     {"ref": "Section 13(1)", "title": "Fault Grounds of Divorce", "text": "Includes adultery, cruelty (physical or mental per Samar Ghosh), desertion for continuous 2 years, conversion, unsoundness of mind, and renunciation."},
@@ -1045,7 +1054,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "Hindu Succession Act, 1956 (2005 Amendment)",
                 "year": 1956,
                 "status": "In Force",
-                "official_url": "https://www.indiacode.nic.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/1630",
                 "summary": "Codifies intestate succession among Hindus, equal birthright coparcenary for daughters (Sec. 6), and absolute property rights of women (Sec. 14).",
                 "key_provisions": [
                     {"ref": "Section 6", "title": "Devolution of interest in coparcenary property", "text": "The daughter of a coparcener shall by birth become a coparcener in her own right in the same manner as the son, irrespective of whether father was alive on 9.9.2005 (Vineeta Sharma)."},
@@ -1059,8 +1068,8 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
         "folder_title": "Property & Real Estate Law",
         "accent": "amber",
         "description": "Inter vivos conveyancing, mortgages, leases, Lis Pendens, Registration, and RERA housing accountability.",
-        "source_label": "India Code & MoHUA RERA Archive",
-        "source_url": "https://www.indiacode.nic.in/",
+        "source_label": "India Code — Transfer of Property Act & RERA",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/2338",
         "volumes": [
             {
                 "id": "tpa-1882",
@@ -1068,7 +1077,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "Transfer of Property Act, 1882",
                 "year": 1882,
                 "status": "In Force",
-                "official_url": "https://www.indiacode.nic.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/2338",
                 "summary": "Governs transfers between living persons: Rule Against Perpetuity (Sec. 14), Ostensible Owner (Sec. 41), Lis Pendens (Sec. 52), Part Performance (Sec. 53A), Sales (Sec. 54), Mortgages (Sec. 58), and Leases (Sec. 105).",
                 "key_provisions": [
                     {"ref": "Section 52", "title": "Transfer of property pending suit (Lis Pendens)", "text": "Property directly in issue in a pending non-collusive suit cannot be transferred to affect any party's rights under the eventual decree."},
@@ -1081,7 +1090,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "Real Estate (Regulation and Development) Act, 2016",
                 "year": 2016,
                 "status": "In Force",
-                "official_url": "https://mohua.gov.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/2159",
                 "summary": "Protects homebuyers with mandatory project registration, 70% escrow account mandate, structural defect liability (5 years), and interest/refund remedies under Sec. 18.",
                 "key_provisions": [
                     {"ref": "Section 4(2)(l)(D)", "title": "70% Escrow Deposit Mandate", "text": "70% of amounts realized from allottees must be retained in a dedicated scheduled bank account exclusively for land and construction costs."},
@@ -1095,8 +1104,8 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
         "folder_title": "Labour & Employment Law",
         "accent": "teal",
         "description": "Four Consolidated Labour Codes, POSH workplace compliance, industrial retrenchment, and social security.",
-        "source_label": "Ministry of Labour & Employment",
-        "source_url": "https://labour.gov.in/",
+        "source_label": "Ministry of Labour & Employment — Four Labour Codes",
+        "source_url": "https://www.labour.gov.in/labour-codes",
         "volumes": [
             {
                 "id": "wages-2019",
@@ -1104,7 +1113,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "Consolidated Labour Codes (Wages 2019, IR, SS & OSHWC 2020)",
                 "year": 2020,
                 "status": "Enacted Codes",
-                "official_url": "https://labour.gov.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/13631",
                 "summary": "Rationalizes 29 central labour laws into 4 Codes establishing uniform 50% Wage structure, gig/platform social security, and 300-worker Standing Orders threshold.",
                 "key_provisions": [
                     {"ref": "Code on Wages Sec. 2(y)", "title": "50% Ceiling on Excluded Allowances", "text": "Where allowances exceed 50% of total remuneration, excess value is deemed part of statutory 'wages' for PF/gratuity calculation."},
@@ -1117,7 +1126,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "Sexual Harassment of Women at Workplace Act, 2013",
                 "year": 2013,
                 "status": "In Force",
-                "official_url": "https://wcd.gov.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/2104",
                 "summary": "Statutory enactment codifying Vishaka Guidelines across physical and virtual workplaces with mandatory Internal Complaints Committees.",
                 "key_provisions": [
                     {"ref": "Section 4", "title": "Constitution of Internal Committee", "text": "Mandatory for every workplace employing 10 or more workers, chaired by a senior woman employee with an external NGO/legal expert."},
@@ -1130,8 +1139,8 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
         "folder_title": "Intellectual Property (IP) Law",
         "accent": "violet",
         "description": "Patents, Trade Marks, Copyrights, Geographical Indications, Industrial Designs & TRIPS safeguards.",
-        "source_label": "IP India (CGPDTM) Official Portal",
-        "source_url": "https://ipindia.gov.in/",
+        "source_label": "India Code — Patents, Trade Marks & Copyright Statutes",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/1392",
         "volumes": [
             {
                 "id": "patents-1970",
@@ -1139,7 +1148,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "The Patents Act, 1970",
                 "year": 1970,
                 "status": "In Force",
-                "official_url": "https://ipindia.gov.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/1392",
                 "summary": "Governs 20-year patent grants, strict Sec. 3 exclusions (including Sec. 3(d) anti-evergreening & Sec. 3(k) software per se), and Sec. 84 Compulsory Licensing.",
                 "key_provisions": [
                     {"ref": "Section 3(d)", "title": "Anti-Evergreening Therapeutic Efficacy Standard", "text": "New forms or derivatives of known substances are unpatentable absent significant enhancement in known therapeutic efficacy (Novartis AG, 2013)."},
@@ -1152,7 +1161,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "Trade Marks Act, 1999 & Copyright Act, 1957",
                 "year": 1999,
                 "status": "In Force",
-                "official_url": "https://ipindia.gov.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/1993",
                 "summary": "Protects brand distinctiveness, passing off (Sec. 27), well-known marks, original literary/musical works, fair dealing (Sec. 52), and author royalties.",
                 "key_provisions": [
                     {"ref": "TM Sec. 27 & 29", "title": "Passing Off vs Statutory Infringement", "text": "Infringement protects registered proprietors; Passing Off preserves common-law goodwill in unregistered marks."},
@@ -1166,8 +1175,8 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
         "folder_title": "Tax Law",
         "accent": "emerald",
         "description": "Direct taxation (Income Tax Act 1961), Indirect GST statutes (CGST/IGST), GAAR & Constitutional Tax Architecture.",
-        "source_label": "Income Tax Dept. & CBIC",
-        "source_url": "https://www.incometaxindia.gov.in/",
+        "source_label": "India Code — Income-tax Act, 1961 & CGST Act, 2017",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/2435",
         "volumes": [
             {
                 "id": "it-act-1961",
@@ -1175,7 +1184,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "Income-tax Act, 1961",
                 "year": 1961,
                 "status": "In Force",
-                "official_url": "https://www.incometaxindia.gov.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/2435",
                 "summary": "Governs residential tax incidence (Secs. 5-9), 5 heads of income, GAAR anti-avoidance (Secs. 95-102), reassessment hearing safeguards (Sec. 148A), and ITAT appeals.",
                 "key_provisions": [
                     {"ref": "Section 148A", "title": "Conducting inquiry & hearing before reassessment", "text": "Mandates prior notice, opportunity to be heard, and reasoned sanction order before reopening past returns."},
@@ -1187,7 +1196,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "Central Goods and Services Tax Act, 2017",
                 "year": 2017,
                 "status": "In Force",
-                "official_url": "https://www.cbic.gov.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/15689",
                 "summary": "Destination-based indirect tax unifying Union/State supplies under Articles 246A & 279A GST Council, governing Supply (Sec. 7) and Input Tax Credit (Sec. 16).",
                 "key_provisions": [
                     {"ref": "Article 265 & 246A", "title": "Authority of Law & Simultaneous GST Competence", "text": "No tax without enacted statute (Art. 265); Union and States simultaneously legislate on GST (Mohit Minerals, 2022)."},
@@ -1200,8 +1209,8 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
         "folder_title": "Banking, Finance & Bankruptcy Law",
         "accent": "sky",
         "description": "Insolvency & Bankruptcy Code 2016, SARFAESI asset recovery, Negotiable Instruments Sec. 138, RBI & FEMA.",
-        "source_label": "IBBI & Reserve Bank of India",
-        "source_url": "https://ibbi.gov.in/",
+        "source_label": "IBBI Legal Framework — IBC, 2016",
+        "source_url": "https://ibbi.gov.in/legal-framework/act",
         "volumes": [
             {
                 "id": "ibc-2016",
@@ -1209,7 +1218,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "Insolvency and Bankruptcy Code, 2016",
                 "year": 2016,
                 "status": "In Force",
-                "official_url": "https://ibbi.gov.in/",
+                "official_url": "https://ibbi.gov.in/legal-framework/act",
                 "summary": "Time-bound creditor-in-control resolution via NCLT/NCLAT: CIRP triggers (Secs. 7/9), Moratorium (Sec. 14), Clean Slate approval (Sec. 31), and Sec. 53 Waterfall.",
                 "key_provisions": [
                     {"ref": "Section 14", "title": "Moratorium", "text": "Halts suits, SARFAESI enforcement, and essential service disconnection during CIRP."},
@@ -1222,7 +1231,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "SARFAESI Act, 2002 & Negotiable Instruments Act (Sec. 138)",
                 "year": 2002,
                 "status": "In Force",
-                "official_url": "https://www.rbi.org.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/2006",
                 "summary": "Empowers banks/FIs to enforce security interests post-NPA without civil suits via DRT oversight and penalizes cheque dishonour via Sec. 138 timelines.",
                 "key_provisions": [
                     {"ref": "SARFAESI Sec. 13(2)/(4)", "title": "Enforcement of Security Interest", "text": "60-day statutory demand notice post-NPA classification entitles secured creditor to take possession/management subject to DRT Sec. 17 appeal."},
@@ -1236,8 +1245,8 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
         "folder_title": "Cyber & Data Privacy Law",
         "accent": "cyan",
         "description": "Digital Personal Data Protection Act 2023, Information Technology Act 2000 & Intermediary Guidelines.",
-        "source_label": "Ministry of Electronics & IT (MeitY)",
-        "source_url": "https://www.meity.gov.in/",
+        "source_label": "MeitY — DPDP Act 2023 & IT Act 2000",
+        "source_url": "https://www.meity.gov.in/content/digital-personal-data-protection-act-2023",
         "volumes": [
             {
                 "id": "dpdp-2023",
@@ -1245,7 +1254,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "Digital Personal Data Protection Act, 2023",
                 "year": 2023,
                 "status": "Enacted",
-                "official_url": "https://www.meity.gov.in/",
+                "official_url": "https://www.meity.gov.in/content/digital-personal-data-protection-act-2023",
                 "summary": "Governs digital personal data processing based on affirmative consent (Sec. 6), fiduciary security duties (Sec. 8), child safety (Sec. 9), and Data Protection Board penalties up to ₹250 Cr.",
                 "key_provisions": [
                     {"ref": "Section 6 & 9", "title": "Consent Standard & Child Protection", "text": "Consent must be free, specific, informed, unconditional, and unambiguous; processing children's data requires verifiable parental consent with zero behavioural ad tracking."},
@@ -1258,7 +1267,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "Information Technology Act, 2000 (Safe Harbour & Blocking)",
                 "year": 2000,
                 "status": "In Force",
-                "official_url": "https://www.meity.gov.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/1999",
                 "summary": "Regulates cyber offences, website blocking safeguards (Sec. 69A), and conditional intermediary safe harbour read down in Shreya Singhal (2015).",
                 "key_provisions": [
                     {"ref": "Section 79(3)(b)", "title": "Actual Knowledge Takedown Standard", "text": "Intermediaries forfeit safe harbour only if failing to remove content after actual knowledge via Court order or reasoned Government notification (Shreya Singhal)."},
@@ -1271,8 +1280,8 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
         "folder_title": "Media & Entertainment Law",
         "accent": "pink",
         "description": "Press autonomy, OTT digital ethics codes, film certification, defamation (BNS 356) & publicity rights.",
-        "source_label": "MIB & India Code Archive",
-        "source_url": "https://mib.gov.in/",
+        "source_label": "India Code — Cinematograph Act & Contempt Act",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/1553",
         "volumes": [
             {
                 "id": "it-rules-2021",
@@ -1280,7 +1289,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "IT Digital Media Ethics Rules 2021 & Cinematograph Act",
                 "year": 2021,
                 "status": "In Force",
-                "official_url": "https://mib.gov.in/",
+                "official_url": "https://www.indiacode.nic.in/handle/123456789/1553",
                 "summary": "Establishes the 3-tier self-regulatory grievance mechanism for digital news and OTT curated content alongside film certification norms and criminal defamation (BNS 356).",
                 "key_provisions": [
                     {"ref": "Part III IT Rules", "title": "Three-Tier OTT Ethics Structure", "text": "Level I Publisher Grievance Officer → Level II Self-Regulatory Body (Retired Judge) → Level III MIB Oversight Mechanism."},
@@ -1294,8 +1303,8 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
         "folder_title": "Health & Medical Law",
         "accent": "teal",
         "description": "Medical negligence, informed consent, MTP reproductive autonomy, Mental Healthcare & Organ Transplantation.",
-        "source_label": "Ministry of Health & Family Welfare",
-        "source_url": "https://mohfw.gov.in/",
+        "source_label": "India Code — Mental Healthcare Act & MTP Act",
+        "source_url": "https://www.indiacode.nic.in/handle/123456789/2249",
         "volumes": [
             {
                 "id": "mtp-mha",
@@ -1303,7 +1312,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "MTP Act (2021 Amendment) & Mental Healthcare Act, 2017",
                 "year": 2017,
                 "status": "In Force",
-                "official_url": "https://mohfw.gov.in/",
+                "official_url": "https://www.indiacode.nic.in/bitstream/123456789/6832/1/mtp-act-1971.pdf",
                 "summary": "Protects reproductive autonomy up to 24 weeks (X v. Principal Secretary, 2022), patient advance directives, and mental healthcare rights.",
                 "key_provisions": [
                     {"ref": "MTP Sec. 3 (Amended 2021)", "title": "Safe Termination & Equal Access", "text": "Extends gestational limit up to 24 weeks for enumerated categories and affirms equal access regardless of marital status under Art. 14 & 21."},
@@ -1317,8 +1326,8 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
         "folder_title": "International Law",
         "accent": "indigo",
         "description": "UN Charter, ICJ Statute, Vienna Convention on Treaties (VCLT), Law of the Sea (UNCLOS) & Diplomatic Immunity.",
-        "source_label": "UN Treaty Collection & ICJ",
-        "source_url": "https://treaties.un.org/",
+        "source_label": "UN Treaty Collection — VCLT 1969 & ICJ Statute",
+        "source_url": "https://legal.un.org/ilc/texts/instruments/english/conventions/1_1_1969.pdf",
         "volumes": [
             {
                 "id": "vclt-unclos",
@@ -1326,7 +1335,7 @@ LIBRARY_DOMAIN_FOLDERS: List[Dict[str, Any]] = [
                 "full_name": "ICJ Statute, VCLT 1969 & UNCLOS 1982 Compendium",
                 "year": 1969,
                 "status": "International Treaties",
-                "official_url": "https://www.icj-cij.org/",
+                "official_url": "https://www.icj-cij.org/statute",
                 "summary": "Canonical public international law treaties defining sources (Art. 38), treaty bindingness & Jus Cogens (VCLT), and oceanic zones (12nm Territorial Sea / 200nm EEZ).",
                 "key_provisions": [
                     {"ref": "ICJ Art. 38(1)", "title": "Formal Sources of International Law", "text": "International Conventions, International Custom (State Practice + Opinio Juris), General Principles of Law, and Subsidiary Judicial/Scholarly Teachings."},
