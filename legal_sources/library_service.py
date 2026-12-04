@@ -1039,13 +1039,18 @@ def get_study_mcqs(
 
 
 def get_study_domains() -> List[Dict[str, Any]]:
-    """Return catalog summary of all 16 legal study domains."""
+    """Return catalog summary of all 16 legal study domains with source citations."""
     from legal_sources.study_catalog import get_all_domains_summary
-    return get_all_domains_summary(criminal_mcq_count=len(STUDY_MCQS))
+    from legal_sources.study_enrichments import DOMAIN_SOURCES_MAP
+
+    domains = get_all_domains_summary(criminal_mcq_count=len(STUDY_MCQS))
+    for d in domains:
+        d["sources"] = DOMAIN_SOURCES_MAP.get(d["id"], [])
+    return domains
 
 
 def get_study_domain_bundle(domain_id: str) -> Optional[Dict[str, Any]]:
-    """Return complete study bundle (metadata, MCQs, explainers, problem, judgment, guides) for a domain."""
+    """Return complete study bundle (metadata, MCQs, explainers, problems, judgments, guides, sources) for a domain."""
     from legal_sources.study_catalog import (
         STUDY_DOMAINS_META,
         DOMAIN_MCQS,
@@ -1054,35 +1059,106 @@ def get_study_domain_bundle(domain_id: str) -> Optional[Dict[str, Any]]:
         DOMAIN_CONCEPTS,
         DOMAIN_REVISION_GUIDES,
     )
+    from legal_sources.study_enrichments import (
+        DOMAIN_SOURCES_MAP,
+        DOMAIN_ADDITIONAL_JUDGMENTS,
+        DOMAIN_SECOND_PROBLEMS,
+    )
 
     meta = next((d for d in STUDY_DOMAINS_META if d["id"] == domain_id), None)
     if not meta:
         return None
 
+    sources = DOMAIN_SOURCES_MAP.get(domain_id, [])
+    meta_with_sources = {**meta, "sources": sources}
+    primary_source = sources[0] if sources else {"label": "India Code & Supreme Court Reports", "url": "https://www.indiacode.nic.in/"}
+
     if domain_id == "criminal-law":
+        base_judg = {
+            **JUDGMENTS_OF_THE_DAY[0],
+            "source_label": "Supreme Court of India Official Judgment",
+            "source_url": "https://www.sci.gov.in/judgments/",
+            "exam_application": "Cite directly for BNSS Section 479 one-third undertrial detention relief and Article 21 liberty.",
+        }
+        judgments = [base_judg] + list(DOMAIN_ADDITIONAL_JUDGMENTS.get("criminal-law", []))
+        first_q = {
+            **DAILY_LEGAL_QUESTIONS[0],
+            "hint": "Examine Section 479(1) Proviso 1 BNSS threshold for first-time offenders.",
+            "source_label": primary_source["label"],
+            "source_url": primary_source["url"],
+        }
+        second_q = DOMAIN_SECOND_PROBLEMS.get("criminal-law")
+        daily_questions = [first_q] + ([second_q] if second_q else [])
+        mcqs = [{**m, "source_label": primary_source["label"], "source_url": primary_source["url"]} for m in STUDY_MCQS]
         return {
-            "domain": meta,
-            "mcqs": list(STUDY_MCQS),
-            "daily_question": DAILY_LEGAL_QUESTIONS[0],
-            "judgment": JUDGMENTS_OF_THE_DAY[0],
+            "domain": meta_with_sources,
+            "sources": sources,
+            "mcqs": mcqs,
+            "daily_question": first_q,
+            "daily_questions": daily_questions,
+            "judgment": base_judg,
+            "judgments": judgments,
             "concepts": [],
             "revision_guides": [],
         }
 
+    base_j = DOMAIN_JUDGMENTS.get(domain_id)
+    judgments: List[Dict[str, Any]] = []
+    if base_j:
+        judgments.append({
+            **base_j,
+            "source_label": sources[-1]["label"] if sources else primary_source["label"],
+            "source_url": sources[-1]["url"] if sources else primary_source["url"],
+            "exam_application": f"Cite {base_j.get('case_name')} ({base_j.get('citation')}) as leading authority under {meta['title']}.",
+        })
+    judgments.extend(DOMAIN_ADDITIONAL_JUDGMENTS.get(domain_id, []))
+
+    first_q = DOMAIN_DAILY_PROBLEMS.get(domain_id)
+    daily_questions: List[Dict[str, Any]] = []
+    if first_q:
+        daily_questions.append({
+            **first_q,
+            "hint": f"Identify the core statutory test under {first_q.get('applicable_section', meta['title'])}.",
+            "source_label": primary_source["label"],
+            "source_url": primary_source["url"],
+        })
+    second_q = DOMAIN_SECOND_PROBLEMS.get(domain_id)
+    if second_q:
+        daily_questions.append(second_q)
+
+    mcqs = [
+        {**m, "source_label": primary_source["label"], "source_url": primary_source["url"]}
+        for m in DOMAIN_MCQS.get(domain_id, [])
+    ]
+    concepts = [
+        {**c, "source_label": primary_source["label"], "source_url": primary_source["url"]}
+        for c in DOMAIN_CONCEPTS.get(domain_id, [])
+    ]
+    guides = [
+        {**g, "sources": sources}
+        for g in DOMAIN_REVISION_GUIDES.get(domain_id, [])
+    ]
+
     return {
-        "domain": meta,
-        "mcqs": list(DOMAIN_MCQS.get(domain_id, [])),
-        "daily_question": DOMAIN_DAILY_PROBLEMS.get(domain_id),
-        "judgment": DOMAIN_JUDGMENTS.get(domain_id),
-        "concepts": list(DOMAIN_CONCEPTS.get(domain_id, [])),
-        "revision_guides": list(DOMAIN_REVISION_GUIDES.get(domain_id, [])),
+        "domain": meta_with_sources,
+        "sources": sources,
+        "mcqs": mcqs,
+        "daily_question": daily_questions[0] if daily_questions else None,
+        "daily_questions": daily_questions,
+        "judgment": judgments[0] if judgments else None,
+        "judgments": judgments,
+        "concepts": concepts,
+        "revision_guides": guides,
     }
 
 
 def get_study_concept_detail(domain_id: str, concept_key: str) -> Optional[Dict[str, Any]]:
-    """Return detailed doctrine/provision explanation within a domain."""
+    """Return detailed doctrine/provision explanation within a domain with source metadata."""
     from legal_sources.study_catalog import DOMAIN_CONCEPTS
+    from legal_sources.study_enrichments import DOMAIN_SOURCES_MAP
 
+    sources = DOMAIN_SOURCES_MAP.get(domain_id, [])
+    primary_source = sources[0] if sources else {"label": "India Code Portal", "url": "https://www.indiacode.nic.in/"}
     concepts = DOMAIN_CONCEPTS.get(domain_id, [])
     norm = concept_key.lower().strip()
     for c in concepts:
@@ -1092,7 +1168,7 @@ def get_study_concept_detail(domain_id: str, concept_key: str) -> Optional[Dict[
             or norm in c.get("heading", "").lower()
             or norm in c.get("section_number", "").lower()
         ):
-            return c
+            return {**c, "source_label": primary_source["label"], "source_url": primary_source["url"]}
     if concepts:
         return {
             "key": norm,
@@ -1107,8 +1183,16 @@ def get_study_concept_detail(domain_id: str, concept_key: str) -> Optional[Dict[
                 "Exceptions & Defences: Applicable statutory carve-outs and proportionality checks.",
             ],
             "punishment": "Consequences and remedies depend on the governing statute or constitutional writ jurisdiction.",
+            "source_label": primary_source["label"],
+            "source_url": primary_source["url"],
         }
     return None
+
+
+def get_library_domain_folders() -> List[Dict[str, Any]]:
+    """Return non-criminal domain library folders so Criminal Law and the other 15 subjects remain cleanly separated."""
+    from legal_sources.study_enrichments import LIBRARY_DOMAIN_FOLDERS
+    return LIBRARY_DOMAIN_FOLDERS
 
 
 def get_simulation_templates(difficulty: Optional[str] = None) -> List[Dict[str, Any]]:

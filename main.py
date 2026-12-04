@@ -4314,6 +4314,13 @@ def get_study_domains():
     return {"total": len(domains), "domains": domains}
 
 
+@app.get("/api/legal/library/folders", tags=["Legal Library"])
+def get_legal_library_folders():
+    """Retrieve structured non-criminal domain library folders separate from the Criminal Law Vault."""
+    folders = lib_svc.get_library_domain_folders()
+    return {"total": len(folders), "folders": folders}
+
+
 @app.get("/api/study/domains/{domain_id}", tags=["Study Centre"])
 def get_study_domain_bundle(domain_id: str):
     """Retrieve complete study hub bundle (MCQs, explainers, moot problem, judgment, revision guides) for a domain."""

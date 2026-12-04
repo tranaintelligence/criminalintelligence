@@ -116,10 +116,19 @@ class TestLegalLibraryService(unittest.TestCase):
             self.assertIsNotNone(bundle, f"Missing bundle for {did}")
             self.assertGreaterEqual(len(bundle["mcqs"]), 3, f"Expected >=3 MCQs for {did}")
             self.assertIsNotNone(bundle["daily_question"], f"Missing daily_question for {did}")
+            self.assertGreaterEqual(len(bundle["daily_questions"]), 2, f"Expected >=2 problems for {did}")
             self.assertIsNotNone(bundle["judgment"], f"Missing judgment for {did}")
+            self.assertGreaterEqual(len(bundle["judgments"]), 3, f"Expected >=3 judgments for {did}")
+            self.assertGreaterEqual(len(bundle["sources"]), 1, f"Missing authoritative sources for {did}")
+            for j in bundle["judgments"]:
+                self.assertIn("source_url", j)
             if did != "criminal-law":
                 self.assertGreaterEqual(len(bundle["concepts"]), 1, f"Missing concepts for {did}")
                 self.assertGreaterEqual(len(bundle["revision_guides"]), 1, f"Missing guides for {did}")
+
+        folders = ls.get_library_domain_folders()
+        self.assertEqual(len(folders), 15)
+        self.assertFalse(any(f["domain_id"] == "criminal-law" for f in folders))
 
         struct_bundle = ls.get_study_domain_bundle("law-structures")
         self.assertTrue(any("structure_tiers" in g for g in struct_bundle["revision_guides"]))

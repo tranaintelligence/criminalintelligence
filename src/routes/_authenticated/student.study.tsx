@@ -33,12 +33,16 @@ import {
   GitBranch,
   Users,
   Home,
+  Shuffle,
+  Copy,
+  Check,
+  Eye,
+  EyeOff,
+  CheckSquare,
+  Square,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  MCQQuestion,
-  DailyQuestion,
-  JudgmentOfTheDay,
   fetchStudyMCQs,
   fetchDailyLegalQuestion,
   fetchJudgmentOfTheDay,
@@ -52,13 +56,20 @@ import {
   DomainConceptDetail,
   DomainStudyBundle,
   DomainProgressEntry,
+  DomainJudgmentExtended,
+  DomainProblemExtended,
+  DomainMCQExtended,
+  DomainSourceRef,
   STUDY_DOMAINS,
   DOMAIN_GROUP_META,
+  DOMAIN_SOURCES_FALLBACK,
   fetchStudyDomains,
   fetchDomainStudyBundle,
   fetchDomainConceptDetail,
   getDomainProgressMap,
   recordDomainQuizResult,
+  getRevisionMasteredMap,
+  toggleRevisionMastered,
 } from "@/lib/student-study-domains";
 
 export const Route = createFileRoute("/_authenticated/student/study")({
@@ -74,7 +85,7 @@ export const Route = createFileRoute("/_authenticated/student/study")({
       {
         name: "description",
         content:
-          "Comprehensive 16-domain legal academic hub covering Criminal, Constitutional, Civil, Administrative, Family, Property, Jurisprudence, IP, Tax, Labour, Banking/IBC, Cyber & Privacy, International, Media, Health Law & Law Structures.",
+          "Interactive 16-domain legal academic hub covering Criminal, Constitutional, Civil, Administrative, Family, Property, Jurisprudence, IP, Tax, Labour, Banking/IBC, Cyber & Privacy, International, Media, Health Law & Law Structures.",
       },
     ],
   }),
@@ -101,7 +112,6 @@ const QUICK_CRIMINAL_EXPLAINERS = [
   { act: "POCSO", sec: "4", label: "POCSO 4: Penetrative Sexual Assault" },
 ];
 
-// Explicit Tailwind classes so CSS production treeshaking preserves every jewel gradient
 const ACCENT_STYLES: Record<
   DomainAccent,
   {
@@ -257,7 +267,6 @@ function StudentStudyPage() {
     Record<string, DomainProgressEntry>
   >({});
 
-  // Active Domain Study Workspace State
   const validDomainIds = useMemo(
     () => new Set(domains.map((d) => d.id)),
     [domains]
@@ -278,12 +287,16 @@ function StudentStudyPage() {
     null
   );
 
-  // MCQ State
-  const [allMcqs, setAllMcqs] = useState<MCQQuestion[]>([]);
+  // Interactive MCQ State
+  const [allMcqs, setAllMcqs] = useState<DomainMCQExtended[]>([]);
   const [selectedTopicFilter, setSelectedTopicFilter] = useState<string>("all");
   const [currentMcqIndex, setCurrentMcqIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [isAnswerSubmitted, setIsAnswerSubmitted] = useState(false);
+  const [answerHistory, setAnswerHistory] = useState<
+    Record<number, "correct" | "wrong">
+  >({});
+  const [showMcqHint, setShowMcqHint] = useState(false);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
   const [quizCompleted, setQuizCompleted] = useState(false);
@@ -293,15 +306,24 @@ function StudentStudyPage() {
   const [timeLeft, setTimeLeft] = useState(60);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Daily Question & Judgment of the Day
-  const [dailyQ, setDailyQ] = useState<DailyQuestion | null>(null);
+  // Multi-Problem Practice State
+  const [dailyQuestions, setDailyQuestions] = useState<DomainProblemExtended[]>(
+    []
+  );
+  const [activeProblemIdx, setActiveProblemIdx] = useState(0);
   const [dailySelectedOption, setDailySelectedOption] = useState<number | null>(
     null
   );
   const [dailySubmitted, setDailySubmitted] = useState(false);
-  const [jotd, setJotd] = useState<JudgmentOfTheDay | null>(null);
+  const [showProblemHint, setShowProblemHint] = useState(false);
 
-  // Bare Act / Concept Explainer State
+  // Multi-Judgment Explorer State
+  const [judgmentsList, setJudgmentsList] = useState<DomainJudgmentExtended[]>(
+    []
+  );
+  const [activeJudgmentIdx, setActiveJudgmentIdx] = useState(0);
+
+  // Explainer & Interactive Ingredient Checklist State
   const [explainerAct, setExplainerAct] = useState("BNS");
   const [explainerSection, setExplainerSection] = useState("303");
   const [criminalExplainerResult, setCriminalExplainerResult] = useState<any>(
@@ -311,11 +333,17 @@ function StudentStudyPage() {
   const [domainConceptResult, setDomainConceptResult] =
     useState<DomainConceptDetail | null>(null);
   const [loadingExplainer, setLoadingExplainer] = useState(false);
+  const [checkedIngredients, setCheckedIngredients] = useState<number[]>([]);
+  const [copiedExplainerRef, setCopiedExplainerRef] = useState(false);
 
-  // Expanded Revision Guide Index
+  // Revision Guides Interactive Recall & Mastery State
   const [expandedGuide, setExpandedGuide] = useState<number | null>(0);
+  const [recallMode, setRecallMode] = useState(false);
+  const [revealedCards, setRevealedCards] = useState<Record<string, boolean>>(
+    {}
+  );
+  const [masteredMap, setMasteredMap] = useState<Record<string, string[]>>({});
 
-  // Sync optional tab param
   useEffect(() => {
     if (
       activeTabParam &&
@@ -327,58 +355,79 @@ function StudentStudyPage() {
     }
   }, [activeTabParam]);
 
-  // Load domain catalog and local study progress
   useEffect(() => {
     setDomainProgress(getDomainProgressMap());
+    setMasteredMap(getRevisionMasteredMap());
     fetchStudyDomains().then((list) => {
       if (list.length > 0) setDomains(list);
     });
   }, []);
 
-  // Load workspace bundle when entering a specific domain
+  // Load full interactive domain workspace bundle
   useEffect(() => {
     if (!activeDomainId) return;
 
     let cancelled = false;
     async function loadDomainWorkspace(domainId: LawDomainId) {
       setLoadingBundle(true);
-      // Reset ephemeral quiz/daily state when switching domains
       setSelectedTopicFilter("all");
       setCurrentMcqIndex(0);
       setSelectedOption(null);
       setIsAnswerSubmitted(false);
+      setAnswerHistory({});
+      setShowMcqHint(false);
       setScore(0);
       setStreak(0);
       setQuizCompleted(false);
+      setActiveProblemIdx(0);
       setDailySelectedOption(null);
       setDailySubmitted(false);
+      setShowProblemHint(false);
+      setActiveJudgmentIdx(0);
+      setCheckedIngredients([]);
       setExpandedGuide(0);
+      setRevealedCards({});
       setConceptQuery("");
 
       try {
+        const bundle = await fetchDomainStudyBundle(domainId);
+        if (cancelled) return;
+        setDomainBundle(bundle);
+        setAllMcqs(bundle.mcqs || []);
+        const dqList =
+          bundle.daily_questions && bundle.daily_questions.length > 0
+            ? bundle.daily_questions
+            : bundle.daily_question
+            ? [bundle.daily_question]
+            : [];
+        setDailyQuestions(dqList);
+
+        const jList =
+          bundle.judgments && bundle.judgments.length > 0
+            ? bundle.judgments
+            : bundle.judgment
+            ? [bundle.judgment]
+            : [];
+        setJudgmentsList(jList);
+
         if (domainId === "criminal-law") {
-          const [qList, dq, j, defaultDetail] = await Promise.all([
+          const [qList, dqSingle, jSingle, defaultDetail] = await Promise.all([
             fetchStudyMCQs(),
             fetchDailyLegalQuestion(),
             fetchJudgmentOfTheDay(),
             fetchSectionDetail("BNS", "303"),
           ]);
           if (cancelled) return;
-          setAllMcqs(qList);
-          setDailyQ(dq);
-          setJotd(j);
+          if (qList.length > (bundle.mcqs?.length || 0)) {
+            setAllMcqs(qList);
+          }
+          if (dqList.length === 0 && dqSingle) setDailyQuestions([dqSingle]);
+          if (jList.length === 0 && jSingle) setJudgmentsList([jSingle]);
           setCriminalExplainerResult(defaultDetail);
           setExplainerAct("BNS");
           setExplainerSection("303");
-          setDomainBundle(null);
           setDomainConceptResult(null);
         } else {
-          const bundle = await fetchDomainStudyBundle(domainId);
-          if (cancelled) return;
-          setDomainBundle(bundle);
-          setAllMcqs(bundle.mcqs || []);
-          setDailyQ(bundle.daily_question);
-          setJotd(bundle.judgment);
           setDomainConceptResult(
             bundle.concepts && bundle.concepts.length > 0
               ? bundle.concepts[0]!
@@ -399,7 +448,17 @@ function StudentStudyPage() {
     };
   }, [activeDomainId]);
 
-  // Sub-filter pills computed dynamically from the domain's MCQs
+  const domainSources: DomainSourceRef[] = useMemo(() => {
+    if (!activeDomainId) return [];
+    if (domainBundle?.sources && domainBundle.sources.length > 0) {
+      return domainBundle.sources;
+    }
+    if (activeDomainMeta?.sources && activeDomainMeta.sources.length > 0) {
+      return activeDomainMeta.sources;
+    }
+    return DOMAIN_SOURCES_FALLBACK[activeDomainId] || [];
+  }, [activeDomainId, domainBundle, activeDomainMeta]);
+
   const availableActFilters = useMemo(() => {
     if (activeDomainId === "criminal-law") {
       return [
@@ -418,7 +477,6 @@ function StudentStudyPage() {
     ];
   }, [activeDomainId, allMcqs]);
 
-  // Filtered MCQs
   const filteredMcqs = useMemo(() => {
     if (selectedTopicFilter === "all") return allMcqs;
     return allMcqs.filter((m) =>
@@ -427,6 +485,8 @@ function StudentStudyPage() {
   }, [allMcqs, selectedTopicFilter]);
 
   const currentMcq = filteredMcqs[currentMcqIndex];
+  const dailyQ = dailyQuestions[activeProblemIdx] || null;
+  const activeJudgment = judgmentsList[activeJudgmentIdx] || null;
 
   // Timer logic
   useEffect(() => {
@@ -468,8 +528,22 @@ function StudentStudyPage() {
 
   function handleAutoSubmitOnTimeout() {
     setIsAnswerSubmitted(true);
+    setAnswerHistory((prev) => ({ ...prev, [currentMcqIndex]: "wrong" }));
     setStreak(0);
     toast.error("Time expired! Answer submitted automatically.");
+  }
+
+  function handleShuffleMcqs() {
+    setAllMcqs((prev) => {
+      const copy = [...prev];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j]!, copy[i]!];
+      }
+      return copy;
+    });
+    handleResetQuiz();
+    toast.success("Quiz questions shuffled!");
   }
 
   async function handleSearchCriminalExplainer(
@@ -483,6 +557,7 @@ function StudentStudyPage() {
     if (!secToUse) return;
 
     setLoadingExplainer(true);
+    setCheckedIngredients([]);
     try {
       const detail = await fetchSectionDetail(actToUse, secToUse);
       setCriminalExplainerResult(detail);
@@ -503,6 +578,7 @@ function StudentStudyPage() {
     if (!keyToUse) return;
 
     setLoadingExplainer(true);
+    setCheckedIngredients([]);
     try {
       const detail = await fetchDomainConceptDetail(activeDomainId, keyToUse);
       setDomainConceptResult(detail);
@@ -512,6 +588,19 @@ function StudentStudyPage() {
     } finally {
       setLoadingExplainer(false);
     }
+  }
+
+  function toggleIngredientCheck(index: number) {
+    setCheckedIngredients((prev) =>
+      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
+    );
+  }
+
+  function handleCopyExplainer(textToCopy: string) {
+    navigator.clipboard.writeText(textToCopy);
+    setCopiedExplainerRef(true);
+    toast.success("Statutory citation copied to clipboard!");
+    setTimeout(() => setCopiedExplainerRef(false), 1800);
   }
 
   function handleOptionSelect(idx: number) {
@@ -527,6 +616,7 @@ function StudentStudyPage() {
       const nextScore = score + 1;
       setScore(nextScore);
       setStreak((prev) => prev + 1);
+      setAnswerHistory((prev) => ({ ...prev, [currentMcqIndex]: "correct" }));
       toast.success("Correct answer! Statutory ratio displayed.");
       if (activeDomainId && currentMcqIndex === filteredMcqs.length - 1) {
         setDomainProgress(
@@ -535,6 +625,7 @@ function StudentStudyPage() {
       }
     } else {
       setStreak(0);
+      setAnswerHistory((prev) => ({ ...prev, [currentMcqIndex]: "wrong" }));
       toast.error("Incorrect choice. Review statutory ratio below.");
       if (activeDomainId && currentMcqIndex === filteredMcqs.length - 1) {
         setDomainProgress(
@@ -545,6 +636,7 @@ function StudentStudyPage() {
   }
 
   function handleNextQuestion() {
+    setShowMcqHint(false);
     if (currentMcqIndex < filteredMcqs.length - 1) {
       setCurrentMcqIndex((prev) => prev + 1);
       setSelectedOption(null);
@@ -564,6 +656,8 @@ function StudentStudyPage() {
     setCurrentMcqIndex(0);
     setSelectedOption(null);
     setIsAnswerSubmitted(false);
+    setAnswerHistory({});
+    setShowMcqHint(false);
     setScore(0);
     setStreak(0);
     setQuizCompleted(false);
@@ -572,15 +666,14 @@ function StudentStudyPage() {
 
   function handleTopicFilterChange(topic: string) {
     setSelectedTopicFilter(topic);
-    setCurrentMcqIndex(0);
-    setSelectedOption(null);
-    setIsAnswerSubmitted(false);
-    setScore(0);
-    setStreak(0);
-    setQuizCompleted(false);
+    handleResetQuiz();
   }
 
-  // Filtered groups for Directory View
+  function handleToggleMastery(cardKey: string) {
+    if (!activeDomainId) return;
+    setMasteredMap(toggleRevisionMastered(activeDomainId, cardKey));
+  }
+
   const filteredGroups = useMemo(() => {
     const q = directorySearch.toLowerCase().trim();
     return DOMAIN_GROUP_META.filter(
@@ -609,7 +702,6 @@ function StudentStudyPage() {
 
     return (
       <div className="space-y-8 max-w-7xl mx-auto pb-16">
-        {/* Ambient Glow */}
         <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none">
           <div className="absolute top-12 left-1/4 w-[520px] h-[300px] bg-emerald-900/[0.08] blur-[150px] rounded-full" />
           <div className="absolute top-36 right-12 w-[480px] h-[280px] bg-purple-900/[0.12] blur-[150px] rounded-full" />
@@ -635,7 +727,7 @@ function StudentStudyPage() {
               )}
             </div>
             <p className="text-xs md:text-sm text-neutral-300 max-w-3xl leading-relaxed font-light">
-              Select any legal discipline below to practice timed MCQ drills, explore doctrine and statutory explainers, solve daily moot problems, study landmark Supreme Court rulings, and inspect court/tribunal structures.
+              Select any legal discipline below to practice interactive MCQ quizzes, check statutory element checklists, solve multi-scenario moot problems, explore expanded Supreme Court precedents, and review active-recall revision guides with official statutory sources.
             </p>
           </div>
 
@@ -645,7 +737,7 @@ function StudentStudyPage() {
               className="apple-glass-pill px-4 py-2 text-xs text-amber-200 hover:text-white border-amber-500/30 flex items-center gap-2 shadow-lg"
             >
               <BookOpen className="h-3.5 w-3.5 text-amber-400" />
-              <span>Criminal Bare Act Library</span>
+              <span>Multi-Domain Law Library</span>
             </Link>
             <Link
               to="/student/simulator"
@@ -694,11 +786,10 @@ function StudentStudyPage() {
                   onClick={() =>
                     setSelectedGroupFilter(pill.id as "all" | LawDomainGroup)
                   }
-                  className={`px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap transition-all cursor-pointer ${
-                    active
-                      ? "bg-purple-600/40 text-purple-100 border border-purple-400/60 shadow-[0_0_14px_rgba(168,85,247,0.25)]"
-                      : "text-neutral-400 hover:text-white bg-white/[0.03] hover:bg-white/[0.07] border border-white/10"
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap transition-all cursor-pointer ${active
+                    ? "bg-purple-600/40 text-purple-100 border border-purple-400/60 shadow-[0_0_14px_rgba(168,85,247,0.25)]"
+                    : "text-neutral-400 hover:text-white bg-white/[0.03] hover:bg-white/[0.07] border border-white/10"
+                    }`}
                 >
                   {pill.label}
                 </button>
@@ -729,7 +820,8 @@ function StudentStudyPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                   {group.items.map((dom) => {
-                    const style = ACCENT_STYLES[dom.accent] || ACCENT_STYLES.purple;
+                    const style =
+                      ACCENT_STYLES[dom.accent] || ACCENT_STYLES.purple;
                     const Icon = getDomainIcon(dom.id);
                     const prog = domainProgress[dom.id];
 
@@ -760,7 +852,7 @@ function StudentStudyPage() {
                               <span
                                 className={`text-[10px] font-mono px-2.5 py-1 rounded-full border font-bold tracking-wider ${style.badge}`}
                               >
-                                {dom.mcq_count || 3}+ MCQs
+                                {dom.mcq_count || 3}+ MCQs • 3+ Cases
                               </span>
                             </div>
                           </div>
@@ -820,7 +912,7 @@ function StudentStudyPage() {
   }
 
   // ══════════════════════════════════════════════════════════════════════════
-  // RENDER VIEW 2: DEDICATED DOMAIN STUDY WORKSPACE
+  // RENDER VIEW 2: DEDICATED LIVELY DOMAIN STUDY WORKSPACE
   // ══════════════════════════════════════════════════════════════════════════
   const ActiveIcon = getDomainIcon(activeDomainId);
   const activeStyle =
@@ -828,77 +920,110 @@ function StudentStudyPage() {
   const isCriminal = activeDomainId === "criminal-law";
   const domainConcepts = domainBundle?.concepts || [];
   const domainGuides = domainBundle?.revision_guides || [];
+  const masteredForDomain = masteredMap[activeDomainId] || [];
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-16">
       {/* Workspace Header & Domain Switcher */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-5">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={backToDirectory}
-              className="apple-glass-pill px-3 py-1.5 text-xs text-neutral-300 hover:text-white flex items-center gap-1.5 cursor-pointer"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>All 16 Law Domains</span>
-            </button>
-            <span className="text-neutral-600">/</span>
-            <span
-              className={`text-[10px] font-mono px-2.5 py-0.5 rounded-full border uppercase tracking-wider font-semibold ${activeStyle.badge}`}
-            >
-              {activeDomainMeta.group_label}
-            </span>
+      <div className="space-y-4 border-b border-white/10 pb-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={backToDirectory}
+                className="apple-glass-pill px-3 py-1.5 text-xs text-neutral-300 hover:text-white flex items-center gap-1.5 cursor-pointer"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>All 16 Law Domains</span>
+              </button>
+              <span className="text-neutral-600">/</span>
+              <span
+                className={`text-[10px] font-mono px-2.5 py-0.5 rounded-full border uppercase tracking-wider font-semibold ${activeStyle.badge}`}
+              >
+                {activeDomainMeta.group_label}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3 pt-1">
+              <div
+                className={`h-10 w-10 rounded-xl border flex items-center justify-center shrink-0 ${activeStyle.iconBox}`}
+              >
+                <ActiveIcon className="h-5 w-5" />
+              </div>
+              <div>
+                <h1 className="font-display text-2xl md:text-3xl font-semibold text-white tracking-wide">
+                  {activeDomainMeta.title}
+                </h1>
+                <p className="text-xs text-neutral-400 mt-0.5 max-w-2xl leading-relaxed">
+                  {activeDomainMeta.tagline}
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center gap-3 pt-1">
-            <div
-              className={`h-9 w-9 rounded-xl border flex items-center justify-center shrink-0 ${activeStyle.iconBox}`}
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <select
+              aria-label="Switch Law Domain"
+              value={activeDomainId}
+              onChange={(e) => openDomain(e.target.value as LawDomainId)}
+              className="apple-glass-input px-3.5 py-2 text-xs text-white bg-[#121118] border-white/15 rounded-xl cursor-pointer"
             >
-              <ActiveIcon className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="font-display text-2xl md:text-3xl font-semibold text-white tracking-wide">
-                {activeDomainMeta.title}
-              </h1>
-              <p className="text-xs text-neutral-400 mt-0.5 max-w-2xl leading-relaxed">
-                {activeDomainMeta.tagline}
-              </p>
-            </div>
-          </div>
-        </div>
+              {domains.map((d) => (
+                <option key={d.id} value={d.id}>
+                  Switch Section: {d.title}
+                </option>
+              ))}
+            </select>
 
-        {/* Quick Domain Switcher + Library Link */}
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <select
-            aria-label="Switch Law Domain"
-            value={activeDomainId}
-            onChange={(e) => openDomain(e.target.value as LawDomainId)}
-            className="apple-glass-input px-3.5 py-2 text-xs text-white bg-[#121118] border-white/15 rounded-xl cursor-pointer"
-          >
-            {domains.map((d) => (
-              <option key={d.id} value={d.id}>
-                Switch Section: {d.title}
-              </option>
-            ))}
-          </select>
-
-          {isCriminal && (
             <Link
               to="/student/library"
-              className="apple-glass-pill px-3.5 py-2 text-xs text-neutral-200 hover:text-white flex items-center gap-2 shadow-lg"
+              search={isCriminal ? {} : { folder: activeDomainId }}
+              className="apple-glass-pill px-3.5 py-2 text-xs text-neutral-200 hover:text-white flex items-center gap-2 shadow-lg border-amber-500/30"
             >
               <BookOpen className="h-3.5 w-3.5 text-amber-400" />
-              <span>Browse Criminal Library</span>
+              <span>
+                {isCriminal
+                  ? "Open Criminal Law Folder"
+                  : `Open ${activeDomainMeta.short_label} Library Folder`}
+              </span>
             </Link>
-          )}
+          </div>
         </div>
+
+        {/* Authoritative Sources Attribution Strip */}
+        {domainSources.length > 0 && (
+          <div className="rounded-2xl bg-black/45 border border-white/10 p-3 px-4 flex flex-wrap items-center gap-2.5 text-xs">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-300 font-bold flex items-center gap-1.5 shrink-0">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+              <span>Authoritative Sources Indexed:</span>
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {domainSources.map((src, sIdx) => (
+                <a
+                  key={sIdx}
+                  href={src.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-emerald-950/40 border border-white/15 hover:border-emerald-400/50 text-[11px] font-mono text-neutral-200 hover:text-emerald-200 transition-colors"
+                >
+                  <span>{src.label}</span>
+                  <ExternalLink className="h-2.5 w-2.5 text-emerald-400" />
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* 5 Tab Navigation */}
+      {/* 5 Interactive Tab Navigation */}
       <div className="flex items-center gap-2 border-b border-white/10 overflow-x-auto pb-1 text-xs">
         {[
-          { id: "mcq", label: "MCQ Practice Quiz", icon: CheckCircle2 },
+          {
+            id: "mcq",
+            label: `MCQ Practice Quiz (${allMcqs.length})`,
+            icon: CheckCircle2,
+          },
           {
             id: "explainer",
             label: isCriminal
@@ -906,10 +1031,14 @@ function StudentStudyPage() {
               : "Provision & Doctrine Explainer",
             icon: Sparkles,
           },
-          { id: "daily_question", label: "Practice Factum Problem", icon: Clock },
+          {
+            id: "daily_question",
+            label: `Practice Factum Problem (${dailyQuestions.length || 1})`,
+            icon: Clock,
+          },
           {
             id: "judgment_of_day",
-            label: "Landmark Judgment",
+            label: `Landmark Judgments (${judgmentsList.length || 1})`,
             icon: Landmark,
           },
           {
@@ -928,16 +1057,14 @@ function StudentStudyPage() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as StudyTab)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-2xl font-medium transition-all whitespace-nowrap cursor-pointer ${
-                active
-                  ? "text-purple-100 border-b-2 border-purple-400 bg-purple-950/30 font-semibold shadow-[0_0_18px_rgba(168,85,247,0.2)]"
-                  : "text-neutral-400 hover:text-white hover:bg-white/[0.04]"
-              }`}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-2xl font-medium transition-all whitespace-nowrap cursor-pointer ${active
+                ? "text-purple-100 border-b-2 border-purple-400 bg-purple-950/30 font-semibold shadow-[0_0_18px_rgba(168,85,247,0.2)]"
+                : "text-neutral-400 hover:text-white hover:bg-white/[0.04]"
+                }`}
             >
               <Icon
-                className={`h-3.5 w-3.5 ${
-                  active ? "text-purple-300" : "text-neutral-400"
-                }`}
+                className={`h-3.5 w-3.5 ${active ? "text-purple-300" : "text-neutral-400"
+                  }`}
               />
               <span>{tab.label}</span>
             </button>
@@ -947,16 +1074,15 @@ function StudentStudyPage() {
 
       {loadingBundle && (
         <div className="apple-glass-card p-6 text-center text-xs font-mono text-purple-300 rounded-2xl animate-pulse">
-          Loading {activeDomainMeta.title} study materials...
+          Loading interactive {activeDomainMeta.title} workspace...
         </div>
       )}
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* Tab 1: MCQ Practice Quiz */}
+      {/* Tab 1: Lively MCQ Practice Quiz */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       {!loadingBundle && activeTab === "mcq" && (
         <div className="space-y-4 max-w-4xl mx-auto">
-          {/* Top Controls: Filter Pills & Timer Toggle */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 apple-glass-card p-4 rounded-2xl border-white/10">
             <div className="flex items-center gap-1.5 overflow-x-auto text-xs">
               {availableActFilters.map((pill) => (
@@ -964,31 +1090,39 @@ function StudentStudyPage() {
                   key={pill.id}
                   type="button"
                   onClick={() => handleTopicFilterChange(pill.id)}
-                  className={`px-3 py-1.5 rounded-xl font-medium whitespace-nowrap transition-all cursor-pointer ${
-                    selectedTopicFilter === pill.id
-                      ? "bg-purple-600/40 text-purple-200 border border-purple-500/50 shadow-sm"
-                      : "text-neutral-400 hover:text-white hover:bg-white/[0.04]"
-                  }`}
+                  className={`px-3 py-1.5 rounded-xl font-medium whitespace-nowrap transition-all cursor-pointer ${selectedTopicFilter === pill.id
+                    ? "bg-purple-600/40 text-purple-200 border border-purple-500/50 shadow-sm"
+                    : "text-neutral-400 hover:text-white hover:bg-white/[0.04]"
+                    }`}
                 >
                   {pill.label}
                 </button>
               ))}
             </div>
 
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleShuffleMcqs}
+                className="apple-glass-pill px-3 py-1.5 text-xs text-purple-300 hover:text-white flex items-center gap-1.5 cursor-pointer"
+                title="Shuffle Question Order"
+              >
+                <Shuffle className="h-3 w-3" />
+                <span>Shuffle</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => setTimerEnabled((prev) => !prev)}
-                className={`apple-glass-pill px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer transition-all ${
-                  timerEnabled
-                    ? "bg-amber-500/20 border-amber-500/40 text-amber-300"
-                    : "text-neutral-400 hover:text-white"
-                }`}
+                className={`apple-glass-pill px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer transition-all ${timerEnabled
+                  ? "bg-amber-500/20 border-amber-500/40 text-amber-300"
+                  : "text-neutral-400 hover:text-white"
+                  }`}
                 title="Toggle 60-second exam countdown timer"
               >
                 <Timer className="h-3.5 w-3.5" />
                 <span>
-                  {timerEnabled ? `Exam Timer: ${timeLeft}s` : "Enable Timer (60s)"}
+                  {timerEnabled ? `${timeLeft}s` : "Timer (60s)"}
                 </span>
               </button>
 
@@ -1005,16 +1139,58 @@ function StudentStudyPage() {
           </div>
 
           <div className="apple-glass-card border-white/15 p-6 md:p-8 space-y-6 shadow-2xl relative">
+            {/* Interactive Progress Stepper Dots */}
+            {filteredMcqs.length > 0 && !quizCompleted && (
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {filteredMcqs.map((_, idx) => {
+                    const status = answerHistory[idx];
+                    const isCurr = idx === currentMcqIndex;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          setCurrentMcqIndex(idx);
+                          setSelectedOption(null);
+                          setIsAnswerSubmitted(Boolean(answerHistory[idx]));
+                          setShowMcqHint(false);
+                        }}
+                        className={`h-6 px-2.5 rounded-full text-[10px] font-mono font-bold transition-all cursor-pointer border ${
+                          status === "correct"
+                            ? "bg-emerald-500/25 border-emerald-400 text-emerald-200"
+                            : status === "wrong"
+                            ? "bg-rose-500/25 border-rose-400 text-rose-200"
+                            : isCurr
+                            ? "bg-purple-500 text-white border-purple-300 shadow-[0_0_12px_rgba(168,85,247,0.5)]"
+                            : "bg-white/[0.04] border-white/15 text-neutral-400 hover:text-white"
+                        }`}
+                      >
+                        Q{idx + 1}
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className="text-[11px] font-mono text-neutral-400">
+                  {Math.round(
+                    ((currentMcqIndex + (isAnswerSubmitted ? 1 : 0)) /
+                      (filteredMcqs.length || 1)) *
+                      100
+                  )}
+                  % Session Progress
+                </span>
+              </div>
+            )}
+
             {timerEnabled && !isAnswerSubmitted && !quizCompleted && (
               <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
                 <div
-                  className={`h-full transition-all duration-1000 ${
-                    timeLeft > 30
-                      ? "bg-emerald-400"
-                      : timeLeft > 10
+                  className={`h-full transition-all duration-1000 ${timeLeft > 30
+                    ? "bg-emerald-400"
+                    : timeLeft > 10
                       ? "bg-amber-400"
                       : "bg-rose-500 animate-pulse"
-                  }`}
+                    }`}
                   style={{ width: `${(timeLeft / 60) * 100}%` }}
                 />
               </div>
@@ -1030,11 +1206,11 @@ function StudentStudyPage() {
                 </span>
               </div>
 
-              <div className="flex items-center gap-4">
-                {streak > 1 && (
-                  <div className="flex items-center gap-1 text-xs font-mono text-amber-400 font-bold bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+              <div className="flex items-center gap-3">
+                {streak >= 2 && (
+                  <div className="flex items-center gap-1 text-xs font-mono text-amber-400 font-bold bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/30 animate-pulse">
                     <Flame className="h-3.5 w-3.5 fill-amber-400" />
-                    <span>{streak} Streak</span>
+                    <span>{streak} Streak!</span>
                   </div>
                 )}
                 <span className="text-xs font-mono text-purple-300 font-bold">
@@ -1070,6 +1246,15 @@ function StudentStudyPage() {
 
                   <button
                     type="button"
+                    onClick={() => setActiveTab("judgment_of_day")}
+                    className="apple-glass-pill px-5 py-2.5 text-xs text-amber-300 hover:text-white flex items-center gap-2 cursor-pointer"
+                  >
+                    <Landmark className="h-3.5 w-3.5" />
+                    <span>Study {judgmentsList.length} Landmark Judgments</span>
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={() => setActiveTab("examprep")}
                     className="apple-glass-pill px-5 py-2.5 text-xs text-purple-300 hover:text-white flex items-center gap-2 cursor-pointer"
                   >
@@ -1080,12 +1265,34 @@ function StudentStudyPage() {
               </div>
             ) : currentMcq ? (
               <div className="space-y-6">
-                <div className="flex items-center justify-between text-xs font-mono text-neutral-500">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-neutral-500">
                   <span>
                     Question {currentMcqIndex + 1} of {filteredMcqs.length}
                   </span>
-                  <span className="text-neutral-400">Single Choice Correct</span>
+                  {!isAnswerSubmitted && (
+                    <button
+                      type="button"
+                      onClick={() => setShowMcqHint((prev) => !prev)}
+                      className="text-amber-300 hover:text-amber-200 flex items-center gap-1 cursor-pointer text-[11px]"
+                    >
+                      <Lightbulb className="h-3.5 w-3.5" />
+                      <span>
+                        {showMcqHint ? "Hide Statutory Clue" : "Need a Statutory Clue?"}
+                      </span>
+                    </button>
+                  )}
                 </div>
+
+                {showMcqHint && !isAnswerSubmitted && (
+                  <div className="p-3.5 rounded-xl bg-amber-950/30 border border-amber-500/35 text-xs text-amber-200 flex items-center gap-2">
+                    <Lightbulb className="h-4 w-4 text-amber-400 shrink-0" />
+                    <span>
+                      Focus Clue: Review principles under{" "}
+                      <strong>{currentMcq.reference_section}</strong> (Topic:{" "}
+                      {currentMcq.topic}).
+                    </span>
+                  </div>
+                )}
 
                 <h2 className="text-base md:text-lg font-medium text-white leading-relaxed font-sans">
                   {currentMcq.question}
@@ -1105,13 +1312,12 @@ function StudentStudyPage() {
                       <div
                         key={i}
                         onClick={() => handleOptionSelect(i)}
-                        className={`p-4 rounded-2xl border text-xs md:text-sm transition-all flex items-start gap-3.5 cursor-pointer ${
-                          isCorrect
-                            ? "bg-gradient-to-r from-emerald-950/70 via-emerald-900/40 to-teal-950/60 border-emerald-400/80 text-emerald-100 shadow-[0_0_20px_rgba(16,185,129,0.25)]"
-                            : isWrong
+                        className={`p-4 rounded-2xl border text-xs md:text-sm transition-all flex items-start gap-3.5 cursor-pointer ${isCorrect
+                          ? "bg-gradient-to-r from-emerald-950/70 via-emerald-900/40 to-teal-950/60 border-emerald-400/80 text-emerald-100 shadow-[0_0_20px_rgba(16,185,129,0.25)]"
+                          : isWrong
                             ? "bg-gradient-to-r from-rose-950/70 via-rose-900/40 to-red-950/60 border-rose-400/80 text-rose-100 shadow-[0_0_20px_rgba(244,63,94,0.25)]"
                             : isSelected
-                            ? "bg-gradient-to-r from-purple-950/70 via-purple-900/40 to-indigo-950/60 border-purple-400/80 text-white shadow-[0_0_20px_rgba(168,85,247,0.3)]"
+                            ? "bg-gradient-to-r from-purple-950/70 via-purple-900/40 to-indigo-950/60 border-purple-400/80 text-white shadow-[0_0_20px_rgba(168,85,247,0.3)] scale-[1.01]"
                             : "bg-white/[0.03] hover:bg-white/[0.07] border-white/10 hover:border-purple-400/40 text-neutral-200"
                         }`}
                       >
@@ -1148,6 +1354,23 @@ function StudentStudyPage() {
                     >
                       {currentMcq.explanation}
                     </p>
+
+                    {(currentMcq.source_url || domainSources[0]) && (
+                      <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-neutral-400">
+                        <span>Source Authority:</span>
+                        <a
+                          href={currentMcq.source_url || domainSources[0]?.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-emerald-300 hover:underline flex items-center gap-1"
+                        >
+                          <span>
+                            {currentMcq.source_label || domainSources[0]?.label}
+                          </span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -1200,7 +1423,7 @@ function StudentStudyPage() {
       )}
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* Tab 2: Bare Act / Provision & Doctrine Explainer */}
+      {/* Tab 2: Interactive Bare Act / Provision & Doctrine Explainer */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       {!loadingBundle && activeTab === "explainer" && (
         <div className="apple-glass-card border-white/15 p-6 md:p-8 space-y-6 max-w-4xl mx-auto shadow-2xl">
@@ -1211,7 +1434,7 @@ function StudentStudyPage() {
                   Bare Act Conceptual & Statutory Explainer
                 </h2>
                 <p className="text-xs text-neutral-400 mt-1">
-                  Select or search any statutory provision from BNS, BNSS, BSA, or Special Acts to view its essential ingredients (Actus Reus & Mens Rea), plain-language interpretation, and courtroom application.
+                  Select or search any statutory provision from BNS, BNSS, BSA, or Special Acts, tick off essential ingredients interactively, and verify official Gazette sources.
                 </p>
               </div>
 
@@ -1228,11 +1451,10 @@ function StudentStudyPage() {
                       onClick={() =>
                         handleSearchCriminalExplainer(undefined, item.act, item.sec)
                       }
-                      className={`apple-glass-pill px-3 py-1 text-xs transition-all cursor-pointer ${
-                        explainerAct === item.act && explainerSection === item.sec
-                          ? "bg-purple-500/30 border-purple-400 text-white"
-                          : "text-neutral-300 hover:text-white hover:bg-white/10"
-                      }`}
+                      className={`apple-glass-pill px-3 py-1 text-xs transition-all cursor-pointer ${explainerAct === item.act && explainerSection === item.sec
+                        ? "bg-purple-500/30 border-purple-400 text-white"
+                        : "text-neutral-300 hover:text-white hover:bg-white/10"
+                        }`}
                     >
                       {item.label}
                     </button>
@@ -1293,32 +1515,65 @@ function StudentStudyPage() {
                       </h3>
                     </div>
 
-                    <Link
-                      to="/student/library"
-                      search={{
-                        act: criminalExplainerResult.act_code
-                          .toLowerCase()
-                          .includes("bnss")
-                          ? "bnss-2023"
-                          : criminalExplainerResult.act_code
-                              .toLowerCase()
-                              .includes("bsa")
-                          ? "bsa-2023"
-                          : "bns-2023",
-                        section: criminalExplainerResult.section_number,
-                      }}
-                      className="apple-glass-pill px-3 py-1.5 text-xs text-purple-300 hover:text-white flex items-center gap-1 self-start sm:self-auto cursor-pointer"
-                    >
-                      <span>Open in Full Bare Act Library</span>
-                      <ExternalLink className="h-3 w-3" />
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleCopyExplainer(
+                            `Section ${criminalExplainerResult.section_number}, ${criminalExplainerResult.act_code} (${criminalExplainerResult.heading})`
+                          )
+                        }
+                        className="apple-glass-pill px-3 py-1.5 text-xs text-neutral-300 hover:text-white flex items-center gap-1.5 cursor-pointer"
+                      >
+                        {copiedExplainerRef ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                        <span>{copiedExplainerRef ? "Copied" : "Copy Cite"}</span>
+                      </button>
+
+                      <Link
+                        to="/student/library"
+                        search={{
+                          act: criminalExplainerResult.act_code
+                            .toLowerCase()
+                            .includes("bnss")
+                            ? "bnss-2023"
+                            : criminalExplainerResult.act_code
+                                .toLowerCase()
+                                .includes("bsa")
+                            ? "bsa-2023"
+                            : "bns-2023",
+                          section: criminalExplainerResult.section_number,
+                        }}
+                        className="apple-glass-pill px-3 py-1.5 text-xs text-purple-300 hover:text-white flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>Full Library Section</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </Link>
+                    </div>
                   </div>
 
                   {criminalExplainerResult.bare_act_text && (
-                    <div className="p-5 rounded-2xl bg-[#090710] border border-purple-500/20 space-y-2 shadow-inner">
-                      <span className="text-[10px] uppercase font-mono text-purple-300/80 font-bold block">
-                        Bare Act Statutory Text (Gazette of India):
-                      </span>
+                    <div className="p-5 rounded-2xl bg-[#090710] border border-purple-500/20 space-y-2.5 shadow-inner">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[10px] uppercase font-mono text-purple-300/80 font-bold">
+                          Bare Act Statutory Text (Gazette of India):
+                        </span>
+                        <a
+                          href={
+                            criminalExplainerResult.source_url ||
+                            "https://www.indiacode.nic.in/"
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[10px] font-mono text-emerald-300 hover:underline flex items-center gap-1"
+                        >
+                          <span>Source: India Code Gazette</span>
+                          <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                      </div>
                       <p
                         className="text-xs md:text-sm text-neutral-100 leading-relaxed font-['Times_New_Roman',_Times,_serif]"
                         style={{ fontFamily: "'Times New Roman', Times, serif" }}
@@ -1335,23 +1590,41 @@ function StudentStudyPage() {
                     <p>{criminalExplainerResult.simple_explanation}</p>
                   </div>
 
+                  {/* Interactive Essential Ingredients Checklist */}
                   <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
-                    <span className="text-[10px] uppercase font-mono text-amber-300 font-bold block tracking-wider">
-                      Essential Ingredients Required to Establish Offence / Procedure:
-                    </span>
-                    <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase font-mono text-amber-300 font-bold tracking-wider">
+                        Interactive Element Verification Checklist:
+                      </span>
+                      <span className="text-[10px] font-mono text-emerald-300">
+                        {checkedIngredients.length} /{" "}
+                        {criminalExplainerResult.ingredients.length} Checked
+                      </span>
+                    </div>
+                    <div className="space-y-2">
                       {criminalExplainerResult.ingredients.map(
-                        (ing: string, i: number) => (
-                          <div
-                            key={i}
-                            className="text-xs text-neutral-200 flex items-start gap-2.5"
-                          >
-                            <span className="h-5 w-5 rounded-full bg-purple-500/25 border border-purple-400/50 text-purple-200 flex items-center justify-center text-[10px] font-mono shrink-0 mt-0.5 font-bold shadow-[0_0_8px_rgba(168,85,247,0.3)]">
-                              {i + 1}
-                            </span>
-                            <span className="leading-relaxed">{ing}</span>
-                          </div>
-                        )
+                        (ing: string, i: number) => {
+                          const isChecked = checkedIngredients.includes(i);
+                          return (
+                            <button
+                              key={i}
+                              type="button"
+                              onClick={() => toggleIngredientCheck(i)}
+                              className={`w-full text-left p-3 rounded-xl border text-xs flex items-start gap-2.5 transition-all cursor-pointer ${
+                                isChecked
+                                  ? "bg-emerald-950/35 border-emerald-500/40 text-emerald-100"
+                                  : "bg-black/30 border-white/10 text-neutral-200 hover:border-purple-400/40"
+                              }`}
+                            >
+                              {isChecked ? (
+                                <CheckSquare className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+                              ) : (
+                                <Square className="h-4 w-4 text-neutral-500 shrink-0 mt-0.5" />
+                              )}
+                              <span className="leading-relaxed">{ing}</span>
+                            </button>
+                          );
+                        }
                       )}
                     </div>
                   </div>
@@ -1379,7 +1652,7 @@ function StudentStudyPage() {
                   {activeDomainMeta.title} — Provision & Doctrine Explainer
                 </h2>
                 <p className="text-xs text-neutral-400 mt-1">
-                  Explore canonical provisions, constitutional articles, and foundational doctrines within {activeDomainMeta.title}. Select a highlighted topic or search any article, section, or principle below.
+                  Inspect foundational statutes, constitutional articles, and judicial doctrines within {activeDomainMeta.title}. Verify each legal ingredient interactively below and trace the official statutory source.
                 </p>
               </div>
 
@@ -1397,12 +1670,12 @@ function StudentStudyPage() {
                         onClick={() => {
                           setDomainConceptResult(c);
                           setConceptQuery(c.section_number);
+                          setCheckedIngredients([]);
                         }}
-                        className={`apple-glass-pill px-3 py-1 text-xs transition-all cursor-pointer ${
-                          domainConceptResult?.key === c.key
-                            ? "bg-purple-500/30 border-purple-400 text-white"
-                            : "text-neutral-300 hover:text-white hover:bg-white/10"
-                        }`}
+                        className={`apple-glass-pill px-3 py-1 text-xs transition-all cursor-pointer ${domainConceptResult?.key === c.key
+                          ? "bg-purple-500/30 border-purple-400 text-white"
+                          : "text-neutral-300 hover:text-white hover:bg-white/10"
+                          }`}
                       >
                         {c.section_number}: {c.heading.split(":")[0]}
                       </button>
@@ -1436,23 +1709,62 @@ function StudentStudyPage() {
 
               {domainConceptResult && (
                 <div className="space-y-5 pt-4 border-t border-white/10">
-                  <div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 font-bold uppercase">
-                      {domainConceptResult.act_code} • Doctrinal Breakdown
-                    </span>
-                    <h3
-                      className="text-base md:text-lg font-bold text-white mt-1 font-['Times_New_Roman',_Times,_serif]"
-                      style={{ fontFamily: "'Times New Roman', Times, serif" }}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 font-bold uppercase">
+                        {domainConceptResult.act_code} • Doctrinal Breakdown
+                      </span>
+                      <h3
+                        className="text-base md:text-lg font-bold text-white mt-1 font-['Times_New_Roman',_Times,_serif]"
+                        style={{ fontFamily: "'Times New Roman', Times, serif" }}
+                      >
+                        {domainConceptResult.section_number}:{" "}
+                        {domainConceptResult.heading}
+                      </h3>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleCopyExplainer(
+                          `${domainConceptResult.section_number} (${domainConceptResult.act_code}): ${domainConceptResult.heading}`
+                        )
+                      }
+                      className="apple-glass-pill px-3 py-1.5 text-xs text-neutral-300 hover:text-white flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
                     >
-                      {domainConceptResult.section_number}:{" "}
-                      {domainConceptResult.heading}
-                    </h3>
+                      {copiedExplainerRef ? (
+                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      <span>{copiedExplainerRef ? "Copied" : "Copy Cite"}</span>
+                    </button>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-[#090710] border border-purple-500/20 space-y-2 shadow-inner">
-                    <span className="text-[10px] uppercase font-mono text-purple-300/80 font-bold block">
-                      Statutory / Canonical Principle Text:
-                    </span>
+                  <div className="p-5 rounded-2xl bg-[#090710] border border-purple-500/20 space-y-2.5 shadow-inner">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[10px] uppercase font-mono text-purple-300/80 font-bold">
+                        Statutory / Canonical Principle Text:
+                      </span>
+                      {(domainConceptResult.source_url || domainSources[0]) && (
+                        <a
+                          href={
+                            domainConceptResult.source_url ||
+                            domainSources[0]?.url
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[10px] font-mono text-emerald-300 hover:underline flex items-center gap-1"
+                        >
+                          <span>
+                            Source:{" "}
+                            {domainConceptResult.source_label ||
+                              domainSources[0]?.label}
+                          </span>
+                          <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                      )}
+                    </div>
                     <p
                       className="text-xs md:text-sm text-neutral-100 leading-relaxed font-['Times_New_Roman',_Times,_serif]"
                       style={{ fontFamily: "'Times New Roman', Times, serif" }}
@@ -1469,21 +1781,38 @@ function StudentStudyPage() {
                   </div>
 
                   <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
-                    <span className="text-[10px] uppercase font-mono text-amber-300 font-bold block tracking-wider">
-                      Essential Elements, Legal Tests & Structural Rules:
-                    </span>
-                    <div className="space-y-2.5">
-                      {domainConceptResult.ingredients.map((ing, i) => (
-                        <div
-                          key={i}
-                          className="text-xs text-neutral-200 flex items-start gap-2.5"
-                        >
-                          <span className="h-5 w-5 rounded-full bg-purple-500/25 border border-purple-400/50 text-purple-200 flex items-center justify-center text-[10px] font-mono shrink-0 mt-0.5 font-bold shadow-[0_0_8px_rgba(168,85,247,0.3)]">
-                            {i + 1}
-                          </span>
-                          <span className="leading-relaxed">{ing}</span>
-                        </div>
-                      ))}
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase font-mono text-amber-300 font-bold tracking-wider">
+                        Interactive Element & Legal Test Checklist:
+                      </span>
+                      <span className="text-[10px] font-mono text-emerald-300">
+                        {checkedIngredients.length} /{" "}
+                        {domainConceptResult.ingredients.length} Checked
+                      </span>
+                    </div>
+                    <div className="space-y-2">
+                      {domainConceptResult.ingredients.map((ing, i) => {
+                        const isChecked = checkedIngredients.includes(i);
+                        return (
+                          <button
+                            key={i}
+                            type="button"
+                            onClick={() => toggleIngredientCheck(i)}
+                            className={`w-full text-left p-3 rounded-xl border text-xs flex items-start gap-2.5 transition-all cursor-pointer ${
+                              isChecked
+                                ? "bg-emerald-950/35 border-emerald-500/40 text-emerald-100"
+                                : "bg-black/30 border-white/10 text-neutral-200 hover:border-purple-400/40"
+                            }`}
+                          >
+                            {isChecked ? (
+                              <CheckSquare className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+                            ) : (
+                              <Square className="h-4 w-4 text-neutral-500 shrink-0 mt-0.5" />
+                            )}
+                            <span className="leading-relaxed">{ing}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 
@@ -1508,20 +1837,46 @@ function StudentStudyPage() {
       )}
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* Tab 3: Practice Factum Problem */}
+      {/* Tab 3: Interactive Practice Factum Problem (Multi-Problem + Hint) */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       {!loadingBundle && activeTab === "daily_question" && dailyQ && (
         <div className="apple-glass-card border-white/15 p-6 md:p-8 space-y-6 max-w-4xl mx-auto shadow-2xl">
-          <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 text-purple-400" />
               <span className="text-xs font-mono uppercase tracking-wider text-purple-300 font-bold">
-                {activeDomainMeta.short_label} Moot Court & Bar Problem • {dailyQ.date}
+                {activeDomainMeta.short_label} Moot Court & Bar Problem
               </span>
             </div>
-            <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-white/10 text-neutral-300">
-              {dailyQ.topic}
-            </span>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {dailyQuestions.length > 1 && (
+                <div className="flex items-center gap-1 bg-black/50 p-1 rounded-full border border-white/10">
+                  {dailyQuestions.map((_, pIdx) => (
+                    <button
+                      key={pIdx}
+                      type="button"
+                      onClick={() => {
+                        setActiveProblemIdx(pIdx);
+                        setDailySelectedOption(null);
+                        setDailySubmitted(false);
+                        setShowProblemHint(false);
+                      }}
+                      className={`px-3 py-1 rounded-full text-[11px] font-mono transition-all cursor-pointer ${
+                        activeProblemIdx === pIdx
+                          ? "bg-purple-500 text-white font-bold shadow"
+                          : "text-neutral-400 hover:text-white"
+                      }`}
+                    >
+                      Problem {pIdx + 1}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-white/10 text-neutral-300">
+                {dailyQ.topic}
+              </span>
+            </div>
           </div>
 
           <div
@@ -1530,6 +1885,28 @@ function StudentStudyPage() {
           >
             {dailyQ.scenario}
           </div>
+
+          {!dailySubmitted && dailyQ.hint && (
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => setShowProblemHint((prev) => !prev)}
+                className="text-xs font-mono text-amber-300 hover:text-amber-200 flex items-center gap-1.5 cursor-pointer"
+              >
+                <Lightbulb className="h-3.5 w-3.5" />
+                <span>
+                  {showProblemHint
+                    ? "Hide Issue-Spotting Bench Hint"
+                    : "Reveal Issue-Spotting Bench Hint"}
+                </span>
+              </button>
+              {showProblemHint && (
+                <div className="p-3.5 rounded-xl bg-amber-950/30 border border-amber-500/35 text-xs text-amber-200">
+                  <strong>Bench Hint:</strong> {dailyQ.hint}
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="space-y-3">
             {dailyQ.options.map((opt, i) => {
@@ -1544,11 +1921,11 @@ function StudentStudyPage() {
                   onClick={() => !dailySubmitted && setDailySelectedOption(i)}
                   className={`p-4 rounded-2xl border text-xs md:text-sm transition-all flex items-start gap-3.5 cursor-pointer ${
                     isCorrect
-                      ? "bg-emerald-950/40 border-emerald-500/60 text-emerald-200"
+                      ? "bg-emerald-950/50 border-emerald-400/80 text-emerald-100 shadow-[0_0_18px_rgba(16,185,129,0.2)]"
                       : isWrong
-                      ? "bg-rose-950/40 border-rose-500/60 text-rose-200"
+                      ? "bg-rose-950/50 border-rose-400/80 text-rose-100"
                       : isSelected
-                      ? "bg-purple-950/40 border-purple-400 text-white"
+                      ? "bg-purple-950/50 border-purple-400 text-white"
                       : "bg-white/[0.03] border-white/10 text-neutral-300 hover:bg-white/[0.06]"
                   }`}
                 >
@@ -1556,16 +1933,37 @@ function StudentStudyPage() {
                     {String.fromCharCode(65 + i)}
                   </span>
                   <span className="leading-relaxed flex-1">{opt}</span>
+                  {isCorrect && (
+                    <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0 self-center" />
+                  )}
+                  {isWrong && (
+                    <XCircle className="h-5 w-5 text-rose-400 shrink-0 self-center" />
+                  )}
                 </div>
               );
             })}
           </div>
 
           {dailySubmitted && (
-            <div className="p-5 rounded-2xl bg-purple-950/25 border border-purple-500/40 text-xs md:text-sm text-neutral-100 leading-relaxed space-y-2 shadow-inner">
-              <span className="text-[10px] uppercase font-mono text-purple-300 font-bold block">
-                Statutory Ratio & Judicial Principle ({dailyQ.applicable_section}):
-              </span>
+            <div className="p-5 rounded-2xl bg-purple-950/25 border border-purple-500/40 text-xs md:text-sm text-neutral-100 leading-relaxed space-y-3 shadow-inner">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-500/20 pb-2">
+                <span className="text-[10px] uppercase font-mono text-purple-300 font-bold">
+                  Statutory Ratio & Judicial Principle ({dailyQ.applicable_section}):
+                </span>
+                {(dailyQ.source_url || domainSources[0]) && (
+                  <a
+                    href={dailyQ.source_url || domainSources[0]?.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[11px] font-mono text-emerald-300 hover:underline flex items-center gap-1"
+                  >
+                    <span>
+                      {dailyQ.source_label || domainSources[0]?.label}
+                    </span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+              </div>
               <p
                 className="font-['Times_New_Roman',_Times,_serif]"
                 style={{ fontFamily: "'Times New Roman', Times, serif" }}
@@ -1575,431 +1973,479 @@ function StudentStudyPage() {
             </div>
           )}
 
-          {!dailySubmitted && (
-            <button
-              type="button"
-              onClick={() => {
-                if (dailySelectedOption !== null) setDailySubmitted(true);
-              }}
-              disabled={dailySelectedOption === null}
-              className="bg-white text-black hover:bg-neutral-200 disabled:opacity-40 px-6 py-2.5 rounded-full text-xs font-semibold cursor-pointer shadow-md transition-all"
-            >
-              Verify Legal Answer
-            </button>
-          )}
+          <div className="flex items-center justify-between gap-3">
+            {!dailySubmitted ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (dailySelectedOption !== null) setDailySubmitted(true);
+                }}
+                disabled={dailySelectedOption === null}
+                className="bg-white text-black hover:bg-neutral-200 disabled:opacity-40 px-6 py-2.5 rounded-full text-xs font-semibold cursor-pointer shadow-md transition-all"
+              >
+                Verify Legal Answer
+              </button>
+            ) : (
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDailySelectedOption(null);
+                    setDailySubmitted(false);
+                  }}
+                  className="apple-glass-pill px-4 py-2 text-xs text-neutral-300 hover:text-white cursor-pointer"
+                >
+                  Retry Problem
+                </button>
+                {dailyQuestions.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveProblemIdx(
+                        (prev) => (prev + 1) % dailyQuestions.length
+                      );
+                      setDailySelectedOption(null);
+                      setDailySubmitted(false);
+                      setShowProblemHint(false);
+                    }}
+                    className="bg-purple-600 hover:bg-purple-500 text-white px-5 py-2 rounded-full text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+                  >
+                    <span>Try Next Problem</span>
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* Tab 4: Landmark Judgment */}
+      {/* Tab 4: Landmark Judgments Explorer (3+ Precedents per Domain) */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {!loadingBundle && activeTab === "judgment_of_day" && jotd && (
-        <div className="apple-glass-card border-white/15 p-6 md:p-8 space-y-6 max-w-4xl mx-auto shadow-2xl">
-          <div className="flex items-center justify-between border-b border-white/10 pb-4">
-            <div className="flex items-center gap-2">
-              <Landmark className="h-4 w-4 text-purple-400" />
-              <span className="text-xs font-mono uppercase tracking-wider text-purple-300 font-bold">
-                {activeDomainMeta.title} • Landmark Precedent
+      {!loadingBundle && activeTab === "judgment_of_day" && activeJudgment && (
+        <div className="space-y-5 max-w-4xl mx-auto">
+          {/* Interactive Precedent Selector Deck */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {judgmentsList.map((j, jIdx) => {
+              const isCurr = jIdx === activeJudgmentIdx;
+              return (
+                <button
+                  key={j.id || jIdx}
+                  type="button"
+                  onClick={() => setActiveJudgmentIdx(jIdx)}
+                  className={`text-left p-4 rounded-2xl border transition-all cursor-pointer space-y-1.5 ${
+                    isCurr
+                      ? "bg-gradient-to-br from-purple-950/70 to-indigo-950/60 border-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.25)]"
+                      : "bg-black/50 hover:bg-white/[0.06] border-white/10"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
+                    <span className="text-amber-300 font-bold">
+                      Precedent {jIdx + 1}
+                    </span>
+                    <span className="text-neutral-400">{j.date}</span>
+                  </div>
+                  <h4 className="font-serif text-sm font-bold text-white line-clamp-2 leading-snug">
+                    {j.case_name}
+                  </h4>
+                  <p className="text-[10px] font-mono text-purple-300 truncate">
+                    {j.citation}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active Judgment Law Report Card */}
+          <div className="apple-glass-card border-white/15 p-6 md:p-8 space-y-6 shadow-2xl">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
+              <div className="flex items-center gap-2">
+                <Landmark className="h-4 w-4 text-purple-400" />
+                <span className="text-xs font-mono uppercase tracking-wider text-purple-300 font-bold">
+                  {activeDomainMeta.title} • Precedent {activeJudgmentIdx + 1} of{" "}
+                  {judgmentsList.length}
+                </span>
+              </div>
+              <span className="text-xs font-mono text-amber-300 font-bold">
+                {activeJudgment.citation}
               </span>
             </div>
-            <span className="text-xs font-mono text-amber-300 font-bold">
-              {jotd.citation}
-            </span>
-          </div>
 
-          <div>
-            <h2 className="text-xl md:text-2xl font-bold text-white font-serif">
-              {jotd.case_name}
-            </h2>
-            <p className="text-xs font-mono text-neutral-400 mt-1">
-              {jotd.bench} • Year: {jotd.date}
-            </p>
-          </div>
+            <div>
+              <h2 className="text-xl md:text-2xl font-bold text-white font-serif">
+                {activeJudgment.case_name}
+              </h2>
+              <p className="text-xs font-mono text-neutral-400 mt-1">
+                {activeJudgment.bench} • Year: {activeJudgment.date}
+              </p>
+            </div>
 
-          <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2 text-xs md:text-sm text-neutral-200 leading-relaxed font-sans">
-            <span className="text-[10px] uppercase font-mono text-neutral-400 font-bold block">
-              Case Factual Matrix & Procedural Context:
-            </span>
-            <p>{jotd.summary}</p>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-purple-950/25 border border-purple-500/30 space-y-2 text-xs md:text-sm text-purple-200 leading-relaxed font-sans">
-            <span className="text-[10px] uppercase font-mono text-purple-300 font-bold block">
-              Legal Principle & Ratio Decidendi:
-            </span>
-            <p
-              className="font-['Times_New_Roman',_Times,_serif] text-neutral-100"
-              style={{ fontFamily: "'Times New Roman', Times, serif" }}
-            >
-              {jotd.legal_significance}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 pt-2">
-            <span className="text-xs font-mono text-neutral-400">
-              Linked Provisions:
-            </span>
-            {jotd.linked_sections.map((sec, i) => (
-              <span
-                key={i}
-                className="text-xs font-mono px-2.5 py-1 rounded-md bg-white/10 text-neutral-200 border border-white/15 font-semibold"
-              >
-                {sec}
+            <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2 text-xs md:text-sm text-neutral-200 leading-relaxed font-sans">
+              <span className="text-[10px] uppercase font-mono text-neutral-400 font-bold block">
+                Case Factual Matrix & Procedural Context:
               </span>
-            ))}
+              <p>{activeJudgment.summary}</p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-purple-950/25 border border-purple-500/30 space-y-2 text-xs md:text-sm text-purple-200 leading-relaxed font-sans">
+              <span className="text-[10px] uppercase font-mono text-purple-300 font-bold block">
+                Legal Principle & Ratio Decidendi:
+              </span>
+              <p
+                className="font-['Times_New_Roman',_Times,_serif] text-neutral-100"
+                style={{ fontFamily: "'Times New Roman', Times, serif" }}
+              >
+                {activeJudgment.legal_significance}
+              </p>
+            </div>
+
+            {activeJudgment.exam_application && (
+              <div className="p-4 rounded-2xl bg-amber-950/25 border border-amber-500/30 text-xs text-amber-100 flex items-start gap-2.5">
+                <Lightbulb className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+                <div>
+                  <strong className="font-mono text-amber-300 uppercase text-[10px] block mb-0.5">
+                    Exam & Moot Memorial Usage:
+                  </strong>
+                  <span>{activeJudgment.exam_application}</span>
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-white/10">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-mono text-neutral-400">
+                  Linked Provisions:
+                </span>
+                {activeJudgment.linked_sections.map((sec, i) => (
+                  <span
+                    key={i}
+                    className="text-xs font-mono px-2.5 py-1 rounded-md bg-white/10 text-neutral-200 border border-white/15 font-semibold"
+                  >
+                    {sec}
+                  </span>
+                ))}
+              </div>
+
+              {(activeJudgment.source_url || domainSources[0]) && (
+                <a
+                  href={activeJudgment.source_url || domainSources[0]?.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="apple-glass-pill px-3.5 py-1.5 text-xs font-mono text-emerald-300 hover:text-white border-emerald-500/35 flex items-center gap-1.5 shrink-0 self-start sm:self-auto"
+                >
+                  <span>
+                    {activeJudgment.source_label || "Official Court Archive"}
+                  </span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
+            </div>
           </div>
         </div>
       )}
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {/* Tab 5: Exam Prep Revision Guides & Law Structures */}
+      {/* Tab 5: Interactive Exam Prep Revision Guides & Law Structures */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
       {!loadingBundle && activeTab === "examprep" && (
         <div className="space-y-4 max-w-5xl mx-auto">
-          <div className="apple-glass-card p-6 border-white/10">
-            <h2 className="text-base font-semibold text-white">
-              {activeDomainId === "law-structures"
-                ? "Indian Judicial, Tribunal, ADR & Norm Structures"
-                : `${activeDomainMeta.title} — Judicial & Law School Revision Guides`}
-            </h2>
-            <p className="text-xs text-neutral-400 mt-1">
-              {isCriminal
-                ? "High-yield comparative synthesis covering substantive criminal law shifts, bail procedural safeguards, digital evidence rules, and special legislation twin conditions."
-                : activeDomainMeta.tagline}
-            </p>
+          <div className="apple-glass-card p-6 border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-base font-semibold text-white">
+                {activeDomainId === "law-structures"
+                  ? "Indian Judicial, Tribunal, ADR & Norm Structures"
+                  : `${activeDomainMeta.title} — Active-Recall Revision Guides`}
+              </h2>
+              <p className="text-xs text-neutral-400 mt-1">
+                {isCriminal
+                  ? "High-yield comparative synthesis covering BNS, BNSS, BSA, and Special Acts."
+                  : activeDomainMeta.tagline}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <span className="text-[11px] font-mono px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-bold">
+                {masteredForDomain.length} Concepts Mastered
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setRecallMode((prev) => !prev);
+                  setRevealedCards({});
+                }}
+                className={`apple-glass-pill px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer transition-all ${
+                  recallMode
+                    ? "bg-purple-500/30 border-purple-400 text-white"
+                    : "text-neutral-300 hover:text-white"
+                }`}
+              >
+                {recallMode ? (
+                  <Eye className="h-3.5 w-3.5 text-purple-300" />
+                ) : (
+                  <EyeOff className="h-3.5 w-3.5 text-neutral-400" />
+                )}
+                <span>
+                  {recallMode
+                    ? "Exit Active Recall Mode"
+                    : "Blur & Test Yourself"}
+                </span>
+              </button>
+            </div>
           </div>
 
           {isCriminal ? (
             <div className="grid grid-cols-1 gap-4">
-              {/* Guide 1: BNS 2023 */}
-              <div className="rounded-3xl bg-gradient-to-br from-[#260f3a]/85 via-[#180927]/90 to-[#0e0417]/95 border border-purple-500/40 hover:border-purple-400/80 p-6 space-y-4 shadow-xl transition-all relative overflow-hidden">
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-500 via-fuchsia-400 to-indigo-500 opacity-80" />
-                <div
-                  className="flex items-start justify-between cursor-pointer"
-                  onClick={() => setExpandedGuide((prev) => (prev === 0 ? null : 0))}
-                >
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/40 font-bold tracking-wider shadow-sm inline-block">
-                      Revision Module 1 • Substantive Penal Law
-                    </span>
-                    <h3 className="text-base font-bold text-white">
-                      BNS 2023: Substantive Offence Overhaul & Landmark Shifts
-                    </h3>
-                    <p className="text-xs text-neutral-300 leading-relaxed font-light">
-                      Community service as punishment, mob lynching (Sec 103(2)), organised crime (Sec 111), and replacement of colonial sedition (Sec 152).
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    className="h-8 w-8 rounded-full bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/30 flex items-center justify-center text-purple-200 shrink-0 cursor-pointer"
+              {[
+                {
+                  idx: 0,
+                  badge: "Revision Module 1 • Substantive Penal Law",
+                  accent: "purple" as DomainAccent,
+                  title: "BNS 2023: Substantive Offence Overhaul & Landmark Shifts",
+                  summary:
+                    "Community service as punishment, mob lynching (Sec 103(2)), organised crime (Sec 111), and replacement of colonial sedition (Sec 152).",
+                  cards: [
+                    {
+                      heading: "1. Community Service (Section 4 & 303(2))",
+                      body: "Introduced for small non-violent offences (theft under ₹5,000 for first-time offenders restoring property; defamation u/s 356(2)).",
+                    },
+                    {
+                      heading: "2. Mob Lynching & Hate Murders (Section 103(2))",
+                      body: "When 5 or more persons acting in concert commit murder on grounds of race, caste, sex, place of birth, or belief, all face death or life imprisonment.",
+                    },
+                    {
+                      heading: "3. Organised Crime (Sec 111 & 112)",
+                      body: "Codifies syndicate kidnapping, extortion, contract killing, and cybercrimes into the national penal code.",
+                    },
+                    {
+                      heading: "4. Repeal of Sedition (Sec 152 BNS)",
+                      body: "Colonial Sec. 124A IPC repealed; replaced by offences endangering sovereignty, unity, and territorial integrity.",
+                    },
+                  ],
+                  exam_tip:
+                    "Highlight Section 358 BNS savings clause when answering retrospective questions.",
+                  linkTo: "/student/library" as const,
+                  linkLabel: "Study BNS Chapters",
+                },
+                {
+                  idx: 1,
+                  badge: "Revision Module 2 • Criminal Procedure & Bail",
+                  accent: "amber" as DomainAccent,
+                  title: "BNSS 2023: Bail Categories & Undertrial Safeguards",
+                  summary:
+                    "One-third detention rule for first-time undertrials (Sec 479), mandatory notice of appearance (Sec 35), and Zero FIR (Sec 173).",
+                  cards: [
+                    {
+                      heading: "1. First-Time Undertrial Bail (Section 479(1))",
+                      body: "First-time offenders are entitled to mandatory release on bond after serving one-third of the maximum sentence.",
+                    },
+                    {
+                      heading: "2. Notice of Appearance (Section 35(3))",
+                      body: "Codifies Arnesh Kumar: police cannot arrest without recorded reasons for offences punishable up to 7 years.",
+                    },
+                    {
+                      heading: "3. Zero FIR & e-FIR (Section 173)",
+                      body: "Cognizable reports may be registered at any police station irrespective of territorial jurisdiction and signed within 3 days.",
+                    },
+                    {
+                      heading: "4. Forensic Mandate (Sec 176(3) & 105)",
+                      body: "Mandatory forensic team visit for ≥7 year offences and audio-video recording of searches and seizures.",
+                    },
+                  ],
+                  exam_tip:
+                    "Section 479 applies retroactively to pending undertrials (Supreme Court SMW 4/2021).",
+                  linkTo: "/student/converters" as const,
+                  linkLabel: "CrPC ↔ BNSS Matrix",
+                },
+                {
+                  idx: 2,
+                  badge: "Revision Module 3 • Evidence Law & Digital Proof",
+                  accent: "sky" as DomainAccent,
+                  title: "BSA 2023: Digital Evidence & Admissibility",
+                  summary:
+                    "Mandatory certificate requirements (Sec 63), primary electronic records (Sec 57), and confession rules (Sec 22-24).",
+                  cards: [
+                    {
+                      heading: "1. Section 63 Certificate (Superseding 65B IEA)",
+                      body: "Secondary electronic records require signed certification verifying device control and cryptographic hash.",
+                    },
+                    {
+                      heading: "2. Electronic Originals as Primary (Sec. 57)",
+                      body: "Simultaneous digital creations, video recordings, and distributed server files qualify directly as primary evidence.",
+                    },
+                    {
+                      heading: "3. Police Confessions (Sec. 22-24)",
+                      body: "Confessions to police remain inadmissible; only distinct facts discovered as a consequence are proved.",
+                    },
+                    {
+                      heading: "4. Presumptions (Sec. 104 & 118)",
+                      body: "Statutory dowry death and child abuse presumptions reverse evidentiary burden once foundation facts stand established.",
+                    },
+                  ],
+                  exam_tip:
+                    "Contrast Sec. 63 BSA with Arjun Panditrao Khotkar (2020) requirements.",
+                  linkTo: "/student/library" as const,
+                  linkLabel: "Study BSA Sections",
+                },
+                {
+                  idx: 3,
+                  badge: "Revision Module 4 • Special Criminal Legislation",
+                  accent: "emerald" as DomainAccent,
+                  title: "Special Criminal Statutes: POCSO, NDPS & PMLA Matrix",
+                  summary:
+                    "Bail restrictions, statutory twin conditions, reverse burden of proof, and special court procedures.",
+                  cards: [
+                    {
+                      heading: "1. NDPS Sec. 37 Twin Conditions",
+                      body: "Commercial quantity bail demands PP hearing plus Court satisfaction of non-guilt and non-recurrence.",
+                    },
+                    {
+                      heading: "2. POCSO Sec. 29-30 Presumptions",
+                      body: "Special Court presumes culpable act and mental state once foundational facts stand proved.",
+                    },
+                    {
+                      heading: "3. PMLA Sec. 45 Bail Bar",
+                      body: "Twin conditions upheld in Vijay Madanlal Choudhary; requires subsisting scheduled predicate offence.",
+                    },
+                    {
+                      heading: "4. SC/ST Sec. 18 Anticipatory Bail Bar",
+                      body: "Anticipatory bail barred unless FIR fails to disclose prima facie atrocity offence (Prathvi Raj Chauhan).",
+                    },
+                  ],
+                  exam_tip:
+                    "Distinguish small, intermediate, and commercial NDPS contraband thresholds before applying Sec. 37.",
+                  linkTo: "/student/library" as const,
+                  linkLabel: "Explore Special Acts",
+                },
+              ].map((mod) => {
+                const gStyle = ACCENT_STYLES[mod.accent];
+                const isOpen = expandedGuide === mod.idx;
+                return (
+                  <div
+                    key={mod.idx}
+                    className={`rounded-3xl border p-6 space-y-4 shadow-xl transition-all relative overflow-hidden ${gStyle.card}`}
                   >
-                    {expandedGuide === 0 ? (
-                      <ChevronUp className="h-4 w-4" />
-                    ) : (
-                      <ChevronDown className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-
-                {expandedGuide === 0 && (
-                  <div className="space-y-4 pt-4 border-t border-purple-500/20 text-xs text-neutral-200">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-                        <strong className="text-purple-300 block font-mono text-[11px]">
-                          1. Community Service (Section 4 & 303(2))
-                        </strong>
-                        <p className="leading-relaxed text-neutral-300">
-                          Introduced as a formal statutory punishment for small, non-violent offences (e.g. theft under ₹5,000 for first-time offenders who restore the property; misconduct in public by a drunken person).
+                    <div
+                      className={`absolute top-0 left-0 right-0 h-1 opacity-80 ${gStyle.topBar}`}
+                    />
+                    <div
+                      className="flex items-start justify-between cursor-pointer gap-4"
+                      onClick={() =>
+                        setExpandedGuide((prev) =>
+                          prev === mod.idx ? null : mod.idx
+                        )
+                      }
+                    >
+                      <div className="space-y-1.5">
+                        <span
+                          className={`text-[10px] font-mono px-2.5 py-1 rounded-full border font-bold tracking-wider shadow-sm inline-block ${gStyle.badge}`}
+                        >
+                          {mod.badge}
+                        </span>
+                        <h3 className="text-base font-bold text-white">
+                          {mod.title}
+                        </h3>
+                        <p className="text-xs text-neutral-300 leading-relaxed font-light">
+                          {mod.summary}
                         </p>
                       </div>
-                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-                        <strong className="text-purple-300 block font-mono text-[11px]">
-                          2. Mob Lynching & Hate Murders (Section 103(2))
-                        </strong>
-                        <p className="leading-relaxed text-neutral-300">
-                          When 5 or more persons acting in concert commit murder on grounds of race, caste, sex, place of birth, or belief, every member faces death or life imprisonment, closing the IPC statutory gap.
-                        </p>
-                      </div>
-                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-                        <strong className="text-purple-300 block font-mono text-[11px]">
-                          3. Organised Crime & Petty Organised Crime (Sec 111 & 112)
-                        </strong>
-                        <p className="leading-relaxed text-neutral-300">
-                          Codifies syndicate kidnapping, extortion, contract killing, and cybercrimes previously handled under state special acts into the national substantive penal code.
-                        </p>
-                      </div>
-                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-                        <strong className="text-purple-300 block font-mono text-[11px]">
-                          4. Repeal of Sedition & Act Endangering Sovereignty (Sec 152)
-                        </strong>
-                        <p className="leading-relaxed text-neutral-300">
-                          Colonial offence of Sedition (Sec 124A IPC) repealed. Replaced with narrow offences penalizing acts exciting secession, armed rebellion, or endangering the sovereignty and territorial integrity of India.
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between pt-2">
-                      <span className="text-[11px] font-mono text-amber-300">
-                        Exam Tip: Highlight Section 358 BNS savings clause when answering retrospective questions!
-                      </span>
-                      <Link
-                        to="/student/library"
-                        search={{ act: "bns-2023" }}
-                        className="apple-glass-pill px-3 py-1.5 text-xs text-purple-300 hover:text-white flex items-center gap-1 bg-purple-500/20 border-purple-400/40"
+                      <button
+                        type="button"
+                        className="h-8 w-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white shrink-0 cursor-pointer"
                       >
-                        <span>Study BNS Chapters</span>
-                        <ChevronRight className="h-3 w-3" />
-                      </Link>
+                        {isOpen ? (
+                          <ChevronUp className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown className="h-4 w-4" />
+                        )}
+                      </button>
                     </div>
-                  </div>
-                )}
-              </div>
 
-              {/* Guide 2: BNSS 2023 */}
-              <div className="rounded-3xl bg-gradient-to-br from-[#2a1b0b]/85 via-[#1a1005]/90 to-[#0e0802]/95 border border-amber-500/40 hover:border-amber-400/80 p-6 space-y-4 shadow-xl transition-all relative overflow-hidden">
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-600 via-yellow-400 to-amber-600 opacity-80" />
-                <div
-                  className="flex items-start justify-between cursor-pointer"
-                  onClick={() => setExpandedGuide((prev) => (prev === 1 ? null : 1))}
-                >
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/40 font-bold tracking-wider shadow-sm inline-block">
-                      Revision Module 2 • Criminal Procedure & Bail
-                    </span>
-                    <h3 className="text-base font-bold text-white">
-                      BNSS 2023: Bail Categories & Undertrial Safeguards
-                    </h3>
-                    <p className="text-xs text-neutral-300 leading-relaxed font-light">
-                      One-third detention rule for first-time undertrials (Sec 479), mandatory notice of appearance (Sec 35), and Zero FIR registration (Sec 173).
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    className="h-8 w-8 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 flex items-center justify-center text-amber-200 shrink-0 cursor-pointer"
-                  >
-                    {expandedGuide === 1 ? (
-                      <ChevronUp className="h-4 w-4" />
-                    ) : (
-                      <ChevronDown className="h-4 w-4" />
+                    {isOpen && (
+                      <div className="space-y-4 pt-4 border-t border-white/10 text-xs text-neutral-200">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {mod.cards.map((card, cIdx) => {
+                            const cardKey = `crim-${mod.idx}-${cIdx}`;
+                            const isMastered = masteredForDomain.includes(cardKey);
+                            const isBlurred =
+                              recallMode && !revealedCards[cardKey];
+
+                            return (
+                              <div
+                                key={cIdx}
+                                className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2"
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <strong className="text-purple-200 font-mono text-[11px]">
+                                    {card.heading}
+                                  </strong>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleMastery(cardKey)}
+                                    className={`text-[10px] font-mono px-2 py-0.5 rounded-full border cursor-pointer transition-colors ${
+                                      isMastered
+                                        ? "bg-emerald-500/25 border-emerald-400 text-emerald-200 font-bold"
+                                        : "bg-white/5 border-white/15 text-neutral-400 hover:text-white"
+                                    }`}
+                                  >
+                                    {isMastered ? "Mastered ✓" : "Mark Mastered"}
+                                  </button>
+                                </div>
+                                <div
+                                  onClick={() =>
+                                    isBlurred &&
+                                    setRevealedCards((prev) => ({
+                                      ...prev,
+                                      [cardKey]: true,
+                                    }))
+                                  }
+                                  className={`leading-relaxed text-neutral-300 transition-all ${
+                                    isBlurred
+                                      ? "blur-sm select-none cursor-pointer hover:blur-[2px]"
+                                      : ""
+                                  }`}
+                                  title={
+                                    isBlurred ? "Click to reveal answer" : undefined
+                                  }
+                                >
+                                  {card.body}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+                          <span className="text-[11px] font-mono text-amber-300">
+                            Exam Tip: {mod.exam_tip}
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <a
+                              href={
+                                domainSources[0]?.url ||
+                                "https://www.indiacode.nic.in/"
+                              }
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[11px] font-mono text-emerald-300 hover:underline flex items-center gap-1"
+                            >
+                              <span>India Code Source</span>
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
+                            <Link
+                              to={mod.linkTo}
+                              className="apple-glass-pill px-3 py-1 text-xs text-purple-200 hover:text-white flex items-center gap-1"
+                            >
+                              <span>{mod.linkLabel}</span>
+                              <ChevronRight className="h-3 w-3" />
+                            </Link>
+                          </div>
+                        </div>
+                      </div>
                     )}
-                  </button>
-                </div>
-
-                {expandedGuide === 1 && (
-                  <div className="space-y-4 pt-4 border-t border-amber-500/20 text-xs text-neutral-200">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-                        <strong className="text-amber-300 block font-mono text-[11px]">
-                          1. First-Time Undertrial Bail (Section 479(1))
-                        </strong>
-                        <p className="leading-relaxed text-neutral-300">
-                          First-time offenders are entitled to mandatory release on bond after undergoing one-third of the maximum sentence, compared to one-half for repeat offenders.
-                        </p>
-                      </div>
-                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-                        <strong className="text-amber-300 block font-mono text-[11px]">
-                          2. Mandatory Notice of Appearance (Section 35(3))
-                        </strong>
-                        <p className="leading-relaxed text-neutral-300">
-                          Police cannot arrest without prior recorded reasons for offences punishable up to 7 years; notice of appearance is mandatory (Arnesh Kumar codified).
-                        </p>
-                      </div>
-                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-                        <strong className="text-amber-300 block font-mono text-[11px]">
-                          3. Zero FIR & Electronic FIR (Section 173)
-                        </strong>
-                        <p className="leading-relaxed text-neutral-300">
-                          Cognizable offence reports can be lodged at any station irrespective of territorial jurisdiction; e-FIRs can be filed electronically and signed within 3 days.
-                        </p>
-                      </div>
-                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-                        <strong className="text-amber-300 block font-mono text-[11px]">
-                          4. Forensic & Audio-Video Recording (Sec 176(3) & 105)
-                        </strong>
-                        <p className="leading-relaxed text-neutral-300">
-                          Mandatory forensic team visit for offences carrying ≥7 years imprisonment and audio-video recording of searches and seizures.
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between pt-2">
-                      <span className="text-[11px] font-mono text-amber-300">
-                        Exam Tip: Section 479 applies retroactively to pending undertrials (Supreme Court SMW 4/2021).
-                      </span>
-                      <Link
-                        to="/student/converters"
-                        className="apple-glass-pill px-3 py-1.5 text-xs text-amber-300 hover:text-white flex items-center gap-1 bg-amber-500/20 border-amber-400/40"
-                      >
-                        <span>CrPC ↔ BNSS Matrix</span>
-                        <ChevronRight className="h-3 w-3" />
-                      </Link>
-                    </div>
                   </div>
-                )}
-              </div>
-
-              {/* Guide 3: BSA 2023 */}
-              <div className="rounded-3xl bg-gradient-to-br from-[#0c2448]/85 via-[#071730]/90 to-[#030b18]/95 border border-sky-500/40 hover:border-sky-400/80 p-6 space-y-4 shadow-xl transition-all relative overflow-hidden">
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-400 via-cyan-300 to-blue-500 opacity-80" />
-                <div
-                  className="flex items-start justify-between cursor-pointer"
-                  onClick={() => setExpandedGuide((prev) => (prev === 2 ? null : 2))}
-                >
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-sky-500/25 text-sky-200 border border-sky-400/40 font-bold tracking-wider shadow-sm inline-block">
-                      Revision Module 3 • Evidence Law & Digital Proof
-                    </span>
-                    <h3 className="text-base font-bold text-white">
-                      BSA 2023: Digital Evidence & Electronic Records Admissibility
-                    </h3>
-                    <p className="text-xs text-neutral-300 leading-relaxed font-light">
-                      Mandatory certificate requirements (Sec 63), primary electronic records (Sec 57), and confession rules (Sec 22-24).
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    className="h-8 w-8 rounded-full bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 flex items-center justify-center text-sky-200 shrink-0 cursor-pointer"
-                  >
-                    {expandedGuide === 2 ? (
-                      <ChevronUp className="h-4 w-4" />
-                    ) : (
-                      <ChevronDown className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-
-                {expandedGuide === 2 && (
-                  <div className="space-y-4 pt-4 border-t border-sky-500/20 text-xs text-neutral-200">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-                        <strong className="text-sky-300 block font-mono text-[11px]">
-                          1. Section 63 Certificate (Superseding 65B IEA)
-                        </strong>
-                        <p className="leading-relaxed text-neutral-300">
-                          Secondary electronic records require a signed certificate verifying device custody and cryptographic hash authenticity.
-                        </p>
-                      </div>
-                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-                        <strong className="text-sky-300 block font-mono text-[11px]">
-                          2. Electronic Originals as Primary Evidence (Section 57)
-                        </strong>
-                        <p className="leading-relaxed text-neutral-300">
-                          Video recordings, simultaneous digital creations, and multi-node electronic files are recognized as primary evidence.
-                        </p>
-                      </div>
-                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-                        <strong className="text-sky-300 block font-mono text-[11px]">
-                          3. Police Confessions & Discovery (Sec 22-24)
-                        </strong>
-                        <p className="leading-relaxed text-neutral-300">
-                          Confessions to police remain inadmissible; only the narrow portion distinctly relating to a discovered fact is admissible.
-                        </p>
-                      </div>
-                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-                        <strong className="text-sky-300 block font-mono text-[11px]">
-                          4. Burden of Proof & Presumptions (Sec 104 & 118)
-                        </strong>
-                        <p className="leading-relaxed text-neutral-300">
-                          Statutory dowry death and child abuse presumptions shift evidentiary rebuttal once foundation facts stand proved.
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between pt-2">
-                      <span className="text-[11px] font-mono text-amber-300">
-                        Exam Tip: Contrast Sec. 63 BSA certificate with Sec. 65B Arjun Panditrao Khotkar ratio.
-                      </span>
-                      <Link
-                        to="/student/library"
-                        search={{ act: "bsa-2023" }}
-                        className="apple-glass-pill px-3 py-1.5 text-xs text-sky-300 hover:text-white flex items-center gap-1 bg-sky-500/20 border-sky-400/40"
-                      >
-                        <span>Study BSA Sections</span>
-                        <ChevronRight className="h-3 w-3" />
-                      </Link>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Guide 4: Special Criminal Acts */}
-              <div className="rounded-3xl bg-gradient-to-br from-[#092d24]/85 via-[#051e18]/90 to-[#020e0b]/95 border border-emerald-500/40 hover:border-emerald-400/80 p-6 space-y-4 shadow-xl transition-all relative overflow-hidden">
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-teal-400 via-emerald-300 to-emerald-500 opacity-80" />
-                <div
-                  className="flex items-start justify-between cursor-pointer"
-                  onClick={() => setExpandedGuide((prev) => (prev === 3 ? null : 3))}
-                >
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 font-bold tracking-wider shadow-sm inline-block">
-                      Revision Module 4 • Special Criminal Legislation
-                    </span>
-                    <h3 className="text-base font-bold text-white">
-                      Special Criminal Statutes: POCSO, NDPS & PMLA Rapid Matrix
-                    </h3>
-                    <p className="text-xs text-neutral-300 leading-relaxed font-light">
-                      Bail restrictions, statutory twin conditions, reverse burden of proof, and special court procedures.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    className="h-8 w-8 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 flex items-center justify-center text-emerald-200 shrink-0 cursor-pointer"
-                  >
-                    {expandedGuide === 3 ? (
-                      <ChevronUp className="h-4 w-4" />
-                    ) : (
-                      <ChevronDown className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-
-                {expandedGuide === 3 && (
-                  <div className="space-y-4 pt-4 border-t border-emerald-500/20 text-xs text-neutral-200">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-                        <strong className="text-emerald-300 block font-mono text-[11px]">
-                          1. NDPS Act Section 37 (Twin Conditions of Bail)
-                        </strong>
-                        <p className="leading-relaxed text-neutral-300">
-                          Commercial quantity bail requires hearing the Public Prosecutor plus Court satisfaction of non-guilt and non-recurrence.
-                        </p>
-                      </div>
-                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-                        <strong className="text-emerald-300 block font-mono text-[11px]">
-                          2. POCSO Act Section 29 & 30 (Presumptions)
-                        </strong>
-                        <p className="leading-relaxed text-neutral-300">
-                          Special Court presumes culpable act and mental state once foundational facts are shown, placing rebuttal burden on accused.
-                        </p>
-                      </div>
-                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-                        <strong className="text-emerald-300 block font-mono text-[11px]">
-                          3. PMLA Section 45 (Money Laundering Bail Bar)
-                        </strong>
-                        <p className="leading-relaxed text-neutral-300">
-                          Twin conditions upheld in Vijay Madanlal Choudhary; subsisting scheduled predicate offence is indispensable.
-                        </p>
-                      </div>
-                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5">
-                        <strong className="text-emerald-300 block font-mono text-[11px]">
-                          4. SC/ST Act Section 18/18A (Anticipatory Bail Bar)
-                        </strong>
-                        <p className="leading-relaxed text-neutral-300">
-                          Section 482 BNSS does not apply unless FIR fails to disclose any prima facie atrocity offence (Prathvi Raj Chauhan).
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between pt-2">
-                      <span className="text-[11px] font-mono text-amber-300">
-                        Exam Tip: Always distinguish small, intermediate, and commercial quantity thresholds under NDPS.
-                      </span>
-                      <Link
-                        to="/student/library"
-                        className="apple-glass-pill px-3 py-1.5 text-xs text-emerald-300 hover:text-white flex items-center gap-1 bg-emerald-500/20 border-emerald-400/40"
-                      >
-                        <span>Explore Special Acts in Library</span>
-                        <ChevronRight className="h-3 w-3" />
-                      </Link>
-                    </div>
-                  </div>
-                )}
-              </div>
+                );
+              })}
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4">
@@ -2050,7 +2496,6 @@ function StudentStudyPage() {
 
                     {isOpen && (
                       <div className="space-y-4 pt-4 border-t border-white/10 text-xs text-neutral-200">
-                        {/* Visual Structure Table (Rendered for Various Law Structures & institutional guides) */}
                         {guide.structure_tiers &&
                           guide.structure_tiers.length > 0 && (
                             <div className="rounded-2xl bg-black/50 border border-emerald-500/30 overflow-hidden">
@@ -2085,25 +2530,77 @@ function StudentStudyPage() {
                           )}
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          {guide.cards.map((card, cIdx) => (
-                            <div
-                              key={cIdx}
-                              className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5"
-                            >
-                              <strong className="text-purple-200 block font-mono text-[11px]">
-                                {card.heading}
-                              </strong>
-                              <p className="leading-relaxed text-neutral-300">
-                                {card.body}
-                              </p>
-                            </div>
-                          ))}
+                          {guide.cards.map((card, cIdx) => {
+                            const cardKey = `${activeDomainId}-${gIdx}-${cIdx}`;
+                            const isMastered = masteredForDomain.includes(cardKey);
+                            const isBlurred =
+                              recallMode && !revealedCards[cardKey];
+
+                            return (
+                              <div
+                                key={cIdx}
+                                className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2"
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <strong className="text-purple-200 font-mono text-[11px]">
+                                    {card.heading}
+                                  </strong>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleMastery(cardKey)}
+                                    className={`text-[10px] font-mono px-2 py-0.5 rounded-full border cursor-pointer transition-colors ${
+                                      isMastered
+                                        ? "bg-emerald-500/25 border-emerald-400 text-emerald-200 font-bold"
+                                        : "bg-white/5 border-white/15 text-neutral-400 hover:text-white"
+                                    }`}
+                                  >
+                                    {isMastered ? "Mastered ✓" : "Mark Mastered"}
+                                  </button>
+                                </div>
+                                <div
+                                  onClick={() =>
+                                    isBlurred &&
+                                    setRevealedCards((prev) => ({
+                                      ...prev,
+                                      [cardKey]: true,
+                                    }))
+                                  }
+                                  className={`leading-relaxed text-neutral-300 transition-all ${
+                                    isBlurred
+                                      ? "blur-sm select-none cursor-pointer hover:blur-[2px]"
+                                      : ""
+                                  }`}
+                                  title={
+                                    isBlurred ? "Click to reveal answer" : undefined
+                                  }
+                                >
+                                  {card.body}
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
 
-                        <div className="pt-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
                           <span className="text-[11px] font-mono text-amber-300">
                             Exam Tip: {guide.exam_tip}
                           </span>
+                          {(guide.sources || domainSources).length > 0 && (
+                            <div className="flex flex-wrap items-center gap-2">
+                              {(guide.sources || domainSources).map((s, sIdx) => (
+                                <a
+                                  key={sIdx}
+                                  href={s.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-[10px] font-mono text-emerald-300 hover:underline flex items-center gap-1"
+                                >
+                                  <span>{s.label}</span>
+                                  <ExternalLink className="h-2.5 w-2.5" />
+                                </a>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       </div>
                     )}

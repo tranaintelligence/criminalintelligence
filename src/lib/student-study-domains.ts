@@ -45,6 +45,55 @@ export type DomainAccent =
   | "cyan"
   | "pink";
 
+export interface DomainSourceRef {
+  label: string;
+  url: string;
+}
+
+export interface DomainJudgmentExtended extends JudgmentOfTheDay {
+  exam_application?: string;
+  source_label?: string;
+  source_url?: string;
+}
+
+export interface DomainProblemExtended extends DailyQuestion {
+  hint?: string;
+  source_label?: string;
+  source_url?: string;
+}
+
+export interface DomainMCQExtended extends MCQQuestion {
+  source_label?: string;
+  source_url?: string;
+}
+
+export interface LibraryVolumeProvision {
+  ref: string;
+  title: string;
+  text: string;
+}
+
+export interface LibraryVolume {
+  id: string;
+  short_name: string;
+  full_name: string;
+  year: number;
+  status: string;
+  official_url: string;
+  summary: string;
+  key_provisions: LibraryVolumeProvision[];
+}
+
+export interface LibraryDomainFolder {
+  domain_id: LawDomainId;
+  folder_title: string;
+  accent: DomainAccent;
+  description: string;
+  source_label: string;
+  source_url: string;
+  volumes: LibraryVolume[];
+}
+
 export interface LawDomainMeta {
   id: LawDomainId;
   title: string;
@@ -57,6 +106,7 @@ export interface LawDomainMeta {
   mcq_count?: number;
   concept_count?: number;
   guide_count?: number;
+  sources?: DomainSourceRef[];
 }
 
 export interface DomainConceptDetail {
@@ -68,6 +118,8 @@ export interface DomainConceptDetail {
   simple_explanation: string;
   ingredients: string[];
   punishment: string;
+  source_label?: string;
+  source_url?: string;
 }
 
 export interface DomainStructureTier {
@@ -85,13 +137,17 @@ export interface DomainRevisionGuide {
   structure_tiers?: DomainStructureTier[];
   cards: Array<{ heading: string; body: string }>;
   exam_tip: string;
+  sources?: DomainSourceRef[];
 }
 
 export interface DomainStudyBundle {
   domain: LawDomainMeta;
-  mcqs: MCQQuestion[];
-  daily_question: DailyQuestion | null;
-  judgment: JudgmentOfTheDay | null;
+  sources?: DomainSourceRef[];
+  mcqs: DomainMCQExtended[];
+  daily_question: DomainProblemExtended | null;
+  daily_questions?: DomainProblemExtended[];
+  judgment: DomainJudgmentExtended | null;
+  judgments?: DomainJudgmentExtended[];
   concepts: DomainConceptDetail[];
   revision_guides: DomainRevisionGuide[];
 }
@@ -575,6 +631,471 @@ const CLIENT_DOMAIN_BUNDLES: Partial<Record<LawDomainId, Omit<DomainStudyBundle,
   },
 };
 
+export const DOMAIN_SOURCES_FALLBACK: Record<LawDomainId, DomainSourceRef[]> = {
+  "criminal-law": [
+    { label: "Gazette of India / India Code (BNS, BNSS, BSA 2023)", url: "https://www.indiacode.nic.in/" },
+    { label: "BPR&D Criminal Law Reforms Compendium", url: "https://bprd.nic.in/" },
+    { label: "Supreme Court of India Judgments Archive", url: "https://www.sci.gov.in/judgments/" },
+  ],
+  "constitutional-law": [
+    { label: "Legislative Dept. — Constitution of India", url: "https://legislative.gov.in/constitution-of-india/" },
+    { label: "Supreme Court of India Constitution Bench Reports", url: "https://www.sci.gov.in/judgments/" },
+  ],
+  "civil-law": [
+    { label: "India Code — CPC 1908, Contract Act 1872 & SRA 1963", url: "https://www.indiacode.nic.in/" },
+    { label: "Law Commission of India Reports", url: "https://lawcommissionofindia.nic.in/" },
+  ],
+  "administrative-law": [
+    { label: "Supreme Court of India — Judicial Review & Natural Justice Rulings", url: "https://www.sci.gov.in/judgments/" },
+    { label: "India Code — Lokpal & Administrative Tribunals Acts", url: "https://www.indiacode.nic.in/" },
+  ],
+  "jurisprudence": [
+    { label: "Supreme Court Art. 141 Jurisprudence", url: "https://www.sci.gov.in/judgments/" },
+    { label: "Indian Kanoon Constitutional Precedents", url: "https://indiankanoon.org/" },
+  ],
+  "law-structures": [
+    { label: "Department of Justice (DoJ) — Court Hierarchy", url: "https://doj.gov.in/" },
+    { label: "India Code — Mediation Act 2023 & Arbitration Act 1996", url: "https://www.indiacode.nic.in/" },
+    { label: "NALSA — Lok Adalat Framework", url: "https://nalsa.gov.in/" },
+  ],
+  "family-law": [
+    { label: "India Code — HMA 1955, HSA 1956 & Special Marriage Act", url: "https://www.indiacode.nic.in/" },
+    { label: "Supreme Court Matrimonial & Coparcenary Rulings", url: "https://www.sci.gov.in/judgments/" },
+  ],
+  "property-real-estate": [
+    { label: "India Code — TPA 1882 & RERA 2016", url: "https://www.indiacode.nic.in/" },
+    { label: "Ministry of Housing & Urban Affairs — RERA", url: "https://mohua.gov.in/" },
+  ],
+  "labour-employment": [
+    { label: "Ministry of Labour & Employment — Four Labour Codes", url: "https://labour.gov.in/" },
+    { label: "Ministry of Women & Child Development — POSH Act", url: "https://wcd.gov.in/" },
+  ],
+  "ip-law": [
+    { label: "IP India (CGPDTM) — Patents, Trademarks & Copyright", url: "https://ipindia.gov.in/" },
+    { label: "India Code Statutory Repository", url: "https://www.indiacode.nic.in/" },
+  ],
+  "tax-law": [
+    { label: "Income Tax Department — Income Tax Act 1961", url: "https://www.incometaxindia.gov.in/" },
+    { label: "CBIC & GST Council — CGST / IGST Acts", url: "https://www.cbic.gov.in/" },
+  ],
+  "banking-finance-ibc": [
+    { label: "IBBI — Insolvency & Bankruptcy Code 2016", url: "https://ibbi.gov.in/" },
+    { label: "RBI & India Code — SARFAESI / NI Act", url: "https://www.rbi.org.in/" },
+  ],
+  "cyber-data-privacy": [
+    { label: "MeitY — DPDP Act 2023 & IT Act 2000", url: "https://www.meity.gov.in/" },
+    { label: "CERT-In Cyber Compliance Guidelines", url: "https://www.cert-in.org.in/" },
+  ],
+  "media-entertainment": [
+    { label: "MIB & MeitY — IT Rules 2021 Digital Ethics Code", url: "https://mib.gov.in/" },
+    { label: "India Code — BNS Sec. 356 & Contempt Act", url: "https://www.indiacode.nic.in/" },
+  ],
+  "health-medical": [
+    { label: "Ministry of Health & Family Welfare (MTP / MHA / THOA)", url: "https://mohfw.gov.in/" },
+    { label: "Supreme Court Medical Ethics & Art. 21 Rulings", url: "https://www.sci.gov.in/judgments/" },
+  ],
+  "international-law": [
+    { label: "International Court of Justice (ICJ) Archive", url: "https://www.icj-cij.org/" },
+    { label: "UN Treaty Collection (VCLT & UNCLOS)", url: "https://treaties.un.org/" },
+  ],
+};
+
+export const SEED_LIBRARY_DOMAIN_FOLDERS: LibraryDomainFolder[] = [
+  {
+    domain_id: "constitutional-law",
+    folder_title: "Constitutional Law",
+    accent: "purple",
+    description: "Supreme constitutional charter, Fundamental Rights, Directive Principles, Federalism & Emergency provisions.",
+    source_label: "Legislative Dept., Ministry of Law & Justice",
+    source_url: "https://legislative.gov.in/constitution-of-india/",
+    volumes: [
+      {
+        id: "const-1950",
+        short_name: "Constitution of India",
+        full_name: "The Constitution of India, 1950",
+        year: 1950,
+        status: "Supreme Law",
+        official_url: "https://legislative.gov.in/constitution-of-india/",
+        summary: "Supreme grundnorm establishing Fundamental Rights (Part III), DPSPs (Part IV), Judiciary, Federal Lists & Art. 368.",
+        key_provisions: [
+          { ref: "Article 14", title: "Equality before law", text: "The State shall not deny to any person equality before the law or the equal protection of the laws within the territory of India." },
+          { ref: "Article 21", title: "Protection of life and personal liberty", text: "No person shall be deprived of his life or personal liberty except according to procedure established by law (fair, just, and reasonable under Maneka Gandhi)." },
+          { ref: "Arts. 32 & 226", title: "Constitutional Writ Remedies", text: "Empowers Supreme Court and High Courts to issue Habeas Corpus, Mandamus, Prohibition, Quo Warranto, and Certiorari." },
+        ],
+      },
+    ],
+  },
+  {
+    domain_id: "civil-law",
+    folder_title: "Civil Law",
+    accent: "sky",
+    description: "Code of Civil Procedure 1908, Indian Contract Act 1872, Specific Relief Act 1963 & Torts.",
+    source_label: "India Code Civil Repository",
+    source_url: "https://www.indiacode.nic.in/",
+    volumes: [
+      {
+        id: "cpc-1908",
+        short_name: "CPC 1908",
+        full_name: "Code of Civil Procedure, 1908",
+        year: 1908,
+        status: "In Force",
+        official_url: "https://www.indiacode.nic.in/",
+        summary: "Governs civil court jurisdiction (Sec. 9), Res Judicata (Sec. 11), temporary injunctions (Order XXXIX) & execution.",
+        key_provisions: [
+          { ref: "Section 11", title: "Res Judicata", text: "Bars re-litigation of matters directly and substantially decided finally by a competent former court." },
+          { ref: "Order XXXIX Rules 1-2", title: "Temporary Injunctions", text: "Requires prima facie case, balance of convenience, and irreparable injury not compensable in money." },
+        ],
+      },
+      {
+        id: "ica-1872",
+        short_name: "Contract Act 1872",
+        full_name: "Indian Contract Act, 1872",
+        year: 1872,
+        status: "In Force",
+        official_url: "https://www.indiacode.nic.in/",
+        summary: "Defines valid agreements, free consent, frustration (Sec. 56), and compensatory damages (Secs. 73-74).",
+        key_provisions: [
+          { ref: "Section 56", title: "Frustration of Contract", text: "Discharges contractual obligations when supervening impossibility destroys the foundation of performance." },
+          { ref: "Section 73", title: "Damages for Breach", text: "Covers natural and contemplated losses excluding remote/indirect damages." },
+        ],
+      },
+    ],
+  },
+  {
+    domain_id: "administrative-law",
+    folder_title: "Administrative Law",
+    accent: "indigo",
+    description: "Natural justice, delegated legislation limits, Ombudsman/Lokpal & judicial review.",
+    source_label: "India Code & Supreme Court Archive",
+    source_url: "https://www.indiacode.nic.in/",
+    volumes: [
+      {
+        id: "lokpal-2013",
+        short_name: "Lokpal Act 2013",
+        full_name: "Lokpal and Lokayuktas Act, 2013",
+        year: 2013,
+        status: "In Force",
+        official_url: "https://www.indiacode.nic.in/",
+        summary: "Anti-corruption Ombudsman accountability paired with Audi Alteram Partem & Bias safeguards.",
+        key_provisions: [
+          { ref: "Audi Alteram Partem", title: "Fair Hearing & Reasoned Orders", text: "Mandatory prior notice, disclosure, hearing & speaking orders before civil consequences." },
+        ],
+      },
+    ],
+  },
+  {
+    domain_id: "jurisprudence",
+    folder_title: "Jurisprudence",
+    accent: "fuchsia",
+    description: "Analytical Positivism, Natural Law, Hohfeldian Jural Relations & Precedent Theory.",
+    source_label: "Supreme Court Art. 141 Corpus",
+    source_url: "https://www.sci.gov.in/judgments/",
+    volumes: [
+      {
+        id: "juris-canon",
+        short_name: "Jurisprudence Canons",
+        full_name: "Analytical & Constitutional Jurisprudence Compendium",
+        year: 1950,
+        status: "Academic Canon",
+        official_url: "https://www.sci.gov.in/judgments/",
+        summary: "Hart's Rule of Recognition, Kelsen's Grundnorm, Pound's Social Engineering & Hohfeldian Jural Grid.",
+        key_provisions: [
+          { ref: "Hohfeld Grid", title: "Jural Correlatives", text: "Right ↔ Duty | Privilege ↔ No-right | Power ↔ Liability | Immunity ↔ Disability." },
+        ],
+      },
+    ],
+  },
+  {
+    domain_id: "law-structures",
+    folder_title: "Various Law Structures",
+    accent: "emerald",
+    description: "Unified Judicial Hierarchy, Statutory Tribunals, Mediation Act 2023 & Arbitration Act 1996.",
+    source_label: "Department of Justice & NALSA",
+    source_url: "https://doj.gov.in/",
+    volumes: [
+      {
+        id: "mediation-2023",
+        short_name: "Mediation Act 2023",
+        full_name: "The Mediation Act, 2023 & Arbitration Act, 1996",
+        year: 2023,
+        status: "In Force",
+        official_url: "https://www.indiacode.nic.in/",
+        summary: "Institutional, court-annexed & online mediation granting decree status to settlements (Sec. 27) alongside ADR awards.",
+        key_provisions: [
+          { ref: "Mediation Sec. 27", title: "Decree-Equivalent Enforcement", text: "Authenticated mediated settlement agreements enforce as binding civil court decrees." },
+        ],
+      },
+    ],
+  },
+  {
+    domain_id: "family-law",
+    folder_title: "Family Law",
+    accent: "rose",
+    description: "Hindu Marriage Act 1955, Hindu Succession Act 1956, Special Marriage Act & Maintenance.",
+    source_label: "India Code Family Statutes",
+    source_url: "https://www.indiacode.nic.in/",
+    volumes: [
+      {
+        id: "hma-hsa",
+        short_name: "HMA 1955 & HSA 1956",
+        full_name: "Hindu Marriage Act, 1955 & Hindu Succession Act, 1956",
+        year: 1955,
+        status: "In Force",
+        official_url: "https://www.indiacode.nic.in/",
+        summary: "Matrimonial remedies, mutual consent, equal daughter coparcenary by birth (Sec. 6 HSA) & absolute estate (Sec. 14).",
+        key_provisions: [
+          { ref: "HSA Sec. 6", title: "Daughter Coparcenary", text: "Equal birthright coparcenary share irrespective of father's survival on 9.9.2005 (Vineeta Sharma)." },
+        ],
+      },
+    ],
+  },
+  {
+    domain_id: "property-real-estate",
+    folder_title: "Property & Real Estate Law",
+    accent: "amber",
+    description: "Transfer of Property Act 1882, RERA 2016, Registration Act & Easements.",
+    source_label: "India Code & MoHUA RERA",
+    source_url: "https://www.indiacode.nic.in/",
+    volumes: [
+      {
+        id: "tpa-rera",
+        short_name: "TPA 1882 & RERA 2016",
+        full_name: "Transfer of Property Act, 1882 & RERA Act, 2016",
+        year: 1882,
+        status: "In Force",
+        official_url: "https://www.indiacode.nic.in/",
+        summary: "Lis Pendens (Sec. 52), Mortgages & Redemption (Sec. 60), 70% Escrow Mandate & RERA allottee refund/interest rights.",
+        key_provisions: [
+          { ref: "TPA Sec. 52", title: "Lis Pendens", text: "Pendente lite property transfers remain subservient to ultimate court decree." },
+        ],
+      },
+    ],
+  },
+  {
+    domain_id: "labour-employment",
+    folder_title: "Labour & Employment Law",
+    accent: "teal",
+    description: "Four Consolidated Labour Codes, POSH Act 2013 & Workplace Social Security.",
+    source_label: "Ministry of Labour & Employment",
+    source_url: "https://labour.gov.in/",
+    volumes: [
+      {
+        id: "labour-codes",
+        short_name: "4 Labour Codes & POSH",
+        full_name: "Consolidated Labour Codes & POSH Act, 2013",
+        year: 2020,
+        status: "Enacted",
+        official_url: "https://labour.gov.in/",
+        summary: "Uniform 50% Wage rule, 300-worker Standing Orders threshold, gig worker recognition & mandatory POSH Internal Committees.",
+        key_provisions: [
+          { ref: "POSH Sec. 4", title: "Internal Committee", text: "Mandatory for every workplace with 10 or more employees across physical & virtual settings." },
+        ],
+      },
+    ],
+  },
+  {
+    domain_id: "ip-law",
+    folder_title: "Intellectual Property (IP) Law",
+    accent: "violet",
+    description: "Patents Act 1970, Trade Marks Act 1999, Copyright Act 1957 & GI Protection.",
+    source_label: "IP India (CGPDTM)",
+    source_url: "https://ipindia.gov.in/",
+    volumes: [
+      {
+        id: "ip-statutes",
+        short_name: "Patents, TM & Copyright",
+        full_name: "Patents Act 1970, Trade Marks Act 1999 & Copyright Act 1957",
+        year: 1970,
+        status: "In Force",
+        official_url: "https://ipindia.gov.in/",
+        summary: "Sec. 3(d) therapeutic efficacy threshold, Compulsory Licensing (Sec. 84), Passing Off vs Infringement & Fair Dealing.",
+        key_provisions: [
+          { ref: "Patents Sec. 3(d)", title: "Anti-Evergreening Rule", text: "Derivatives of known medicines require enhanced therapeutic efficacy (Novartis AG)." },
+        ],
+      },
+    ],
+  },
+  {
+    domain_id: "tax-law",
+    folder_title: "Tax Law",
+    accent: "emerald",
+    description: "Income Tax Act 1961, CGST/IGST Acts 2017, GAAR & Constitutional Fiscal Federalism.",
+    source_label: "Income Tax Dept. & CBIC",
+    source_url: "https://www.incometaxindia.gov.in/",
+    volumes: [
+      {
+        id: "tax-statutes",
+        short_name: "Income Tax & GST Acts",
+        full_name: "Income-tax Act, 1961 & CGST / IGST Acts, 2017",
+        year: 1961,
+        status: "In Force",
+        official_url: "https://www.incometaxindia.gov.in/",
+        summary: "Art. 265 no tax without statute, Art. 246A GST competence, Sec. 148A reassessment hearings & Input Tax Credit.",
+        key_provisions: [
+          { ref: "Art. 265 & 246A", title: "Constitutional Tax Base", text: "Taxation demands legislative authority; GST operates via cooperative federalism (Mohit Minerals)." },
+        ],
+      },
+    ],
+  },
+  {
+    domain_id: "banking-finance-ibc",
+    folder_title: "Banking, Finance & Bankruptcy Law",
+    accent: "sky",
+    description: "Insolvency & Bankruptcy Code 2016, SARFAESI Act 2002 & Negotiable Instruments Act.",
+    source_label: "IBBI & Reserve Bank of India",
+    source_url: "https://ibbi.gov.in/",
+    volumes: [
+      {
+        id: "ibc-sarfaesi",
+        short_name: "IBC 2016 & SARFAESI",
+        full_name: "Insolvency & Bankruptcy Code 2016 & SARFAESI Act 2002",
+        year: 2016,
+        status: "In Force",
+        official_url: "https://ibbi.gov.in/",
+        summary: "Sec. 14 Moratorium, CoC commercial wisdom, Clean Slate approval (Sec. 31), Sec. 53 Waterfall & SARFAESI DRT enforcement.",
+        key_provisions: [
+          { ref: "IBC Sec. 14 & 53", title: "Moratorium & Waterfall", text: "Protects corporate debtor value during CIRP and ranks creditor liquidation payouts." },
+        ],
+      },
+    ],
+  },
+  {
+    domain_id: "cyber-data-privacy",
+    folder_title: "Cyber & Data Privacy Law",
+    accent: "cyan",
+    description: "DPDP Act 2023, Information Technology Act 2000 Sec. 79 Safe Harbour & Privacy Rights.",
+    source_label: "Ministry of Electronics & IT (MeitY)",
+    source_url: "https://www.meity.gov.in/",
+    volumes: [
+      {
+        id: "dpdp-2023",
+        short_name: "DPDP Act 2023",
+        full_name: "Digital Personal Data Protection Act, 2023 & IT Act Sec. 79",
+        year: 2023,
+        status: "Enacted",
+        official_url: "https://www.meity.gov.in/",
+        summary: "Consent standards (Sec. 6), Child safety (Sec. 9), DPBI ₹250 Cr penalties & Shreya Singhal safe harbour framework.",
+        key_provisions: [
+          { ref: "DPDP Sec. 6 & 9", title: "Consent & Child Safety", text: "Requires unambiguous affirmative consent and prohibits targeted behavioural profiling of children." },
+        ],
+      },
+    ],
+  },
+  {
+    domain_id: "media-entertainment",
+    folder_title: "Media & Entertainment Law",
+    accent: "pink",
+    description: "Art. 19(1)(a)/(2), IT Digital Media Ethics Rules 2021, BNS Sec. 356 & Contempt Act.",
+    source_label: "MIB & India Code",
+    source_url: "https://mib.gov.in/",
+    volumes: [
+      {
+        id: "media-rules",
+        short_name: "IT Rules 2021 & Media",
+        full_name: "IT Digital Media Ethics Rules 2021 & Cinematograph Act",
+        year: 2021,
+        status: "In Force",
+        official_url: "https://mib.gov.in/",
+        summary: "Prior restraint bar, 3-tier OTT grievance architecture, John Doe anti-piracy orders & BNS 356 defamation.",
+        key_provisions: [
+          { ref: "IT Rules Part III", title: "OTT Ethics Tiers", text: "Publisher Grievance Officer → Retired-Judge Self-Regulatory Body → MIB Oversight." },
+        ],
+      },
+    ],
+  },
+  {
+    domain_id: "health-medical",
+    folder_title: "Health & Medical Law",
+    accent: "teal",
+    description: "MTP Act (2021), Mental Healthcare Act 2017, THOA 1994 & Clinical Negligence Standards.",
+    source_label: "Ministry of Health & Family Welfare",
+    source_url: "https://mohfw.gov.in/",
+    volumes: [
+      {
+        id: "health-statutes",
+        short_name: "MTP & Mental Health",
+        full_name: "MTP Act (2021) & Mental Healthcare Act, 2017",
+        year: 2017,
+        status: "In Force",
+        official_url: "https://mohfw.gov.in/",
+        summary: "Informed consent (Samira Kohli), Living Wills (Common Cause), equal 24-week MTP access & emergency stabilization duty.",
+        key_provisions: [
+          { ref: "Mental Health Sec. 115", title: "Care Over Criminalization", text: "Presumes severe stress in suicide attempts to guarantee clinical care instead of prosecution." },
+        ],
+      },
+    ],
+  },
+  {
+    domain_id: "international-law",
+    folder_title: "International Law",
+    accent: "indigo",
+    description: "ICJ Statute Art. 38, Vienna Convention on Law of Treaties (VCLT 1969), UNCLOS & VCDR.",
+    source_label: "UN Treaty Collection & ICJ",
+    source_url: "https://treaties.un.org/",
+    volumes: [
+      {
+        id: "intl-treaties",
+        short_name: "ICJ, VCLT & UNCLOS",
+        full_name: "ICJ Statute, VCLT 1969 & UNCLOS 1982",
+        year: 1969,
+        status: "International Treaties",
+        official_url: "https://www.icj-cij.org/",
+        summary: "Formal sources, Jus Cogens (Art. 53 VCLT), Diplomatic Inviolability & Maritime Jurisdictional Zones.",
+        key_provisions: [
+          { ref: "ICJ Art. 38 & VCLT 53", title: "Sources & Jus Cogens", text: "Treaties, State Practice + Opinio Juris custom, and non-derogable peremptory norms." },
+        ],
+      },
+    ],
+  },
+];
+
+const STORAGE_REVISION_MASTERED_KEY = "trana_study_revision_mastered_v1";
+
+export function getRevisionMasteredMap(): Record<string, string[]> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(STORAGE_REVISION_MASTERED_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function toggleRevisionMastered(
+  domainId: string,
+  cardKey: string
+): Record<string, string[]> {
+  const current = getRevisionMasteredMap();
+  const list = new Set(current[domainId] || []);
+  if (list.has(cardKey)) {
+    list.delete(cardKey);
+  } else {
+    list.add(cardKey);
+  }
+  const updated = { ...current, [domainId]: Array.from(list) };
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.setItem(STORAGE_REVISION_MASTERED_KEY, JSON.stringify(updated));
+    } catch {}
+  }
+  return updated;
+}
+
+export async function fetchLibraryDomainFolders(): Promise<LibraryDomainFolder[]> {
+  try {
+    const res = await fetch(`${API_URL}/api/legal/library/folders`);
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.folders) && data.folders.length >= 10) {
+        return data.folders;
+      }
+    }
+  } catch (err) {
+    console.warn("Using offline Legal Library domain folders:", err);
+  }
+  return SEED_LIBRARY_DOMAIN_FOLDERS;
+}
+
 const STORAGE_PROGRESS_KEY = "trana_study_domain_progress_v1";
 
 export function getDomainProgressMap(): Record<string, DomainProgressEntry> {
@@ -611,15 +1132,68 @@ export function recordDomainQuizResult(
 }
 
 function buildClientFallbackBundle(domainId: LawDomainId): DomainStudyBundle {
-  const meta =
+  const metaBase =
     STUDY_DOMAINS.find((d) => d.id === domainId) || STUDY_DOMAINS[0]!;
+  const sources = DOMAIN_SOURCES_FALLBACK[domainId] || [];
+  const meta: LawDomainMeta = { ...metaBase, sources };
+  const primarySrc = sources[0] || {
+    label: "India Code & Supreme Court Archive",
+    url: "https://www.indiacode.nic.in/",
+  };
 
   if (domainId === "criminal-law") {
+    const crimJudgments: DomainJudgmentExtended[] = [
+      {
+        ...SEED_JUDGMENT_OF_THE_DAY,
+        exam_application: "Cite directly for BNSS Section 479 one-third undertrial detention relief and Article 21 liberty.",
+        source_label: "Supreme Court of India Official Judgment",
+        source_url: "https://www.sci.gov.in/judgments/",
+      },
+      {
+        id: "jotd-crim-arnesh-fb",
+        case_name: "Arnesh Kumar v. State of Bihar",
+        bench: "Supreme Court of India",
+        citation: "(2014) 8 SCC 273",
+        date: "2014",
+        summary: "Addressed mechanical arrests in ≤7 year offences, establishing a mandatory checklist and notice before arrest.",
+        legal_significance: "Codified into Section 35(3) BNSS 2023 requiring Notice of Appearance instead of automatic arrest.",
+        exam_application: "Cite alongside Section 35 BNSS in arrest and remand challenges.",
+        linked_sections: ["BNSS Sec. 35(3)", "CrPC Sec. 41A", "Constitution Art. 21"],
+        source_label: "Supreme Court of India / Indian Kanoon",
+        source_url: "https://indiankanoon.org/doc/2982624/",
+      },
+      {
+        id: "jotd-crim-antil-fb",
+        case_name: "Satender Kumar Antil v. CBI",
+        bench: "Supreme Court of India (Kaul & Sundresh, JJ.)",
+        citation: "(2022) 10 SCC 51",
+        date: "2022",
+        summary: "Structured bail guidelines into Categories A-D to prevent routine post-chargesheet custody.",
+        legal_significance: "Mandates appearance/bail compliance where accused cooperated with investigation in Category A offences.",
+        exam_application: "Essential authority for bail strategy and undertrial liberty.",
+        linked_sections: ["BNSS Sec. 35", "BNSS Sec. 479", "BNSS Sec. 480"],
+        source_label: "Supreme Court of India Official Judgment",
+        source_url: "https://www.sci.gov.in/judgments/",
+      },
+    ];
+    const dq1: DomainProblemExtended = {
+      ...SEED_DAILY_QUESTION,
+      hint: "Examine Section 479(1) Proviso 1 BNSS threshold for first-time offenders.",
+      source_label: primarySrc.label,
+      source_url: primarySrc.url,
+    };
     return {
       domain: meta,
-      mcqs: SEED_STUDY_MCQS,
-      daily_question: SEED_DAILY_QUESTION,
-      judgment: SEED_JUDGMENT_OF_THE_DAY,
+      sources,
+      mcqs: SEED_STUDY_MCQS.map((m) => ({
+        ...m,
+        source_label: primarySrc.label,
+        source_url: primarySrc.url,
+      })),
+      daily_question: dq1,
+      daily_questions: [dq1],
+      judgment: crimJudgments[0]!,
+      judgments: crimJudgments,
       concepts: [],
       revision_guides: [],
     };
@@ -627,12 +1201,57 @@ function buildClientFallbackBundle(domainId: LawDomainId): DomainStudyBundle {
 
   const seeded = CLIENT_DOMAIN_BUNDLES[domainId];
   if (seeded) {
-    return { domain: meta, ...seeded };
+    const dqList = seeded.daily_questions || (seeded.daily_question ? [{ ...seeded.daily_question, source_label: primarySrc.label, source_url: primarySrc.url }] : []);
+    const jList = seeded.judgments || (seeded.judgment ? [{ ...seeded.judgment, source_label: primarySrc.label, source_url: primarySrc.url }] : []);
+    return {
+      domain: meta,
+      sources,
+      ...seeded,
+      mcqs: seeded.mcqs.map((m) => ({ ...m, source_label: primarySrc.label, source_url: primarySrc.url })),
+      concepts: seeded.concepts.map((c) => ({ ...c, source_label: primarySrc.label, source_url: primarySrc.url })),
+      daily_questions: dqList,
+      judgments: jList,
+      revision_guides: seeded.revision_guides.map((g) => ({ ...g, sources })),
+    };
   }
 
-  // Deterministic lightweight fallback if API is offline/cold-starting for other domains
+  const fallbackDq: DomainProblemExtended = {
+    id: `dlq-${domainId}-fallback`,
+    date: "2026-12-04",
+    topic: `${meta.title} Practice Problem`,
+    hint: `Check primary statute rules under ${meta.statutes[0] || meta.title}.`,
+    scenario: `Examine how ${meta.statutes.join(", ")} govern rights, obligations, and remedies within ${meta.title}. Connect to the TRANA backend API for the complete daily factum scenario.`,
+    options: [
+      `Apply governing principles of ${meta.statutes[0] || meta.title} along with binding Supreme Court precedent.`,
+      "Ignore statutory preconditions completely.",
+      "Invoke criminal remand without jurisdiction.",
+      "None of the above.",
+    ],
+    correct_index: 0,
+    explanation: `${meta.tagline}`,
+    applicable_section: meta.statutes[0] || meta.title,
+    related_act: meta.title,
+    source_label: primarySrc.label,
+    source_url: primarySrc.url,
+  };
+
+  const fallbackJ: DomainJudgmentExtended = {
+    id: `jotd-${domainId}-fallback`,
+    case_name: `${meta.title} — Constitutional & Statutory Precedent`,
+    bench: "Supreme Court of India",
+    citation: "Landmark Authority",
+    date: "Leading Ruling",
+    summary: meta.tagline,
+    legal_significance: `Establishes core doctrinal standards governing ${meta.statutes.join(", ")}.`,
+    exam_application: `Cite alongside ${meta.statutes[0] || meta.title} when answering analytical questions.`,
+    linked_sections: meta.statutes,
+    source_label: primarySrc.label,
+    source_url: primarySrc.url,
+  };
+
   return {
     domain: meta,
+    sources,
     mcqs: [
       {
         id: `fallback-${domainId}-1`,
@@ -648,34 +1267,14 @@ function buildClientFallbackBundle(domainId: LawDomainId): DomainStudyBundle {
         correct_index: 0,
         explanation: `${meta.title} centres upon ${meta.statutes.join(", ")}. Connect live backend API to load the full domain MCQ question bank.`,
         reference_section: meta.statutes[0] || meta.title,
+        source_label: primarySrc.label,
+        source_url: primarySrc.url,
       },
     ],
-    daily_question: {
-      id: `dlq-${domainId}-fallback`,
-      date: "2026-12-04",
-      topic: `${meta.title} Practice Problem`,
-      scenario: `Examine how ${meta.statutes.join(", ")} govern rights, obligations, and remedies within ${meta.title}. Connect to the TRANA backend API for the complete daily factum scenario.`,
-      options: [
-        `Apply governing principles of ${meta.statutes[0] || meta.title} along with binding Supreme Court precedent.`,
-        "Ignore statutory preconditions completely.",
-        "Invoke criminal remand without jurisdiction.",
-        "None of the above.",
-      ],
-      correct_index: 0,
-      explanation: `${meta.tagline}`,
-      applicable_section: meta.statutes[0] || meta.title,
-      related_act: meta.title,
-    },
-    judgment: {
-      id: `jotd-${domainId}-fallback`,
-      case_name: `${meta.title} — Constitutional & Statutory Precedent`,
-      bench: "Supreme Court of India",
-      citation: "Landmark Authority",
-      date: "Leading Ruling",
-      summary: meta.tagline,
-      legal_significance: `Establishes core doctrinal standards governing ${meta.statutes.join(", ")}.`,
-      linked_sections: meta.statutes,
-    },
+    daily_question: fallbackDq,
+    daily_questions: [fallbackDq],
+    judgment: fallbackJ,
+    judgments: [fallbackJ],
     concepts: [
       {
         key: `${domainId}-core`,
@@ -690,6 +1289,8 @@ function buildClientFallbackBundle(domainId: LawDomainId): DomainStudyBundle {
           "Remedial Standard: Statutory compliance tested against constitutional fairness.",
         ],
         punishment: "Remedies & consequences follow the governing special legislation.",
+        source_label: primarySrc.label,
+        source_url: primarySrc.url,
       },
     ],
     revision_guides: [
@@ -703,6 +1304,7 @@ function buildClientFallbackBundle(domainId: LawDomainId): DomainStudyBundle {
           body: `Key statutory framework, definitions, jurisdictional limits, and Supreme Court interpretation under ${st}.`,
         })),
         exam_tip: `Cite core authorities under ${meta.statutes[0] || meta.title} and verify backend API sync for complete domain notes.`,
+        sources,
       },
     ],
   };

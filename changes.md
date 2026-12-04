@@ -1,5 +1,26 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-04] - Interactive Multi-Judgment Study Centre, Source Attributions & Foldered Legal Library
+
+### Changes
+1. **Expanded Multi-Judgment, Multi-Problem & Source Attribution Backend (`legal_sources/study_enrichments.py`, `legal_sources/library_service.py`, `main.py`)**:
+   - Added `DOMAIN_SOURCES_MAP`, `DOMAIN_ADDITIONAL_JUDGMENTS`, `DOMAIN_SECOND_PROBLEMS`, and `LIBRARY_DOMAIN_FOLDERS` in `legal_sources/study_enrichments.py`.
+   - Enriched every single one of the **16 domains** with **3+ Landmark Judgments** (each including `bench`, `citation`, `summary`, `legal_significance`, `exam_application`, `source_label`, and `source_url`), **2 interactive Practice Factum Problems** with Bench Hints, and explicit **Authoritative Source URLs** (India Code, Legislative Dept., Supreme Court of India `sci.gov.in`, CBIC, Income Tax Dept., IBBI, MeitY, IP India, MoHFW, UN Treaty Collection, ICJ).
+   - Added `GET /api/legal/library/folders` exposing the 15 non-criminal domain folders cleanly apart from the Criminal Law Vault.
+
+2. **Lively & Interactive 5-Tab Study Centre (`src/routes/_authenticated/student.study.tsx`, `src/lib/student-study-domains.ts`)**:
+   - **Authoritative Sources Strip**: Displays clickable verified statutory and judicial portals directly inside every domain header.
+   - **Tab 1 — MCQ Practice Quiz**: Added clickable question progress stepper dots (`Q1`, `Q2`... status-colored), `Shuffle` button, optional 60-second countdown timer, streak badge, pre-submit `"Need a Statutory Clue?"` toggle, and source citation link in the explanation panel.
+   - **Tab 2 — Bare Act / Provision & Doctrine Explainer**: Added `"Copy Cite"` button, **Interactive Essential Element Verification Checklist** (`X / N Checked` progress), and official statutory source attribution bar.
+   - **Tab 3 — Practice Factum Problem**: Added `Problem 1 / Problem 2` switcher pills, `"Reveal Issue-Spotting Bench Hint"` toggle, Times New Roman factum container, and source citation link on verification.
+   - **Tab 4 — Landmark Judgments Explorer (3+ Precedents per Domain)**: Interactive precedent selector deck showing all 3+ domain judgments, Times New Roman Ratio Decidendi, Exam & Moot Memorial Application box, and clickable official court source links.
+   - **Tab 5 — Active-Recall Exam Revision Guides**: Added `"Blur & Test Yourself"` active-recall study mode (click blurred rule to reveal) and persistent `"Mark Mastered ✓"` tracking (`trana_study_revision_mastered_v1`) alongside Law Structures institutional matrices and cited official sources.
+
+3. **Folder-Organized Legal Library (`src/routes/_authenticated/student.library.tsx`)**:
+   - **Part 1 — Dedicated Criminal Law Vault Folder**: Groups all 13 criminal statutes (`BNS 2023`, `BNSS 2023`, `BSA 2023`, `IPC 1860`, `CrPC 1973`, `IEA 1872`, `POCSO`, `NDPS`, `SC/ST`, `JJ`, `IT`, `PMLA`, `Arms`) together inside one collapsible Criminal Law Vault folder while preserving the Whole Act Reader, Chapters TOC, and 5-tab breakdown.
+   - **Part 2 — 15 Separate Legal Domain Folders**: Organizes Constitutional, Civil, Administrative, Jurisprudence, Law Structures, Family, Property & Real Estate, Labour, IP, Tax, Banking/IBC, Cyber & Privacy, Media, Health, and International Law into individual folders with Times New Roman provision cards, Copy tools, official source portals, and direct `"Practice in Study Centre"` deep links.
+
+
 ## [2026-12-04] - Multi-Domain Study Centre Expansion (16 Legal Disciplines)
 
 ### Changes
