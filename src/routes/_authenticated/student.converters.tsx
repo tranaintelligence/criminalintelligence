@@ -376,7 +376,7 @@ function StudentConvertersPage() {
       </div>
 
       {/* Concordance Results List */}
-      <div className="apple-glass-card border-white/15 p-6 md:p-8 space-y-5 shadow-xl">
+      <div className="apple-glass-card border-white/15 p-5 sm:p-6 md:p-8 space-y-5 shadow-xl min-w-0 overflow-hidden">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -455,24 +455,24 @@ function StudentConvertersPage() {
                 <div
                   id={`conv-row-${idx}`}
                   key={rowKey}
-                  className={`rounded-2xl border transition-all scroll-mt-6 ${
+                  className={`rounded-2xl border transition-all scroll-mt-6 min-w-0 overflow-hidden ${
                     isExpanded
-                      ? "p-6 md:p-8 bg-gradient-to-br from-[#1b102d]/85 via-[#110b1c]/95 to-[#0b0912]/98 border-purple-400/70 shadow-[0_14px_40px_rgba(168,85,247,0.18)]"
+                      ? "p-5 sm:p-6 md:p-8 bg-gradient-to-br from-[#1b102d]/85 via-[#110b1c]/95 to-[#0b0912]/98 border-purple-400/70 shadow-[0_14px_40px_rgba(168,85,247,0.18)]"
                       : "p-5 md:p-6 bg-gradient-to-r from-white/[0.04] via-white/[0.02] to-white/[0.04] hover:from-purple-950/20 hover:via-purple-900/10 hover:to-indigo-950/20 border-white/10 hover:border-purple-400/60 shadow-sm hover:shadow-[0_10px_25px_rgba(168,85,247,0.15)]"
                   }`}
                 >
-                  {/* Summary Row */}
+                  {/* Summary Row (responsive grid keeps buttons strictly inside card bounds) */}
                   <div
                     onClick={() => setExpandedKey(isExpanded ? null : rowKey)}
-                    className="flex flex-col md:flex-row md:items-center justify-between gap-5 group cursor-pointer"
+                    className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.1fr)_auto_minmax(0,1.25fr)_auto] gap-4 sm:gap-5 items-center group cursor-pointer min-w-0"
                   >
                     {/* Left: Former Colonial Law */}
-                    <div className="flex-1 space-y-1.5">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-neutral-800 text-neutral-300 border border-neutral-700 font-bold">
+                    <div className="min-w-0 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-neutral-800 text-neutral-300 border border-neutral-700 font-bold shrink-0">
                           {item.src_act}
                         </span>
-                        <span className="text-xs font-bold text-neutral-200">
+                        <span className="text-xs font-bold text-neutral-200 truncate">
                           Section {item.src_sec}
                         </span>
                       </div>
@@ -482,9 +482,9 @@ function StudentConvertersPage() {
                     </div>
 
                     {/* Center: Transition Indicator */}
-                    <div className="flex items-center gap-2.5 shrink-0 justify-center">
+                    <div className="flex items-center gap-2 shrink-0 justify-start sm:justify-center">
                       <div
-                        className={`h-9 w-9 rounded-full border flex items-center justify-center transition-all group-hover:scale-110 ${
+                        className={`h-8 w-8 rounded-full border flex items-center justify-center transition-all group-hover:scale-110 shrink-0 ${
                           activePair === "IPC_BNS"
                             ? "bg-purple-500/20 border-purple-400/50 text-purple-200 shadow-[0_0_12px_rgba(168,85,247,0.3)]"
                             : activePair === "CRPC_BNSS"
@@ -492,53 +492,51 @@ function StudentConvertersPage() {
                             : "bg-emerald-500/20 border-emerald-400/50 text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.3)]"
                         }`}
                       >
-                        <ArrowRight className="h-4 w-4" />
+                        <ArrowRight className="h-3.5 w-3.5" />
                       </div>
-                      <div className="text-center">
-                        <span
-                          className={`text-[10px] font-mono px-2.5 py-1 rounded-full border block font-bold tracking-wide ${
-                            item.mapping_type.toLowerCase().includes("exact")
-                              ? "bg-emerald-500/20 text-emerald-200 border-emerald-400/50 shadow-[0_0_12px_rgba(16,185,129,0.25)]"
-                              : item.mapping_type.toLowerCase().includes("modified")
-                              ? "bg-amber-500/20 text-amber-200 border-amber-400/50 shadow-[0_0_12px_rgba(245,158,11,0.25)]"
-                              : "bg-purple-500/20 text-purple-200 border-purple-400/50 shadow-[0_0_12px_rgba(168,85,247,0.25)]"
-                          }`}
-                        >
-                          {item.mapping_type}
-                        </span>
-                      </div>
+                      <span
+                        className={`text-[10px] font-mono px-2.5 py-1 rounded-full border font-bold tracking-wide whitespace-nowrap ${
+                          item.mapping_type.toLowerCase().includes("exact")
+                            ? "bg-emerald-500/20 text-emerald-200 border-emerald-400/50 shadow-[0_0_12px_rgba(16,185,129,0.25)]"
+                            : item.mapping_type.toLowerCase().includes("modified")
+                            ? "bg-amber-500/20 text-amber-200 border-amber-400/50 shadow-[0_0_12px_rgba(245,158,11,0.25)]"
+                            : "bg-purple-500/20 text-purple-200 border-purple-400/50 shadow-[0_0_12px_rgba(168,85,247,0.25)]"
+                        }`}
+                      >
+                        {item.mapping_type}
+                      </span>
                     </div>
 
                     {/* Right: Enacted 2023 Law */}
-                    <div className="flex-1 space-y-1.5 md:text-right">
-                      <div className="flex items-center gap-2 md:justify-end">
+                    <div className="min-w-0 space-y-1.5 sm:text-right">
+                      <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                         <span
                           className="text-xs md:text-sm font-bold text-white group-hover:text-purple-300 transition-colors font-['Times_New_Roman',_Times,_serif]"
                           style={{ fontFamily: "'Times New Roman', Times, serif" }}
                         >
                           Section {item.tgt_sec}
                         </span>
-                        <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/50 font-bold shadow-sm">
+                        <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/50 font-bold shadow-sm shrink-0">
                           {item.tgt_act}
                         </span>
                       </div>
                       <p
-                        className="text-xs md:text-sm font-medium text-neutral-100 truncate max-w-sm md:ml-auto font-['Times_New_Roman',_Times,_serif]"
+                        className="text-xs md:text-sm font-medium text-neutral-100 truncate w-full font-['Times_New_Roman',_Times,_serif]"
                         style={{ fontFamily: "'Times New Roman', Times, serif" }}
                       >
                         {item.title}
                       </p>
                     </div>
 
-                    {/* Actions */}
+                    {/* Actions (stays inside box on all viewports) */}
                     <div
-                      className="flex items-center gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-white/10 shrink-0"
+                      className="sm:col-span-3 xl:col-span-1 flex flex-wrap items-center justify-end gap-2 pt-3 xl:pt-0 border-t xl:border-t-0 border-white/10 shrink-0"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <button
                         type="button"
                         onClick={() => handleCopyMapping(item, idx)}
-                        className="apple-glass-pill px-3 py-1.5 text-xs text-neutral-300 hover:text-white flex items-center gap-1.5 cursor-pointer hover:border-white/30"
+                        className="apple-glass-pill px-3 py-1.5 text-xs text-neutral-300 hover:text-white flex items-center gap-1.5 cursor-pointer hover:border-white/30 whitespace-nowrap"
                         title="Copy Citation"
                       >
                         {copiedIndex === idx ? (
@@ -552,18 +550,18 @@ function StudentConvertersPage() {
                       <button
                         type="button"
                         onClick={() => setExpandedKey(isExpanded ? null : rowKey)}
-                        className={`apple-glass-pill px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer font-semibold transition-all ${
+                        className={`apple-glass-pill px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer font-semibold transition-all whitespace-nowrap ${
                           isExpanded
                             ? "bg-purple-500/35 text-white border-purple-400/80 shadow-[0_0_16px_rgba(168,85,247,0.3)]"
                             : "text-purple-200 hover:text-white bg-purple-500/20 border-purple-400/50 hover:bg-purple-500/30 shadow-[0_0_12px_rgba(168,85,247,0.2)]"
                         }`}
                       >
-                        <Film className="h-3.5 w-3.5 text-purple-300" />
+                        <Film className="h-3.5 w-3.5 text-purple-300 shrink-0" />
                         <span>{isExpanded ? "Hide Analysis" : "Watch & Compare"}</span>
                         {isExpanded ? (
-                          <ChevronUp className="h-3.5 w-3.5" />
+                          <ChevronUp className="h-3.5 w-3.5 shrink-0" />
                         ) : (
-                          <ChevronDown className="h-3.5 w-3.5" />
+                          <ChevronDown className="h-3.5 w-3.5 shrink-0" />
                         )}
                       </button>
                     </div>

@@ -1,5 +1,13 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-04] - Fix Watch & Compare Button Overflow Inside Law Converters Card
+
+### Changes
+1. **Responsive Grid Containment (`src/routes/_authenticated/student.converters.tsx`)**:
+   - **Root Cause Fixed**: The 4-part horizontal flex row (`md:flex-row`) lacked `min-w-0` on `flex-1` columns and carried `max-w-sm truncate` plus a `shrink-0` button group, pushing the `Watch & Compare` button outside the right boundary of cards on iPad/tablet viewports (`768px–1279px`).
+   - Replaced the flex row with a strict constrained CSS grid (`grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.1fr)_auto_minmax(0,1.25fr)_auto]`) so text columns truncate cleanly inside their bounds (`min-w-0`), action buttons wrap cleanly onto a dedicated right-aligned footer bar below `xl` (`<1280px`), and added `min-w-0 overflow-hidden` to both card and outer matrix containers.
+
+
 ## [2026-12-04] - Complete Start-to-End Statutory Sections (BNS 1–358, BNSS 1–531, BSA 1–170)
 
 ### Changes
