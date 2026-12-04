@@ -749,11 +749,13 @@ def get_sections_for_act(act_code: str, query: Optional[str] = None, limit: int 
                 "source_url": rec.get("source_url"),
             })
 
-    # Sort numerically where possible
+    # Sort strictly in natural statutory section order (e.g. 3 < 34 < 41 < 41A < 103(2) < 103(10))
     def _sort_key(item):
-        s = item["section"]
-        m = re.match(r"^(\d+)", s)
-        return (int(m.group(1)) if m else 99999, s)
+        s = str(item["section"]).strip().upper()
+        m = re.match(r"^(\d+)([A-Z]*)(?:\((\d+)\))?", s)
+        if not m:
+            return (999999, s, 0, s)
+        return (int(m.group(1)), m.group(2) or "", int(m.group(3)) if m.group(3) else 0, s)
 
     results.sort(key=_sort_key)
     total = len(results)
@@ -994,6 +996,14 @@ def get_law_concordance_mappings(source_act: str, query: Optional[str] = None) -
                 "notes": f"Statutory transition from {item['src_act']} Section {item['src_sec']} to {item['tgt_act']} Section {item['tgt_sec']}."
             })
 
+    def _sec_sort_key(m_item):
+        s = str(m_item["src_sec"]).strip().upper()
+        match = re.match(r"^(\d+)([A-Z]*)(?:\((\d+)\))?", s)
+        if not match:
+            return (999999, s, 0, s)
+        return (int(match.group(1)), match.group(2) or "", int(match.group(3)) if match.group(3) else 0, s)
+
+    mappings.sort(key=_sec_sort_key)
     return mappings
 
 

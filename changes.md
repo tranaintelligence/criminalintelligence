@@ -1,5 +1,21 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-04] - Chronological Statutory Section Ordering Across Converters & Legal Library
+
+### Changes
+1. **Natural Chronological Section Sorting Helper (`src/lib/student-legal-library.ts`)**:
+   - Added `compareSectionNumbers(a, b)` handling numeric base numbers, alphabetic insertion suffixes (`41 < 41A < 41B < 41D`), and numeric subsections (`103(2) < 103(10)`).
+   - Reordered `SEED_CONVERTER_MAPPINGS` chronologically across `IPC ↔ BNS` (`120B, 124A, 302, 304B, 378/379, 420`), `CrPC ↔ BNSS` (`41A, 154, 167, 436A`), and `IEA ↔ BSA` (`62, 65B`).
+
+2. **Chronological Law Converters UI (`src/routes/_authenticated/student.converters.tsx`)**:
+   - Reordered `QUICK_JUMP_PILLS` chronologically for every converter pair.
+   - Added `sortBy: "src" | "tgt"` toggle (`Order by: IPC (§) | BNS (§)`, `CrPC (§) | BNSS (§)`, `IEA (§) | BSA (§)`) so provisions always display in ascending chronological section order from either statutory vantage point.
+
+3. **Chronological Bare Act Sections in Backend & Legal Library (`legal_sources/library_service.py`, `src/routes/_authenticated/student.library.tsx`)**:
+   - Upgraded `_sort_key` in `get_sections_for_act` and added natural section sorting to `get_law_concordance_mappings` so subsections like `(2)` vs `(10)` and insertions (`41`, `41A`) sort accurately.
+   - Applied `compareSectionNumbers` sorting to `filteredActSections` in `student.library.tsx` for both Grid and Continuous Bare Act Reader views.
+
+
 ## [2026-12-04] - Widescreen Situational Video Theater & Expanded Curated Section Examples
 
 ### Changes

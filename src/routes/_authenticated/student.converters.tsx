@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import {
   SectionMapping,
   fetchLawConverterMappings,
+  compareSectionNumbers,
 } from "@/lib/student-legal-library";
 import { ConverterPixelExplainer } from "@/components/ConverterPixelExplainer";
 
@@ -41,23 +42,23 @@ type ConverterPair = "IPC_BNS" | "CRPC_BNSS" | "IEA_BSA";
 
 const QUICK_JUMP_PILLS: Record<ConverterPair, Array<{ label: string; query: string }>> = {
   IPC_BNS: [
+    { label: "Conspiracy (120B ➔ 61)", query: "120B" },
+    { label: "Sedition Repeal (124A ➔ 152)", query: "124A" },
     { label: "Murder (302 ➔ 103)", query: "302" },
+    { label: "Dowry Death (304B ➔ 80)", query: "304B" },
     { label: "Theft (378 ➔ 303)", query: "378" },
     { label: "Cheating (420 ➔ 318)", query: "420" },
-    { label: "Conspiracy (120B ➔ 61)", query: "120B" },
-    { label: "Dowry Death (304B ➔ 80)", query: "304B" },
-    { label: "Sedition (124A ➔ 152)", query: "124A" },
   ],
   CRPC_BNSS: [
-    { label: "Undertrial Bail (436A ➔ 479)", query: "436A" },
     { label: "Notice of Arrest (41A ➔ 35)", query: "41A" },
     { label: "Zero FIR (154 ➔ 173)", query: "154" },
     { label: "Remand (167 ➔ 187)", query: "167" },
+    { label: "Undertrial Bail (436A ➔ 479)", query: "436A" },
   ],
   IEA_BSA: [
-    { label: "Electronic Certificate (65B ➔ 63)", query: "65B" },
+    { label: "Confessions (24 ➔ 22)", query: "24" },
     { label: "Primary Digital Records (62 ➔ 57)", query: "62" },
-    { label: "Confessions to Police (24-27 ➔ 22-24)", query: "24" },
+    { label: "Electronic Certificate (65B ➔ 63)", query: "65B" },
   ],
 };
 
@@ -69,6 +70,7 @@ function StudentConvertersPage() {
   const [loading, setLoading] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<"src" | "tgt">("src");
 
   // Determine source code based on active pair
   const sourceCode = useMemo(() => {
@@ -104,13 +106,21 @@ function StudentConvertersPage() {
     };
   }, [sourceCode, searchQuery]);
 
-  // Filter mappings by classification
+  // Filter and sort mappings chronologically by section number
   const filteredMappings = useMemo(() => {
-    if (classificationFilter === "all") return mappings;
-    return mappings.filter(
-      (m) => m.mapping_type.toLowerCase() === classificationFilter.toLowerCase()
+    const base =
+      classificationFilter === "all"
+        ? mappings
+        : mappings.filter(
+            (m) => m.mapping_type.toLowerCase() === classificationFilter.toLowerCase()
+          );
+
+    return [...base].sort((a, b) =>
+      sortBy === "src"
+        ? compareSectionNumbers(a.src_sec, b.src_sec)
+        : compareSectionNumbers(a.tgt_sec, b.tgt_sec)
     );
-  }, [mappings, classificationFilter]);
+  }, [mappings, classificationFilter, sortBy]);
 
   // Auto-open the first matching provision so the 16-bit pixel explainer is immediately visible
   useEffect(() => {
@@ -330,16 +340,44 @@ function StudentConvertersPage() {
 
       {/* Concordance Results List */}
       <div className="apple-glass-card border-white/15 p-6 md:p-8 space-y-5 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
-          <div className="flex items-center gap-2">
-            <Scale className="h-4 w-4 text-purple-400" />
-            <h3 className="text-sm font-semibold text-white">
-              Statutory Transition Matrix ({filteredMappings.length} provisions)
-            </h3>
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-white/10 pb-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <Scale className="h-4 w-4 text-purple-400" />
+              <h3 className="text-sm font-semibold text-white">
+                Statutory Transition Matrix ({filteredMappings.length} provisions)
+              </h3>
+            </div>
+            <span className="text-xs font-mono text-neutral-400 block">
+              Ordered chronologically by section number — click any provision to watch its Situational Video &amp; Comparison
+            </span>
           </div>
-          <span className="text-xs font-mono text-neutral-400">
-            Click any provision to watch its Animated 16-Bit Pixel Explainer &amp; Comparison inline
-          </span>
+
+          <div className="flex items-center gap-1.5 p-1 bg-white/[0.03] border border-white/10 rounded-xl text-[11px] font-mono self-start lg:self-auto shrink-0">
+            <span className="text-neutral-400 px-2">Order by:</span>
+            <button
+              type="button"
+              onClick={() => setSortBy("src")}
+              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                sortBy === "src"
+                  ? "bg-purple-500/35 text-white border border-purple-400/60 font-semibold"
+                  : "text-neutral-400 hover:text-white"
+              }`}
+            >
+              {activePair === "IPC_BNS" ? "IPC (§)" : activePair === "CRPC_BNSS" ? "CrPC (§)" : "IEA (§)"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSortBy("tgt")}
+              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                sortBy === "tgt"
+                  ? "bg-purple-500/35 text-white border border-purple-400/60 font-semibold"
+                  : "text-neutral-400 hover:text-white"
+              }`}
+            >
+              {activePair === "IPC_BNS" ? "BNS (§)" : activePair === "CRPC_BNSS" ? "BNSS (§)" : "BSA (§)"}
+            </button>
+          </div>
         </div>
 
         {loading ? (

@@ -41,6 +41,7 @@ import {
   removeLocalBookmark,
   SEED_ACTS,
   POPULAR_SECTIONS,
+  compareSectionNumbers,
 } from "@/lib/student-legal-library";
 import {
   LibraryDomainFolder,
@@ -337,7 +338,9 @@ function StudentLibraryPage() {
         }
       }
     }
-    return list;
+    return [...list].sort((a, b) =>
+      compareSectionNumbers(String(a.section ?? ""), String(b.section ?? ""))
+    );
   }, [actSections, actSearchQuery, selectedChapterFilter, selectedAct]);
 
   async function handleOpenSection(actCode: string, secNumber: string) {

@@ -411,6 +411,33 @@ export const POPULAR_SECTIONS = [
   { act_code: "PMLA", section: "45", title: "Offences to be cognizable and non-bailable (Twin Conditions)", category: "Special Act" },
 ];
 
+/**
+ * Natural numerical comparator for statutory section numbers
+ * e.g. 3 < 34 < 41 < 41A < 41B < 103(1) < 103(2) < 103(10) < 302
+ */
+export function compareSectionNumbers(a: string, b: string): number {
+  const parse = (raw: string) => {
+    const clean = raw.trim().toUpperCase();
+    const match = clean.match(/^(\d+)([A-Z]*)(?:\((\d+)\))?/);
+    if (!match) {
+      return { num: Number.MAX_SAFE_INTEGER, alpha: clean, sub: 0, raw: clean };
+    }
+    return {
+      num: parseInt(match[1]!, 10),
+      alpha: match[2] || "",
+      sub: match[3] ? parseInt(match[3], 10) : 0,
+      raw: clean,
+    };
+  };
+
+  const pa = parse(a);
+  const pb = parse(b);
+  if (pa.num !== pb.num) return pa.num - pb.num;
+  if (pa.alpha !== pb.alpha) return pa.alpha.localeCompare(pb.alpha);
+  if (pa.sub !== pb.sub) return pa.sub - pb.sub;
+  return pa.raw.localeCompare(pb.raw);
+}
+
 export const SEED_STUDY_MCQS: MCQQuestion[] = [
   {
     id: "mcq-bns-1",
@@ -550,49 +577,7 @@ export const SEED_STUDY_MCQS: MCQQuestion[] = [
 ];
 
 export const SEED_CONVERTER_MAPPINGS: SectionMapping[] = [
-  // IPC -> BNS
-  {
-    src_act: "IPC 1860",
-    src_sec: "302",
-    tgt_act: "BNS 2023",
-    tgt_sec: "103",
-    title: "Punishment for murder",
-    mapping_type: "Modified Provision",
-    src_wording: "Whoever commits murder shall be punished with death, or imprisonment for life, and shall also be liable to fine.",
-    tgt_wording: "Whoever commits murder shall be punished with death or with imprisonment for life, and shall also be liable to fine. Sub-clause (2) newly penalizes mob lynching by groups of five or more persons on grounds of race, caste, sex, or place of birth.",
-    changes_summary: "Sub-clause (2) added penalizing mob lynching and group killings on grounds of race, caste, sex, or place of birth with death or life imprisonment.",
-    punishment_comparison: "Death or imprisonment for life, and fine. Subsection (2) explicitly adds mob lynching under the same punishment bracket.",
-    procedural_shift: "Trial by Court of Session; Cognizable and Non-Bailable.",
-    transitional_note: "Offences committed prior to 1 July 2024 remain governed by IPC Section 302 under Section 358 BNS. Determine applicable law based on the date of commission."
-  },
-  {
-    src_act: "IPC 1860",
-    src_sec: "378/379",
-    tgt_act: "BNS 2023",
-    tgt_sec: "303",
-    title: "Theft & low-value stolen property exception",
-    mapping_type: "Modified Provision",
-    src_wording: "Whoever, intending to take dishonestly any moveable property out of the possession of any person without that person's consent, moves that property in order to such taking, is said to commit theft. Punishment: Imprisonment up to 3 years, or fine, or both.",
-    tgt_wording: "Whoever commits theft shall be punished with imprisonment of either description for a term which may extend to three years, or with fine, or with both. Provided that where the value of stolen property is less than ₹5,000 and the person is convicted for the first time, upon return or payment, he shall be punished with imprisonment up to 1 year, fine, or community service.",
-    changes_summary: "Added community service proviso for theft under ₹5,000 for first-time offenders who restore or repay stolen property.",
-    punishment_comparison: "Standard: Up to 3 years or fine or both. Low-value (<₹5,000) first-time restitution: Up to 1 year, fine, or community service.",
-    procedural_shift: "Triable by any Magistrate; Cognizable and Non-Bailable (except compoundable under prescribed circumstances).",
-    transitional_note: "Conduct prior to 1 July 2024 is governed by Section 379 IPC. Community service punishment is only available for offences committed on or after 1 July 2024."
-  },
-  {
-    src_act: "IPC 1860",
-    src_sec: "420",
-    tgt_act: "BNS 2023",
-    tgt_sec: "318",
-    title: "Cheating and dishonestly inducing delivery of property",
-    mapping_type: "Exact Equivalent",
-    src_wording: "Whoever cheats and thereby dishonestly induces the person deceived to deliver any property to any person... shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.",
-    tgt_wording: "Whoever cheats and thereby dishonestly induces the person deceived to deliver any property to any person... shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine (Section 318(4)).",
-    changes_summary: "Substantive ingredients preserved in Section 318(4) BNS. General cheating definition consolidated into Section 318(1)-(3).",
-    punishment_comparison: "Imprisonment of either description for a term up to 7 years, and fine.",
-    procedural_shift: "Magistrate of First Class; Cognizable and Non-Bailable.",
-    transitional_note: "Transactions and alleged fraudulent inducements executed before 1 July 2024 must be charged under IPC Section 420."
-  },
+  // IPC -> BNS (in ascending section order)
   {
     src_act: "IPC 1860",
     src_sec: "120B",
@@ -623,6 +608,20 @@ export const SEED_CONVERTER_MAPPINGS: SectionMapping[] = [
   },
   {
     src_act: "IPC 1860",
+    src_sec: "302",
+    tgt_act: "BNS 2023",
+    tgt_sec: "103",
+    title: "Punishment for murder",
+    mapping_type: "Modified Provision",
+    src_wording: "Whoever commits murder shall be punished with death, or imprisonment for life, and shall also be liable to fine.",
+    tgt_wording: "Whoever commits murder shall be punished with death or with imprisonment for life, and shall also be liable to fine. Sub-clause (2) newly penalizes mob lynching by groups of five or more persons on grounds of race, caste, sex, or place of birth.",
+    changes_summary: "Sub-clause (2) added penalizing mob lynching and group killings on grounds of race, caste, sex, or place of birth with death or life imprisonment.",
+    punishment_comparison: "Death or imprisonment for life, and fine. Subsection (2) explicitly adds mob lynching under the same punishment bracket.",
+    procedural_shift: "Trial by Court of Session; Cognizable and Non-Bailable.",
+    transitional_note: "Offences committed prior to 1 July 2024 remain governed by IPC Section 302 under Section 358 BNS. Determine applicable law based on the date of commission."
+  },
+  {
+    src_act: "IPC 1860",
     src_sec: "304B",
     tgt_act: "BNS 2023",
     tgt_sec: "80",
@@ -635,22 +634,36 @@ export const SEED_CONVERTER_MAPPINGS: SectionMapping[] = [
     procedural_shift: "Court of Session; Cognizable and Non-Bailable.",
     transitional_note: "Marriages and deaths occurring prior to 1 July 2024 are prosecuted under Section 304B IPC read with Section 113B Evidence Act."
   },
-
-  // CrPC -> BNSS
   {
-    src_act: "CrPC 1973",
-    src_sec: "436A",
-    tgt_act: "BNSS 2023",
-    tgt_sec: "479",
-    title: "Maximum period for which undertrial prisoner can be detained",
+    src_act: "IPC 1860",
+    src_sec: "378/379",
+    tgt_act: "BNS 2023",
+    tgt_sec: "303",
+    title: "Theft & low-value stolen property exception",
     mapping_type: "Modified Provision",
-    src_wording: "Where a person has, during the period of investigation, inquiry or trial under this Code of an offence under any law... undergone detention for a period extending up to one-half of the maximum period of imprisonment specified for that offence, he shall be released by the Court on his personal bond with or without sureties.",
-    tgt_wording: "Where a person has undergone detention for a period extending up to one-half of the maximum imprisonment specified... he shall be released on bond. Provided that where such person is a first-time offender (who has never been convicted of any offence in the past), he shall be released on bond if he has undergone detention for one-third of the maximum period.",
-    changes_summary: "Introduced landmark 1/3 maximum sentence detention threshold for first-time undertrial offenders.",
-    punishment_comparison: "Procedural entitlement to mandatory release on personal bond with or without sureties.",
-    procedural_shift: "Jail Superintendent is mandated to submit application to Court for release of eligible undertrials.",
-    transitional_note: "Supreme Court in Re: Policy Strategy for Grant of Bail held that beneficial undertrial provisions of Section 479 apply even to pending cases where trials began before July 2024."
+    src_wording: "Whoever, intending to take dishonestly any moveable property out of the possession of any person without that person's consent, moves that property in order to such taking, is said to commit theft. Punishment: Imprisonment up to 3 years, or fine, or both.",
+    tgt_wording: "Whoever commits theft shall be punished with imprisonment of either description for a term which may extend to three years, or with fine, or with both. Provided that where the value of stolen property is less than ₹5,000 and the person is convicted for the first time, upon return or payment, he shall be punished with imprisonment up to 1 year, fine, or community service.",
+    changes_summary: "Added community service proviso for theft under ₹5,000 for first-time offenders who restore or repay stolen property.",
+    punishment_comparison: "Standard: Up to 3 years or fine or both. Low-value (<₹5,000) first-time restitution: Up to 1 year, fine, or community service.",
+    procedural_shift: "Triable by any Magistrate; Cognizable and Non-Bailable (except compoundable under prescribed circumstances).",
+    transitional_note: "Conduct prior to 1 July 2024 is governed by Section 379 IPC. Community service punishment is only available for offences committed on or after 1 July 2024."
   },
+  {
+    src_act: "IPC 1860",
+    src_sec: "420",
+    tgt_act: "BNS 2023",
+    tgt_sec: "318",
+    title: "Cheating and dishonestly inducing delivery of property",
+    mapping_type: "Exact Equivalent",
+    src_wording: "Whoever cheats and thereby dishonestly induces the person deceived to deliver any property to any person... shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.",
+    tgt_wording: "Whoever cheats and thereby dishonestly induces the person deceived to deliver any property to any person... shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine (Section 318(4)).",
+    changes_summary: "Substantive ingredients preserved in Section 318(4) BNS. General cheating definition consolidated into Section 318(1)-(3).",
+    punishment_comparison: "Imprisonment of either description for a term up to 7 years, and fine.",
+    procedural_shift: "Magistrate of First Class; Cognizable and Non-Bailable.",
+    transitional_note: "Transactions and alleged fraudulent inducements executed before 1 July 2024 must be charged under IPC Section 420."
+  },
+
+  // CrPC -> BNSS (in ascending section order)
   {
     src_act: "CrPC 1973",
     src_sec: "41A",
@@ -693,22 +706,22 @@ export const SEED_CONVERTER_MAPPINGS: SectionMapping[] = [
     procedural_shift: "Police remand can be sought in segments during the investigation window.",
     transitional_note: "For investigations initiated prior to 1 July 2024, the former 15-day continuous remand rule of Section 167 CrPC applies under Section 531 BNSS savings clause."
   },
-
-  // IEA -> BSA
   {
-    src_act: "IEA 1872",
-    src_sec: "65B",
-    tgt_act: "BSA 2023",
-    tgt_sec: "63",
-    title: "Admissibility of electronic records and certificate requirement",
-    mapping_type: "Substantially Similar",
-    src_wording: "Notwithstanding anything contained in this Act, any information contained in an electronic record which is printed on a paper, stored, recorded or copied in optical or magnetic media... shall be deemed to be also a document... if conditions in sub-section (2) are satisfied.",
-    tgt_wording: "Any information contained in an electronic record which is printed on a paper, stored, recorded or copied in optical or magnetic media or semiconductor memory... shall be deemed to be also a document. Section 63(4) provides the certificate requirement signed by an expert or lawful person in charge.",
-    changes_summary: "Modernized hardware definitions to include semiconductor memory and mobile cloud devices; streamlined certificate template in Schedule.",
-    punishment_comparison: "Evidentiary rule of admissibility; non-compliance renders secondary electronic records inadmissible.",
-    procedural_shift: "Certificate under Section 63(4) must accompany secondary digital record at the time of charge-sheet or filing in court.",
-    transitional_note: "Electronic evidence generated or collected prior to 1 July 2024 may be certified under Section 65B IEA per Arjun Panditrao Kotkar ratio."
+    src_act: "CrPC 1973",
+    src_sec: "436A",
+    tgt_act: "BNSS 2023",
+    tgt_sec: "479",
+    title: "Maximum period for which undertrial prisoner can be detained",
+    mapping_type: "Modified Provision",
+    src_wording: "Where a person has, during the period of investigation, inquiry or trial under this Code of an offence under any law... undergone detention for a period extending up to one-half of the maximum period of imprisonment specified for that offence, he shall be released by the Court on his personal bond with or without sureties.",
+    tgt_wording: "Where a person has undergone detention for a period extending up to one-half of the maximum imprisonment specified... he shall be released on bond. Provided that where such person is a first-time offender (who has never been convicted of any offence in the past), he shall be released on bond if he has undergone detention for one-third of the maximum period.",
+    changes_summary: "Introduced landmark 1/3 maximum sentence detention threshold for first-time undertrial offenders.",
+    punishment_comparison: "Procedural entitlement to mandatory release on personal bond with or without sureties.",
+    procedural_shift: "Jail Superintendent is mandated to submit application to Court for release of eligible undertrials.",
+    transitional_note: "Supreme Court in Re: Policy Strategy for Grant of Bail held that beneficial undertrial provisions of Section 479 apply even to pending cases where trials began before July 2024."
   },
+
+  // IEA -> BSA (in ascending section order)
   {
     src_act: "IEA 1872",
     src_sec: "62",
@@ -722,6 +735,20 @@ export const SEED_CONVERTER_MAPPINGS: SectionMapping[] = [
     punishment_comparison: "Admissible per se without Section 63 certificate requirements.",
     procedural_shift: "Original device or simultaneous digital duplicate produced directly into court constitutes primary evidence.",
     transitional_note: "Digital documents produced in trials before 1 July 2024 are judged under IEA Section 62."
+  },
+  {
+    src_act: "IEA 1872",
+    src_sec: "65B",
+    tgt_act: "BSA 2023",
+    tgt_sec: "63",
+    title: "Admissibility of electronic records and certificate requirement",
+    mapping_type: "Substantially Similar",
+    src_wording: "Notwithstanding anything contained in this Act, any information contained in an electronic record which is printed on a paper, stored, recorded or copied in optical or magnetic media... shall be deemed to be also a document... if conditions in sub-section (2) are satisfied.",
+    tgt_wording: "Any information contained in an electronic record which is printed on a paper, stored, recorded or copied in optical or magnetic media or semiconductor memory... shall be deemed to be also a document. Section 63(4) provides the certificate requirement signed by an expert or lawful person in charge.",
+    changes_summary: "Modernized hardware definitions to include semiconductor memory and mobile cloud devices; streamlined certificate template in Schedule.",
+    punishment_comparison: "Evidentiary rule of admissibility; non-compliance renders secondary electronic records inadmissible.",
+    procedural_shift: "Certificate under Section 63(4) must accompany secondary digital record at the time of charge-sheet or filing in court.",
+    transitional_note: "Electronic evidence generated or collected prior to 1 July 2024 may be certified under Section 65B IEA per Arjun Panditrao Kotkar ratio."
   }
 ];
 
