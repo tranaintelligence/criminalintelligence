@@ -40,7 +40,10 @@ import {
   EyeOff,
   CheckSquare,
   Square,
+  Clapperboard,
+  Brain,
 } from "lucide-react";
+import { StudyAnimatedStoryAcademy } from "@/components/StudyAnimatedStoryAcademy";
 import { toast } from "sonner";
 import {
   fetchStudyMCQs,
@@ -93,6 +96,7 @@ export const Route = createFileRoute("/_authenticated/student/study")({
 });
 
 type StudyTab =
+  | "stories"
   | "mcq"
   | "explainer"
   | "daily_question"
@@ -347,7 +351,7 @@ function StudentStudyPage() {
   useEffect(() => {
     if (
       activeTabParam &&
-      ["mcq", "explainer", "daily_question", "judgment_of_day", "examprep"].includes(
+      ["stories", "mcq", "explainer", "daily_question", "judgment_of_day", "examprep"].includes(
         activeTabParam
       )
     ) {
@@ -796,6 +800,40 @@ function StudentStudyPage() {
               );
             })}
           </div>
+
+          {/* Interactive Subject Story & Active Recall Callout Strip */}
+          <div className="rounded-2xl bg-gradient-to-r from-purple-950/55 via-fuchsia-950/35 to-indigo-950/55 border border-purple-400/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start sm:items-center gap-3">
+              <div className="h-9 w-9 rounded-xl bg-fuchsia-500/20 border border-fuchsia-400/40 flex items-center justify-center text-fuchsia-300 shrink-0">
+                <Clapperboard className="h-4 w-4" />
+              </div>
+              <div>
+                <div className="text-xs md:text-sm font-semibold text-white flex flex-wrap items-center gap-2">
+                  <span>Full-Subject Interactive Animated Story Academy &amp; Recall</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                    All 16 Domains • 64 Story Modules
+                  </span>
+                </div>
+                <p className="text-[11px] md:text-xs text-neutral-300 mt-0.5">
+                  Select any subject below or launch Criminal / Constitutional / Civil / Corporate animated stories with built-in Blur-to-Test formulas &amp; scenario recall checkpoints.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                navigate({
+                  to: "/student/study",
+                  search: { domain: "criminal-law", tab: "stories" },
+                })
+              }
+              className="rounded-full bg-white text-black hover:bg-neutral-200 px-4 py-2 text-xs font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer self-start sm:self-auto"
+            >
+              <Brain className="h-3.5 w-3.5" />
+              <span>Start Story Mode</span>
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
 
         {/* Grouped Domain Grid */}
@@ -1020,6 +1058,11 @@ function StudentStudyPage() {
       <div className="flex items-center gap-2 border-b border-white/10 overflow-x-auto pb-1 text-xs">
         {[
           {
+            id: "stories",
+            label: "Animated Story & Recall (4 Ch.)",
+            icon: Clapperboard,
+          },
+          {
             id: "mcq",
             label: `MCQ Practice Quiz (${allMcqs.length})`,
             icon: CheckCircle2,
@@ -1076,6 +1119,10 @@ function StudentStudyPage() {
         <div className="apple-glass-card p-6 text-center text-xs font-mono text-purple-300 rounded-2xl animate-pulse">
           Loading interactive {activeDomainMeta.title} workspace...
         </div>
+      )}
+
+      {!loadingBundle && activeTab === "stories" && activeDomainId && (
+        <StudyAnimatedStoryAcademy domainId={activeDomainId} />
       )}
 
       {/* ══════════════════════════════════════════════════════════════════════ */}

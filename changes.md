@@ -1,5 +1,19 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-04] - Study Centre Full-Subject Animated Story Academy & Active Recall Section
+
+### Changes
+1. **Built Full 16-Domain Animated Story Curriculum (`src/lib/study-domain-stories.ts`)**:
+   - Authored `DOMAIN_STORY_COURSES` covering all **16 legal study domains** (64 progressive story chapters total — 4 chapters per subject) teaching core statutory rules, landmark precedents, and exam distinctions across Criminal, Constitutional, Civil, Administrative, Jurisprudence, Law Structures, Family, Property & Real Estate, Labour & Employment, IP, Tax, Banking/IBC, Cyber & Data Privacy, Media & Entertainment, Health & Medical, and International Law.
+   - Each chapter pairs 3 animated narrative scenes (`1. Story Hook`, `2. Law in Action`, `3. Recall Rule`) with a scenario-based **Active Recall Checkpoint** and a concise **Memory Formula** persisted in `localStorage` (`trana_study_story_recall_v1`).
+
+2. **Built Interactive Story Player & Recall Studio (`src/components/StudyAnimatedStoryAcademy.tsx`)**:
+   - Displays full-subject syllabus progression (`X / 4 Modules Mastered`), widescreen 16-bit themed sprite animations (`React.memo` PixelGrid + `IntersectionObserver` offscreen pause for 60fps scroll), character speech bubbles, `Play/Pause`, `Replay`, `1x/1.5x` speed, optional `speechSynthesis` voice narration, **"Blur & Test Yourself"** formula recall card, and interactive checkpoint quiz advancing cleanly across chapters.
+
+3. **Integrated Into Study Centre (`src/routes/_authenticated/student.study.tsx`)**:
+   - Added **Animated Story & Recall (4 Ch.)** (`tab="stories"`) as a dedicated section inside all 16 domains, supported `tab=stories` search parameter routing, and added a **Start Story Mode** banner directly on the Study Centre Directory Hub.
+
+
 ## [2026-12-04] - Eliminated Scroll Frame Drops Across Law Converters & Legal Library
 
 ### Changes
