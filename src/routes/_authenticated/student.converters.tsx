@@ -14,12 +14,14 @@ import {
   X,
   AlertTriangle,
   Gavel,
+  Film,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
   SectionMapping,
   fetchLawConverterMappings,
 } from "@/lib/student-legal-library";
+import { ConverterPixelExplainer } from "@/components/ConverterPixelExplainer";
 
 export const Route = createFileRoute("/_authenticated/student/converters")({
   head: () => ({
@@ -68,10 +70,6 @@ function StudentConvertersPage() {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
-  useEffect(() => {
-    setExpandedKey(null);
-  }, [activePair, searchQuery, classificationFilter]);
-
   // Determine source code based on active pair
   const sourceCode = useMemo(() => {
     switch (activePair) {
@@ -113,6 +111,16 @@ function StudentConvertersPage() {
       (m) => m.mapping_type.toLowerCase() === classificationFilter.toLowerCase()
     );
   }, [mappings, classificationFilter]);
+
+  // Auto-open the first matching provision so the 16-bit pixel explainer is immediately visible
+  useEffect(() => {
+    if (filteredMappings.length === 0) {
+      setExpandedKey(null);
+      return;
+    }
+    const first = filteredMappings[0];
+    setExpandedKey(`${first.src_act}-${first.src_sec}-${first.tgt_act}-${first.tgt_sec}-0`);
+  }, [filteredMappings]);
 
   function handleCopyMapping(item: SectionMapping, index?: number) {
     const text = `${item.src_act} Section ${item.src_sec} ➔ ${item.tgt_act} Section ${item.tgt_sec} (${item.title})\n\nChanges Summary: ${item.changes_summary || "Corresponding enactment under 2023 Sanhitas."}\nTransitional Rule: ${item.transitional_note || "Section 358 BNS / 531 BNSS savings clause applies."}`;
@@ -330,7 +338,7 @@ function StudentConvertersPage() {
             </h3>
           </div>
           <span className="text-xs font-mono text-neutral-400">
-            Click any provision to expand Side-by-Side Comparative Analysis inline
+            Click any provision to watch its Animated 16-Bit Pixel Explainer &amp; Comparison inline
           </span>
         </div>
 
@@ -457,7 +465,8 @@ function StudentConvertersPage() {
                             : "text-purple-200 hover:text-white bg-purple-500/20 border-purple-400/50 hover:bg-purple-500/30 shadow-[0_0_12px_rgba(168,85,247,0.2)]"
                         }`}
                       >
-                        <span>{isExpanded ? "Hide Analysis" : "Compare"}</span>
+                        <Film className="h-3.5 w-3.5 text-purple-300" />
+                        <span>{isExpanded ? "Hide Analysis" : "Watch & Compare"}</span>
                         {isExpanded ? (
                           <ChevronUp className="h-3.5 w-3.5" />
                         ) : (
@@ -493,6 +502,9 @@ function StudentConvertersPage() {
                           {item.title}
                         </p>
                       </div>
+
+                      {/* 16-Bit Animated Pixel Section Walkthrough Video */}
+                      <ConverterPixelExplainer item={item} />
 
                       {/* Mandatory Transitional Applicability Alert */}
                       <div className="p-5 md:p-6 rounded-2xl bg-amber-950/30 border border-amber-500/40 text-amber-200 text-xs md:text-sm leading-relaxed flex items-start gap-4">

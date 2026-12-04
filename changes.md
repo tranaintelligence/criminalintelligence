@@ -1,5 +1,22 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-04] - Law Converters 16-Bit Animated Pixel Section Explainer Video
+
+### Changes
+1. **Added 16-Bit Animated Section Explainer Component (`src/components/ConverterPixelExplainer.tsx`)**:
+   - Built a dedicated 4-chapter animated 16-bit pixel walkthrough player (`ConverterPixelExplainer`) tailored dynamically to every `SectionMapping` entry (`IPC ↔ BNS`, `CrPC ↔ BNSS`, `IEA ↔ BSA`).
+   - **4 Animated Pixel Art Scenes**:
+     1. *Statutory Transition*: Animated walking scholar sprite transporting the statutory scroll from the Colonial Tome (`src_act §src_sec`) across a luminous pixel bridge into the 2023 Digital Sanhita Codex (`tgt_act §tgt_sec`).
+     2. *Bare Act Essence*: Animated senior legal mentor pointing to side-by-side statutory clause cards comparing former vs enacted 2023 provisions.
+     3. *Punishment & Shifts*: Animated brass Scales of Justice calibrating sentencing thresholds and procedural shifts (`punishment_comparison` & `procedural_shift`).
+     4. *1 July 2024 Safeguard*: Animated magistrate safeguard seal verifying Pre- vs Post-1 July 2024 applicability under Section 358 BNS / Section 531 BNSS Repeal & Savings.
+   - **Interactive Video Controls**: Auto-playing timeline scrubber (`Play` / `Pause`, `Replay`, `1x` / `1.5x` playback speed, clickable chapter pills, Previous/Next scene buttons, and optional browser `speechSynthesis` Voice On/Off narration toggle).
+
+2. **Integrated Inline into Law Converters (`src/routes/_authenticated/student.converters.tsx`)**:
+   - Embedded `<ConverterPixelExplainer item={item} />` directly inside the inline expanded Concordance Comparative Analysis panel.
+   - Auto-expands the top matching provision when results load or filters change so students immediately see the animated explainer alongside the rest of the Law Converters page (`Watch & Compare` toggle on every row).
+
+
 ## [2026-12-04] - Law Converters Inline Normal-Page Comparative Analysis (No Modal Overlay)
 
 ### Changes
