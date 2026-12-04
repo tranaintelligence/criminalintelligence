@@ -398,16 +398,16 @@ function StudentStudyPage() {
           bundle.daily_questions && bundle.daily_questions.length > 0
             ? bundle.daily_questions
             : bundle.daily_question
-            ? [bundle.daily_question]
-            : [];
+              ? [bundle.daily_question]
+              : [];
         setDailyQuestions(dqList);
 
         const jList =
           bundle.judgments && bundle.judgments.length > 0
             ? bundle.judgments
             : bundle.judgment
-            ? [bundle.judgment]
-            : [];
+              ? [bundle.judgment]
+              : [];
         setJudgmentsList(jList);
 
         if (domainId === "criminal-law") {
@@ -1156,15 +1156,14 @@ function StudentStudyPage() {
                           setIsAnswerSubmitted(Boolean(answerHistory[idx]));
                           setShowMcqHint(false);
                         }}
-                        className={`h-6 px-2.5 rounded-full text-[10px] font-mono font-bold transition-all cursor-pointer border ${
-                          status === "correct"
-                            ? "bg-emerald-500/25 border-emerald-400 text-emerald-200"
-                            : status === "wrong"
+                        className={`h-6 px-2.5 rounded-full text-[10px] font-mono font-bold transition-all cursor-pointer border ${status === "correct"
+                          ? "bg-emerald-500/25 border-emerald-400 text-emerald-200"
+                          : status === "wrong"
                             ? "bg-rose-500/25 border-rose-400 text-rose-200"
                             : isCurr
-                            ? "bg-purple-500 text-white border-purple-300 shadow-[0_0_12px_rgba(168,85,247,0.5)]"
-                            : "bg-white/[0.04] border-white/15 text-neutral-400 hover:text-white"
-                        }`}
+                              ? "bg-purple-500 text-white border-purple-300 shadow-[0_0_12px_rgba(168,85,247,0.5)]"
+                              : "bg-white/[0.04] border-white/15 text-neutral-400 hover:text-white"
+                          }`}
                       >
                         Q{idx + 1}
                       </button>
@@ -1175,7 +1174,7 @@ function StudentStudyPage() {
                   {Math.round(
                     ((currentMcqIndex + (isAnswerSubmitted ? 1 : 0)) /
                       (filteredMcqs.length || 1)) *
-                      100
+                    100
                   )}
                   % Session Progress
                 </span>
@@ -1317,9 +1316,9 @@ function StudentStudyPage() {
                           : isWrong
                             ? "bg-gradient-to-r from-rose-950/70 via-rose-900/40 to-red-950/60 border-rose-400/80 text-rose-100 shadow-[0_0_20px_rgba(244,63,94,0.25)]"
                             : isSelected
-                            ? "bg-gradient-to-r from-purple-950/70 via-purple-900/40 to-indigo-950/60 border-purple-400/80 text-white shadow-[0_0_20px_rgba(168,85,247,0.3)] scale-[1.01]"
-                            : "bg-white/[0.03] hover:bg-white/[0.07] border-white/10 hover:border-purple-400/40 text-neutral-200"
-                        }`}
+                              ? "bg-gradient-to-r from-purple-950/70 via-purple-900/40 to-indigo-950/60 border-purple-400/80 text-white shadow-[0_0_20px_rgba(168,85,247,0.3)] scale-[1.01]"
+                              : "bg-white/[0.03] hover:bg-white/[0.07] border-white/10 hover:border-purple-400/40 text-neutral-200"
+                          }`}
                       >
                         <span className="h-6 w-6 rounded-full border border-current flex items-center justify-center text-xs font-mono shrink-0 mt-0.5 font-bold">
                           {String.fromCharCode(65 + i)}
@@ -1541,10 +1540,10 @@ function StudentStudyPage() {
                             .includes("bnss")
                             ? "bnss-2023"
                             : criminalExplainerResult.act_code
-                                .toLowerCase()
-                                .includes("bsa")
-                            ? "bsa-2023"
-                            : "bns-2023",
+                              .toLowerCase()
+                              .includes("bsa")
+                              ? "bsa-2023"
+                              : "bns-2023",
                           section: criminalExplainerResult.section_number,
                         }}
                         className="apple-glass-pill px-3 py-1.5 text-xs text-purple-300 hover:text-white flex items-center gap-1 cursor-pointer"
@@ -1610,11 +1609,10 @@ function StudentStudyPage() {
                               key={i}
                               type="button"
                               onClick={() => toggleIngredientCheck(i)}
-                              className={`w-full text-left p-3 rounded-xl border text-xs flex items-start gap-2.5 transition-all cursor-pointer ${
-                                isChecked
-                                  ? "bg-emerald-950/35 border-emerald-500/40 text-emerald-100"
-                                  : "bg-black/30 border-white/10 text-neutral-200 hover:border-purple-400/40"
-                              }`}
+                              className={`w-full text-left p-3 rounded-xl border text-xs flex items-start gap-2.5 transition-all cursor-pointer ${isChecked
+                                ? "bg-emerald-950/35 border-emerald-500/40 text-emerald-100"
+                                : "bg-black/30 border-white/10 text-neutral-200 hover:border-purple-400/40"
+                                }`}
                             >
                               {isChecked ? (
                                 <CheckSquare className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
@@ -1798,11 +1796,10 @@ function StudentStudyPage() {
                             key={i}
                             type="button"
                             onClick={() => toggleIngredientCheck(i)}
-                            className={`w-full text-left p-3 rounded-xl border text-xs flex items-start gap-2.5 transition-all cursor-pointer ${
-                              isChecked
-                                ? "bg-emerald-950/35 border-emerald-500/40 text-emerald-100"
-                                : "bg-black/30 border-white/10 text-neutral-200 hover:border-purple-400/40"
-                            }`}
+                            className={`w-full text-left p-3 rounded-xl border text-xs flex items-start gap-2.5 transition-all cursor-pointer ${isChecked
+                              ? "bg-emerald-950/35 border-emerald-500/40 text-emerald-100"
+                              : "bg-black/30 border-white/10 text-neutral-200 hover:border-purple-400/40"
+                              }`}
                           >
                             {isChecked ? (
                               <CheckSquare className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
@@ -1862,11 +1859,10 @@ function StudentStudyPage() {
                         setDailySubmitted(false);
                         setShowProblemHint(false);
                       }}
-                      className={`px-3 py-1 rounded-full text-[11px] font-mono transition-all cursor-pointer ${
-                        activeProblemIdx === pIdx
-                          ? "bg-purple-500 text-white font-bold shadow"
-                          : "text-neutral-400 hover:text-white"
-                      }`}
+                      className={`px-3 py-1 rounded-full text-[11px] font-mono transition-all cursor-pointer ${activeProblemIdx === pIdx
+                        ? "bg-purple-500 text-white font-bold shadow"
+                        : "text-neutral-400 hover:text-white"
+                        }`}
                     >
                       Problem {pIdx + 1}
                     </button>
@@ -1919,15 +1915,14 @@ function StudentStudyPage() {
                 <div
                   key={i}
                   onClick={() => !dailySubmitted && setDailySelectedOption(i)}
-                  className={`p-4 rounded-2xl border text-xs md:text-sm transition-all flex items-start gap-3.5 cursor-pointer ${
-                    isCorrect
-                      ? "bg-emerald-950/50 border-emerald-400/80 text-emerald-100 shadow-[0_0_18px_rgba(16,185,129,0.2)]"
-                      : isWrong
+                  className={`p-4 rounded-2xl border text-xs md:text-sm transition-all flex items-start gap-3.5 cursor-pointer ${isCorrect
+                    ? "bg-emerald-950/50 border-emerald-400/80 text-emerald-100 shadow-[0_0_18px_rgba(16,185,129,0.2)]"
+                    : isWrong
                       ? "bg-rose-950/50 border-rose-400/80 text-rose-100"
                       : isSelected
-                      ? "bg-purple-950/50 border-purple-400 text-white"
-                      : "bg-white/[0.03] border-white/10 text-neutral-300 hover:bg-white/[0.06]"
-                  }`}
+                        ? "bg-purple-950/50 border-purple-400 text-white"
+                        : "bg-white/[0.03] border-white/10 text-neutral-300 hover:bg-white/[0.06]"
+                    }`}
                 >
                   <span className="h-6 w-6 rounded-full border border-current flex items-center justify-center text-xs font-mono shrink-0 mt-0.5 font-bold">
                     {String.fromCharCode(65 + i)}
@@ -2034,11 +2029,10 @@ function StudentStudyPage() {
                   key={j.id || jIdx}
                   type="button"
                   onClick={() => setActiveJudgmentIdx(jIdx)}
-                  className={`text-left p-4 rounded-2xl border transition-all cursor-pointer space-y-1.5 ${
-                    isCurr
-                      ? "bg-gradient-to-br from-purple-950/70 to-indigo-950/60 border-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.25)]"
-                      : "bg-black/50 hover:bg-white/[0.06] border-white/10"
-                  }`}
+                  className={`text-left p-4 rounded-2xl border transition-all cursor-pointer space-y-1.5 ${isCurr
+                    ? "bg-gradient-to-br from-purple-950/70 to-indigo-950/60 border-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.25)]"
+                    : "bg-black/50 hover:bg-white/[0.06] border-white/10"
+                    }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
                     <span className="text-amber-300 font-bold">
@@ -2174,11 +2168,10 @@ function StudentStudyPage() {
                   setRecallMode((prev) => !prev);
                   setRevealedCards({});
                 }}
-                className={`apple-glass-pill px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer transition-all ${
-                  recallMode
-                    ? "bg-purple-500/30 border-purple-400 text-white"
-                    : "text-neutral-300 hover:text-white"
-                }`}
+                className={`apple-glass-pill px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer transition-all ${recallMode
+                  ? "bg-purple-500/30 border-purple-400 text-white"
+                  : "text-neutral-300 hover:text-white"
+                  }`}
               >
                 {recallMode ? (
                   <Eye className="h-3.5 w-3.5 text-purple-300" />
@@ -2382,11 +2375,10 @@ function StudentStudyPage() {
                                   <button
                                     type="button"
                                     onClick={() => handleToggleMastery(cardKey)}
-                                    className={`text-[10px] font-mono px-2 py-0.5 rounded-full border cursor-pointer transition-colors ${
-                                      isMastered
-                                        ? "bg-emerald-500/25 border-emerald-400 text-emerald-200 font-bold"
-                                        : "bg-white/5 border-white/15 text-neutral-400 hover:text-white"
-                                    }`}
+                                    className={`text-[10px] font-mono px-2 py-0.5 rounded-full border cursor-pointer transition-colors ${isMastered
+                                      ? "bg-emerald-500/25 border-emerald-400 text-emerald-200 font-bold"
+                                      : "bg-white/5 border-white/15 text-neutral-400 hover:text-white"
+                                      }`}
                                   >
                                     {isMastered ? "Mastered ✓" : "Mark Mastered"}
                                   </button>
@@ -2399,11 +2391,10 @@ function StudentStudyPage() {
                                       [cardKey]: true,
                                     }))
                                   }
-                                  className={`leading-relaxed text-neutral-300 transition-all ${
-                                    isBlurred
-                                      ? "blur-sm select-none cursor-pointer hover:blur-[2px]"
-                                      : ""
-                                  }`}
+                                  className={`leading-relaxed text-neutral-300 transition-all ${isBlurred
+                                    ? "blur-sm select-none cursor-pointer hover:blur-[2px]"
+                                    : ""
+                                    }`}
                                   title={
                                     isBlurred ? "Click to reveal answer" : undefined
                                   }
@@ -2548,11 +2539,10 @@ function StudentStudyPage() {
                                   <button
                                     type="button"
                                     onClick={() => handleToggleMastery(cardKey)}
-                                    className={`text-[10px] font-mono px-2 py-0.5 rounded-full border cursor-pointer transition-colors ${
-                                      isMastered
-                                        ? "bg-emerald-500/25 border-emerald-400 text-emerald-200 font-bold"
-                                        : "bg-white/5 border-white/15 text-neutral-400 hover:text-white"
-                                    }`}
+                                    className={`text-[10px] font-mono px-2 py-0.5 rounded-full border cursor-pointer transition-colors ${isMastered
+                                      ? "bg-emerald-500/25 border-emerald-400 text-emerald-200 font-bold"
+                                      : "bg-white/5 border-white/15 text-neutral-400 hover:text-white"
+                                      }`}
                                   >
                                     {isMastered ? "Mastered ✓" : "Mark Mastered"}
                                   </button>
@@ -2565,11 +2555,10 @@ function StudentStudyPage() {
                                       [cardKey]: true,
                                     }))
                                   }
-                                  className={`leading-relaxed text-neutral-300 transition-all ${
-                                    isBlurred
-                                      ? "blur-sm select-none cursor-pointer hover:blur-[2px]"
-                                      : ""
-                                  }`}
+                                  className={`leading-relaxed text-neutral-300 transition-all ${isBlurred
+                                    ? "blur-sm select-none cursor-pointer hover:blur-[2px]"
+                                    : ""
+                                    }`}
                                   title={
                                     isBlurred ? "Click to reveal answer" : undefined
                                   }
