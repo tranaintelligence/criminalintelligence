@@ -10,49 +10,50 @@ import {
   Film,
   Sparkles,
   Scale,
-  AlertTriangle,
   Gavel,
-  BookOpen,
+  Clapperboard,
 } from "lucide-react";
 import type { SectionMapping } from "@/lib/student-legal-library";
+import {
+  getIllustrationForMapping,
+  type IllustrationTheme,
+} from "@/lib/converter-illustrations";
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 16-BIT PIXEL ART PALETTE FOR STATUTORY WALKTHROUGH SCENES
+// 16-BIT PIXEL ART PALETTE FOR SITUATIONAL STORY SCENES
 // ═════════════════════════════════════════════════════════════════════════════
-const PIXEL_PALETTE: Record<string, string> = {
-  // Parchment, Old Colonial Tome & Wood
-  O: "#92400e", // Old leather dark
-  o: "#b45309", // Old leather mid
-  M: "#451a03", // Dark mahogany
-  P: "#fef3c7", // Parchment paper
-  p: "#fde68a", // Parchment shadow
+const PALETTE: Record<string, string> = {
+  // Skin & Features
+  S: "#fed7aa", // Warm skin
+  s: "#fdba74", // Skin shade
+  K: "#0f172a", // Eyes / dark outline
 
-  // 2023 Digital Sanhita Codex (Violet / Cyan / Emerald)
-  V: "#7c3aed", // Royal violet
-  v: "#a855f7", // Bright amethyst
-  L: "#e9d5ff", // Luminous lavender text
-  C: "#0ea5e9", // Electric cyan
-  c: "#7dd3fc", // Sky highlight
-  E: "#10b981", // Emerald
-  e: "#6ee7b7", // Mint highlight
+  // Outfits
+  H: "#1e1b4b", // Dark hair
+  h: "#4338ca", // Hair shine
+  W: "#f8fafc", // White paper / collar / tabs
+  w: "#cbd5e1", // Silver / grey paper shade
+  P: "#7c3aed", // Royal violet jacket
+  p: "#a855f7", // Purple highlight
+  E: "#059669", // Emerald shirt
+  e: "#34d399", // Emerald shine
+  B: "#09090b", // Judicial black robe
+  b: "#27272a", // Charcoal shade
+  C: "#b45309", // Khaki police uniform
+  c: "#78350f", // Khaki belt / shadow
+  U: "#1d4ed8", // Police blue cap / uniform trim
 
-  // Gold, Brass Scales & Sparks
-  G: "#fbbf24", // Bright gold
+  // Props, Gold, Flames & Tech
+  G: "#fbbf24", // Gold / badge / brass
   g: "#d97706", // Bronze shadow
-  Y: "#fef08a", // Spark yellow
-  W: "#ffffff", // Pure white highlight
-  w: "#cbd5e1", // Slate silver
-
-  // Characters (Scholar, Professor, Magistrate)
-  S: "#fed7aa", // Skin
-  s: "#f59e0b", // Warm shadow
-  H: "#1e1b4b", // Hair dark indigo
-  B: "#09090b", // Black robe
-  b: "#27272a", // Charcoal fold
-  T: "#f8fafc", // White advocate tabs
-  K: "#0f172a", // Eye pupil
-  R: "#ef4444", // Alert / Red stamp
+  Y: "#fef08a", // Bright spark yellow
+  R: "#ef4444", // Danger / red stamp / bar
   r: "#fca5a5", // Light red
+  D: "#0ea5e9", // Digital cyan screen
+  d: "#7dd3fc", // Light cyan glow
+  M: "#451a03", // Wood bench / desk
+  m: "#92400e", // Warm wood trim
+  X: "#475569", // Iron jail bars / camera metal
   ".": "transparent",
 };
 
@@ -84,7 +85,7 @@ function PixelGrid({
     >
       {matrix.map((row, y) =>
         row.split("").map((ch, x) => {
-          const fill = PIXEL_PALETTE[ch];
+          const fill = PALETTE[ch];
           if (!fill || fill === "transparent") return null;
           return <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={fill} />;
         })
@@ -94,295 +95,269 @@ function PixelGrid({
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 16-BIT SPRITE FRAMES (2-FRAME ANIMATED CYCLES)
+// 16-BIT CHARACTER & PROP SPRITES
 // ═════════════════════════════════════════════════════════════════════════════
 
-// Colonial Tome Sprite (2 frames: subtle page shimmer)
-const SPRITE_OLD_BOOK_A = [
-  "....OOOOOOOOOO..",
-  "...OooooooooooO.",
-  "..OoPPPPPPPPPoO.",
-  "..OoPMMMMMMMPoO.",
-  "..OoPPPPPPPPPoO.",
-  "..OoPMMMMMPPPoO.",
-  "..OoPPPPPPPPPoO.",
-  "..OoPGGPPPPPPoO.",
-  "..OoPGGPPPPPPoO.",
-  "..OoPPPPPPPPPoO.",
-  "..OoooooooooooO.",
-  "...MMMMMMMMMMM..",
-];
-
-const SPRITE_OLD_BOOK_B = [
-  "....OOOOOOOOOO..",
-  "...OooooooooooO.",
-  "..OoPPPPPPPPPoO.",
-  "..OoPMMMMMMMPoO.",
-  "..OoPPPPPPPPPoO.",
-  "..OoPMMMMMPPPoO.",
-  "..OoPYYPPPPPPoO.",
-  "..OoPGGPPPPPPoO.",
-  "..OoPGGPPPPPPoO.",
-  "..OoPPPPPPPPPoO.",
-  "..OoooooooooooO.",
-  "...MMMMMMMMMMM..",
-];
-
-// 2023 Enacted Sanhita Codex (2 frames: glowing jewel energy pulse)
-const SPRITE_NEW_SANHITA_A = [
-  "..vvvvvvvvvvvv..",
-  ".vVVVVVVVVVVVVv.",
-  ".vVLLLLLLLLLLVv.",
-  ".vVLvvvvvvvvLVv.",
-  ".vVLLLLLLLLLLVv.",
-  ".vVLvGGvvLLvLVv.",
-  ".vVLvGGvvLLvLVv.",
-  ".vVLLLLLLLLLLVv.",
-  ".vVLccccccccLVv.",
-  ".vVLLLLLLLLLLVv.",
-  ".vVVVVVVVVVVVVv.",
-  "..VVVVVVVVVVVV..",
-];
-
-const SPRITE_NEW_SANHITA_B = [
-  "..cccccccccccc..",
-  ".vVVVVWWWWVVVVv.",
-  ".vVLLLLLLLLLLVv.",
-  ".vVLccccccccLVv.",
-  ".vVLLLLLLLLLLVv.",
-  ".vVLvYYvvLLvLVv.",
-  ".vVLvGGvvLLvLVv.",
-  ".vVLLLLLLLLLLVv.",
-  ".vVLvvvvvvvvLVv.",
-  ".vVLLLLLLLLLLVv.",
-  ".vVVVVVVVVVVVVv.",
-  "..VVVVVVVVVVVV..",
-];
-
-// Legal Scholar Carrying Statute Scroll (2-frame walk)
-const SPRITE_SCHOLAR_A = [
+// Person A (Purple Citizen / Accused) - Idle vs Reaching/Acting
+const PERSON_A_IDLE = [
   "....HHHHHH....",
   "...HHHHHHHH...",
   "...HHSSSSHH...",
   "...HSKSSKSH...",
   "...HSSSSSSH...",
-  "....BTTTTB....",
-  "..BBBTTTTBBB..",
-  ".bBBBTTvTBBP..",
-  ".bBBBBTTBBPPP.",
-  "..BBBBBBBBP...",
-  "...BBB..BBB...",
-  "...BB....BB...",
+  "....PPWWPP....",
+  "..PPPPWWPPPP..",
+  ".pPPPPWWPPPPp.",
+  "..PPPPPPPPPP..",
+  "...PPWWWWPP...",
+  "...bbb..bbb...",
+  "...KK....KK...",
 ];
 
-const SPRITE_SCHOLAR_B = [
+const PERSON_A_ACT = [
   "....HHHHHH....",
   "...HHHHHHHH...",
   "...HHSSSSHH...",
   "...HSKSSKSH...",
   "...HSSSSSSH...",
-  "....BTTTTB....",
-  "..BBBTTTTBBB..",
-  ".bBBBTTvTBBYY.",
-  ".bBBBBTTBBPPP.",
-  "..BBBBBBBBP...",
-  "....BBB.BBB...",
-  "....BB...BB...",
+  "....PPWWPP....",
+  "..PPPPWWPPPP..",
+  ".pPPPPWWPPGGY.",
+  "..PPPPPPPPGG..",
+  "...PPWWWWPP...",
+  "....bbb.bbb...",
+  "....KK...KK...",
 ];
 
-// Senior Mentor / Professor Explaining Ingredients (2-frame gesture)
-const SPRITE_MENTOR_A = [
+// Person Z (Emerald Victim / Citizen / Witness)
+const PERSON_Z_IDLE = [
+  "....HHHHHH....",
+  "...HHHHHHHH...",
+  "...HHSSSSHH...",
+  "...HSKSSKSH...",
+  "...HSSSSSSH...",
+  "....EEWWEE....",
+  "..EEEEWWEEEE..",
+  ".eEEEEWWEEEEe.",
+  "..EEEEEEEEEE..",
+  "...EEWWWWEE...",
+  "...bbb..bbb...",
+  "...KK....KK...",
+];
+
+const PERSON_Z_REACT = [
+  "....RRRRRR....",
+  "...RHHHHHHR...",
+  "...HHSSSSHH...",
+  "...HSKSSKSH...",
+  "...HSSSSSSH...",
+  ".e..EEWWEE..e.",
+  ".SS.EEWWEE.SS.",
+  "..EEEEWWEEEE..",
+  "..EEEEEEEEEE..",
+  "...EEWWWWEE...",
+  "...bbb..bbb...",
+  "...KK....KK...",
+];
+
+// Police Officer (Khaki + Blue Cap)
+const POLICE_A = [
+  "....UUUUUU....",
+  "...UUUUUUUU...",
+  "...UGGUUUUH...",
+  "...CCSSSSCC...",
+  "...CSKSSKSC...",
+  "....CCWWCC....",
+  "..CCCCWWCCCC..",
+  ".GCCCCGGCCCCc.",
+  "..CCCCCCCCCC..",
+  "...CCccccCC...",
+  "...bbb..bbb...",
+  "...KK....KK...",
+];
+
+const POLICE_WRITE = [
+  "....UUUUUU....",
+  "...UUUUUUUU...",
+  "...UGGUUUUH...",
+  "...CCSSSSCC...",
+  "...CSKSSKSC...",
+  "....CCWWCC....",
+  "..CCCCWWCCWW..",
+  ".GCCCCGGCCWWW.",
+  "..CCCCCCCCWW..",
+  "...CCccccCC...",
+  "...bbb..bbb...",
+  "...KK....KK...",
+];
+
+// Magistrate / Judge Behind Bench (Scene 3 Verdict)
+const JUDGE_BENCH_A = [
   "....wwwwww....",
   "...wwwwwwww...",
   "...wwSSSSww...",
-  "...wGKKGGKKw..",
+  "...wKSSSSKw...",
   "...wwSSSSww...",
-  "....BTTTTB....",
-  "..BBBTTTTBBB..",
-  ".bBBBBTTBBBBB.",
-  ".bBBBBTTBBBYY.",
-  "..BBBBBBBB....",
-  "..BBBBBBBB....",
-  "...BB..BB.....",
+  "....BBWWBB....",
+  "..BBBBWWBBBB..",
+  ".bBBBBWWBBBBb.",
+  "MMMMMMMMMMMMMM",
+  "MmMMMMGGMMMMmM",
+  "MMMMMMMMMMMMMM",
+  "KKKKKKKKKKKKKK",
 ];
 
-const SPRITE_MENTOR_B = [
+const JUDGE_BENCH_STRIKE = [
   "....wwwwww....",
   "...wwwwwwww...",
   "...wwSSSSww...",
-  "...wGKKGGKKw..",
+  "...wKSSSSKw...",
   "...wwSSSSww...",
-  "....BTTTTB....",
-  "..BBBTTTTBBB..",
-  ".bBBBBTTBBBY..",
-  ".bBBBBTTBBYY..",
-  "..BBBBBBBB....",
-  "..BBBBBBBB....",
-  "...BB..BB.....",
+  "....BBWWBB..GG",
+  "..BBBBWWBBBBm.",
+  ".bBBBBWWBBBY..",
+  "MMMMMMMMMMYYY.",
+  "MmMMMMGGMMMMmM",
+  "MMMMMMMMMMMMMM",
+  "KKKKKKKKKKKKKK",
 ];
 
-// Scales of Justice (2-frame calibration tilt)
-const SPRITE_SCALES_A = [
-  "......GG......",
-  ".....GGGG.....",
-  "..GGGGGGGGGG..",
-  ".G....GG....G.",
-  ".G....GG....G.",
-  "G.G...GG...G.G",
-  "GGG...GG...GGG",
-  "......GG......",
-  "......GG......",
-  "....GGGGGG....",
-  "..gggggggggg..",
-];
+// Props by Scenario Theme
+const PROP_SPRITES: Record<IllustrationTheme, { a: string[]; b: string[] }> = {
+  theft_take: {
+    a: [
+      "...GGGG..",
+      "..GYYYYG.",
+      "..G.DD.G.",
+      "...GGGG..",
+    ],
+    b: [
+      "..YGGGGY.",
+      ".YGWWWWGY",
+      "..G.dd.G.",
+      "...GGGG..",
+    ],
+  },
+  deceit_fraud: {
+    a: [
+      "..GGGGGG.",
+      ".GYYYYYYG",
+      ".GGggggGG",
+      "..GGGGGG.",
+    ],
+    b: [
+      "..GRRRRG.",
+      ".GYWWWWYG",
+      ".GRggggRG",
+      "..GGGGGG.",
+    ],
+  },
+  violent_confrontation: {
+    a: [
+      ".Y..RR..Y",
+      "..RYRRYR.",
+      "..RRRRRR.",
+      ".Y..RR..Y",
+    ],
+    b: [
+      "Y..RRRR.Y",
+      ".YYRRRYY.",
+      ".RRRRRRRR",
+      "Y..RRRR.Y",
+    ],
+  },
+  conspiracy_secret: {
+    a: [
+      ".WWWWWWWW",
+      ".WRRWWWWW",
+      ".WWWWGGWW",
+      ".WWWWWWWW",
+    ],
+    b: [
+      ".WWWWWWWW",
+      ".WRRRWWWW",
+      ".WWWWYYWW",
+      ".WWWWWWWW",
+    ],
+  },
+  police_procedure: {
+    a: [
+      ".DDDDDDDD",
+      ".DWWWWWWd",
+      ".DWDDWWWd",
+      ".DDDDDDDD",
+    ],
+    b: [
+      ".dDDDDDDd",
+      ".DWWYYWWd",
+      ".DWEEDWWd",
+      ".DDDDDDDD",
+    ],
+  },
+  court_bail: {
+    a: [
+      ".X.X.X.X.",
+      ".X.X.X.X.",
+      ".GGGGGGGG",
+      ".X.X.X.X.",
+    ],
+    b: [
+      ".X.....X.",
+      ".X.EEEE.X",
+      ".G.EEEE.G",
+      ".X.....X.",
+    ],
+  },
+  digital_evidence: {
+    a: [
+      ".XXXXXXXX",
+      ".XDDDDDDX",
+      ".XDWWWWdX",
+      ".XXXXXXXX",
+    ],
+    b: [
+      ".XXXXXXXX",
+      ".XDEEEEDX",
+      ".XDYYYYdX",
+      ".XXXXXXXX",
+    ],
+  },
+  reputation_speech: {
+    a: [
+      "..RRRR...",
+      ".RRRRRYY.",
+      "..RRRR...",
+      "..KK.....",
+    ],
+    b: [
+      "..RRRR.Y.",
+      ".RRRRRYYY",
+      "..RRRR.Y.",
+      "..KK.....",
+    ],
+  },
+  family_dowry: {
+    a: [
+      "...MMMM..",
+      "..MMMMMM.",
+      ".MWWGGWWM",
+      ".MMMMMMMM",
+    ],
+    b: [
+      "...MMMM..",
+      "..MRRRRM.",
+      ".MWWYYWWM",
+      ".MMMMMMMM",
+    ],
+  },
+};
 
-const SPRITE_SCALES_B = [
-  "......GG......",
-  ".....GGGG.....",
-  ".GGGGGGGGGg...",
-  "G.....GG...g..",
-  "G.....GG....G.",
-  "GGG...GG...G.G",
-  "......GG...GGG",
-  "......GG......",
-  "......GG......",
-  "....GGGGGG....",
-  "..gggggggggg..",
-];
-
-// Cutoff Calendar / Magistrate Stamp (2-frame seal press)
-const SPRITE_SAFEGUARD_A = [
-  "..RRRRRRRRRR..",
-  ".RWWWWWWWWWWR.",
-  ".RWGGGGGGGGWR.",
-  ".RWGGWWWWGGWR.",
-  ".RWGWGGGGWGWR.",
-  ".RWGGGGGGGGWR.",
-  ".RWWWWWWWWWWR.",
-  ".RWEeWWWWWWWR.",
-  ".RWEEWWWWWWWR.",
-  ".RWWWWWWWWWWR.",
-  "..RRRRRRRRRR..",
-  "....MMMMMM....",
-];
-
-const SPRITE_SAFEGUARD_B = [
-  "....YYYYYY....",
-  "..RRRRRRRRRR..",
-  ".RWWWWWWWWWWR.",
-  ".RWGGYYYYGGWR.",
-  ".RWGWGGGGWGWR.",
-  ".RWGGGGGGGGWR.",
-  ".RWWWWWWWWWWR.",
-  ".RWEEWWWWWWWR.",
-  ".RWEeWWWWWWWR.",
-  ".RWWWWWWWWWWR.",
-  "..RRRRRRRRRR..",
-  "..MMMMMMMMMM..",
-];
-
-interface WalkthroughScene {
-  id: number;
-  chapter: string;
-  headline: string;
-  narration: string;
-  bulletPoints: string[];
-  badgeText: string;
-  accent: "purple" | "cyan" | "amber" | "emerald";
-}
-
-function buildWalkthroughScenes(item: SectionMapping): WalkthroughScene[] {
-  const isModified = item.mapping_type.toLowerCase().includes("modified");
-  const isExact = item.mapping_type.toLowerCase().includes("exact");
-
-  const srcSnippet = item.src_wording
-    ? item.src_wording.length > 155
-      ? `${item.src_wording.slice(0, 152).trim()}...`
-      : item.src_wording
-    : `${item.src_act} Section ${item.src_sec} governed this subject under the pre-2024 statutory framework.`;
-
-  const tgtSnippet = item.tgt_wording
-    ? item.tgt_wording.length > 155
-      ? `${item.tgt_wording.slice(0, 152).trim()}...`
-      : item.tgt_wording
-    : `${item.tgt_act} Section ${item.tgt_sec} re-enacts this subject under the 2023 Sanhita code.`;
-
-  const transitionExplainer = isExact
-    ? `${item.src_act} Section ${item.src_sec} translates as an Exact Equivalent into ${item.tgt_act} Section ${item.tgt_sec} ("${item.title}"), preserving the established judicial ingredients while updating section numbering.`
-    : isModified
-    ? `${item.src_act} Section ${item.src_sec} is structurally revised in ${item.tgt_act} Section ${item.tgt_sec} ("${item.title}"), introducing calibrated 2023 statutory modifications you must spot carefully.`
-    : `${item.src_act} Section ${item.src_sec} maps with substantial continuity to ${item.tgt_act} Section ${item.tgt_sec} ("${item.title}"), modernizing phrasing for 2023 criminal practice.`;
-
-  return [
-    {
-      id: 0,
-      chapter: "1. Statutory Transition",
-      headline: `${item.src_act} §${item.src_sec} ➔ ${item.tgt_act} §${item.tgt_sec}`,
-      narration: transitionExplainer,
-      badgeText: item.mapping_type,
-      accent: "purple",
-      bulletPoints: [
-        `Former Statute: ${item.src_act} Section ${item.src_sec}`,
-        `2023 Enactment: ${item.tgt_act} Section ${item.tgt_sec} — ${item.title}`,
-        item.notes || `Always cite both sections in transitional moot memorials and answers.`,
-      ],
-    },
-    {
-      id: 1,
-      chapter: "2. Bare Act Essence",
-      headline: `How the Text Reads Side by Side`,
-      narration:
-        item.changes_summary ||
-        `Compare the historical ${item.src_act} §${item.src_sec} wording with the updated ${item.tgt_act} §${item.tgt_sec} statutory formulation.`,
-      badgeText: "Clause Breakdown",
-      accent: "cyan",
-      bulletPoints: [
-        `Old Clause (${item.src_act} §${item.src_sec}): ${srcSnippet}`,
-        `New Clause (${item.tgt_act} §${item.tgt_sec}): ${tgtSnippet}`,
-      ],
-    },
-    {
-      id: 2,
-      chapter: "3. Punishment & Shifts",
-      headline: "Substantive & Procedural Calibration",
-      narration:
-        item.punishment_comparison ||
-        `Check sentence thresholds, bail classification, or evidentiary protocol shifts between ${item.src_act} §${item.src_sec} and ${item.tgt_act} §${item.tgt_sec}.`,
-      badgeText: "Courtroom Impact",
-      accent: "amber",
-      bulletPoints: [
-        `Sentencing / Penalty: ${
-          item.punishment_comparison ||
-          "Verify whether punishment limits or community service options were recalibrated."
-        }`,
-        `Key Shift: ${
-          item.procedural_shift ||
-          item.changes_summary ||
-          "Ensure FIR, trial, or evidentiary compliance follows the 2023 framework."
-        }`,
-      ],
-    },
-    {
-      id: 3,
-      chapter: "4. 1 July 2024 Safeguard",
-      headline: "Sec 358 BNS / Sec 531 BNSS Cutoff Rule",
-      narration:
-        item.transitional_note ||
-        `Do not swap ${item.src_act} §${item.src_sec} for ${item.tgt_act} §${item.tgt_sec} blindly: check the date of offence or stage of proceeding against 1 July 2024.`,
-      badgeText: "Mandatory Exam Check",
-      accent: "emerald",
-      bulletPoints: [
-        `Before 1 July 2024: Offences committed or proceedings pending prior to commencement remain governed by ${item.src_act} §${item.src_sec} under Repeal & Savings.`,
-        `On / After 1 July 2024: Fresh conduct and new proceedings strictly invoke ${item.tgt_act} §${item.tgt_sec}.`,
-      ],
-    },
-  ];
-}
-
-const SCENE_DURATION_MS = 5800;
+const SCENE_DURATION_MS = 6500;
 
 export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
-  const scenes = useMemo(() => buildWalkthroughScenes(item), [item]);
+  const story = useMemo(() => getIllustrationForMapping(item), [item]);
+  const scenes = story.scenes;
+
   const [isPlaying, setIsPlaying] = useState(true);
   const [speedMultiplier, setSpeedMultiplier] = useState<1 | 1.5>(1);
   const [animFrame, setAnimFrame] = useState(0);
@@ -397,22 +372,22 @@ export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
   );
   const sceneProgressPct = ((playheadMs % stepDuration) / stepDuration) * 100;
 
-  // Reset timeline smoothly whenever user inspects a different section
+  // Reset playback cleanly whenever selected section changes
   useEffect(() => {
     setPlayheadMs(0);
     setIsPlaying(true);
   }, [item.src_act, item.src_sec, item.tgt_act, item.tgt_sec]);
 
-  // 16-bit Sprite Animation Heartbeat (every 380ms)
+  // 16-bit Sprite Animation Heartbeat (every 360ms)
   useEffect(() => {
     if (!isPlaying) return;
     const spriteTimer = setInterval(() => {
       setAnimFrame((prev) => (prev + 1) % 4);
-    }, 380);
+    }, 360);
     return () => clearInterval(spriteTimer);
   }, [isPlaying]);
 
-  // Video Scrubber & Auto-Advance Loop
+  // Smooth Video Progress Loop
   useEffect(() => {
     if (!isPlaying) return;
     const tickMs = 80;
@@ -422,20 +397,19 @@ export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
     return () => clearInterval(timer);
   }, [isPlaying, totalDurationMs]);
 
-  // Optional Voice Narration via Web Speech API
+  // Optional Voiceover of Story Illustration
   useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     if (!voiceEnabled || !isPlaying) return;
 
-    const current = scenes[sceneIndex];
-    if (!current) return;
+    const activeScene = scenes[sceneIndex];
+    if (!activeScene) return;
 
     const utterance = new SpeechSynthesisUtterance(
-      `${current.chapter}. ${current.narration}`
+      `${activeScene.chapter}. ${activeScene.headline}. ${activeScene.storyText}`
     );
     utterance.rate = speedMultiplier === 1.5 ? 1.15 : 1.0;
-    utterance.pitch = 1.0;
     window.speechSynthesis.speak(utterance);
 
     return () => {
@@ -443,7 +417,6 @@ export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
     };
   }, [voiceEnabled, isPlaying, sceneIndex, scenes, speedMultiplier]);
 
-  // Cleanup speech on unmount
   useEffect(() => {
     return () => {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -454,6 +427,7 @@ export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
 
   const currentScene = scenes[sceneIndex] || scenes[0];
   const frameEven = animFrame % 2 === 0;
+  const propPair = PROP_SPRITES[story.theme] || PROP_SPRITES.violent_confrontation;
 
   function jumpToScene(idx: number) {
     setPlayheadMs(idx * stepDuration);
@@ -468,18 +442,41 @@ export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
   const elapsedSec = Math.min(totalSec, Math.round(playheadMs / 1000));
   const formatClock = (s: number) => `00:${String(s).padStart(2, "0")}`;
 
+  // Choose expressive character sprites per story theme and current scene
+  const isPoliceStory =
+    story.theme === "police_procedure" || story.theme === "court_bail";
+  const isCourtOutcome = sceneIndex === 2;
+
+  const leftSprite = isCourtOutcome
+    ? frameEven
+      ? JUDGE_BENCH_A
+      : JUDGE_BENCH_STRIKE
+    : isPoliceStory
+    ? frameEven
+      ? POLICE_A
+      : POLICE_WRITE
+    : sceneIndex === 1 && !frameEven
+    ? PERSON_A_ACT
+    : PERSON_A_IDLE;
+
+  const rightSprite = isCourtOutcome
+    ? PERSON_A_IDLE
+    : sceneIndex === 1 && !frameEven
+    ? PERSON_Z_REACT
+    : PERSON_Z_IDLE;
+
   return (
     <div className="rounded-2xl border border-purple-400/35 bg-gradient-to-br from-[#0b0716] via-[#0f0a1e] to-[#080912] overflow-hidden shadow-[0_12px_40px_rgba(124,58,237,0.18)]">
-      {/* Top Pixel Theater Chrome Bar */}
-      <div className="px-4 md:px-6 py-3 bg-white/[0.04] border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="h-7 w-7 rounded-lg bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-purple-300">
-            <Film className="h-3.5 w-3.5" />
+      {/* Top Situational Video Header */}
+      <div className="px-4 md:px-6 py-3.5 bg-white/[0.04] border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="h-8 w-8 rounded-xl bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-purple-300 shrink-0">
+            <Clapperboard className="h-4 w-4" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-white tracking-wide">
-                16-Bit Animated Section Explainer
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs md:text-sm font-semibold text-white tracking-wide">
+                {story.scenarioTitle}
               </span>
               <span
                 className={`text-[10px] font-mono px-2 py-0.5 rounded-full border flex items-center gap-1 ${
@@ -493,11 +490,11 @@ export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
                     isPlaying ? "bg-emerald-400 animate-pulse" : "bg-neutral-400"
                   }`}
                 />
-                {isPlaying ? "PLAYING" : "PAUSED"}
+                {isPlaying ? "ACTING OUT" : "PAUSED"}
               </span>
             </div>
-            <p className="text-[11px] font-mono text-neutral-400">
-              Scene {sceneIndex + 1} of {scenes.length} • {currentScene.chapter}
+            <p className="text-[11px] font-mono text-neutral-400 mt-0.5">
+              {story.castLine} • Scene {sceneIndex + 1}/{scenes.length}
             </p>
           </div>
         </div>
@@ -526,7 +523,7 @@ export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
             type="button"
             onClick={handleRestart}
             className="apple-glass-pill px-2.5 py-1.5 text-xs text-neutral-300 hover:text-white flex items-center gap-1 cursor-pointer"
-            title="Restart Explainer Video"
+            title="Replay Illustration"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Replay</span>
@@ -536,7 +533,7 @@ export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
             type="button"
             onClick={() => setSpeedMultiplier((s) => (s === 1 ? 1.5 : 1))}
             className="apple-glass-pill px-2.5 py-1.5 text-[11px] font-mono text-neutral-300 hover:text-white cursor-pointer"
-            title="Toggle Playback Speed"
+            title="Toggle Speed"
           >
             {speedMultiplier}x
           </button>
@@ -549,7 +546,7 @@ export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
                 ? "bg-amber-500/25 border-amber-400/50 text-amber-200"
                 : "text-neutral-300 hover:text-white"
             }`}
-            title="Toggle Spoken Voice Narration"
+            title="Toggle Spoken Narration"
           >
             {voiceEnabled ? (
               <Volume2 className="h-3.5 w-3.5" />
@@ -561,11 +558,11 @@ export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
         </div>
       </div>
 
-      {/* Main Animated 16-Bit Stage + Synchronized Narration */}
+      {/* Main Animated 16-Bit Roleplay Stage + Concrete Story Panel */}
       <div className="p-5 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        {/* Left: 16-Bit Animated CRT Pixel Canvas */}
-        <div className="lg:col-span-5 rounded-2xl border border-purple-500/30 bg-[#070510] p-5 relative overflow-hidden min-h-[235px] flex flex-col justify-between shadow-inner">
-          {/* Retro pixel grid backdrop */}
+        {/* Left: 16-Bit Animated Stage Acting Out the Real-Life Example */}
+        <div className="lg:col-span-6 rounded-2xl border border-purple-500/35 bg-[#070511] p-5 relative overflow-hidden min-h-[265px] flex flex-col justify-between shadow-inner">
+          {/* Pixel Arcade Backdrop Grid */}
           <div
             className="absolute inset-0 opacity-20 pointer-events-none"
             style={{
@@ -575,164 +572,102 @@ export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
             }}
           />
 
-          {/* Scene Header Pill inside Video Screen */}
+          {/* Top Bar Inside Screen */}
           <div className="relative z-10 flex items-center justify-between gap-2">
-            <span className="text-[10px] font-mono px-2.5 py-0.5 rounded bg-purple-500/25 border border-purple-400/40 text-purple-200 uppercase tracking-wider">
-              {currentScene.badgeText}
+            <span className="text-[10px] font-mono px-2.5 py-0.5 rounded bg-purple-500/25 border border-purple-400/40 text-purple-200 uppercase tracking-wider font-semibold">
+              {currentScene.actionTag}
             </span>
             <span className="text-[10px] font-mono text-neutral-400">
               {formatClock(elapsedSec)} / {formatClock(totalSec)}
             </span>
           </div>
 
-          {/* Scene-Specific 16-Bit Sprite Choreography */}
-          <div className="relative z-10 py-4 flex items-center justify-center">
-            {sceneIndex === 0 && (
-              <div className="w-full flex items-center justify-between gap-2 px-1">
-                {/* Colonial Tome */}
-                <div className="flex flex-col items-center gap-1.5">
-                  <div className="px-2 py-0.5 rounded bg-amber-950/70 border border-amber-500/40 text-[10px] font-mono text-amber-200">
-                    {item.src_act} §{item.src_sec}
-                  </div>
-                  <div className={`transition-transform duration-300 ${frameEven ? "translate-y-0" : "-translate-y-1"}`}>
-                    <PixelGrid matrix={frameEven ? SPRITE_OLD_BOOK_A : SPRITE_OLD_BOOK_B} pixelSize={4.2} />
-                  </div>
-                </div>
-
-                {/* Animated Scholar Carrying Scroll Bridge */}
-                <div className="flex flex-col items-center gap-1.5 flex-1">
-                  <div className="flex items-center gap-1">
-                    {[0, 1, 2, 3].map((dot) => (
-                      <span
-                        key={dot}
-                        className={`h-1.5 w-1.5 rounded-sm transition-all duration-200 ${
-                          animFrame === dot
-                            ? "bg-amber-300 scale-125 shadow-[0_0_8px_#fbbf24]"
-                            : "bg-purple-500/35"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <div
-                    className={`transition-transform duration-300 ${
-                      animFrame === 0
-                        ? "-translate-x-2"
-                        : animFrame === 1
-                        ? "translate-x-0 -translate-y-1"
-                        : animFrame === 2
-                        ? "translate-x-2"
-                        : "translate-x-0 -translate-y-1"
-                    }`}
-                  >
-                    <PixelGrid matrix={frameEven ? SPRITE_SCHOLAR_A : SPRITE_SCHOLAR_B} pixelSize={4.2} />
-                  </div>
-                  <span className="text-[9px] font-mono text-purple-300 tracking-wider uppercase">
-                    2023 Transition
-                  </span>
-                </div>
-
-                {/* Enacted 2023 Sanhita */}
-                <div className="flex flex-col items-center gap-1.5">
-                  <div className="px-2 py-0.5 rounded bg-purple-950/80 border border-purple-400/60 text-[10px] font-mono text-purple-200 shadow-[0_0_12px_rgba(168,85,247,0.3)]">
-                    {item.tgt_act} §{item.tgt_sec}
-                  </div>
-                  <div className={`transition-transform duration-300 ${frameEven ? "-translate-y-1" : "translate-y-0"}`}>
-                    <PixelGrid
-                      matrix={frameEven ? SPRITE_NEW_SANHITA_A : SPRITE_NEW_SANHITA_B}
-                      pixelSize={4.2}
-                    />
-                  </div>
-                </div>
+          {/* Speech Bubbles + Animated Characters Acting Out the Situation */}
+          <div className="relative z-10 py-3 space-y-3">
+            {/* Dialogue Speech Bubbles */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-xl bg-purple-950/75 border border-purple-400/45 px-2.5 py-2 text-[11px] text-purple-100 leading-snug shadow-md relative">
+                <span className="text-[9px] font-mono uppercase text-purple-300 block mb-0.5">
+                  {currentScene.actorLeftLabel}
+                </span>
+                “{currentScene.speechLeft}”
               </div>
-            )}
 
-            {sceneIndex === 1 && (
-              <div className="w-full flex items-center justify-around gap-3 px-2">
-                <div className={`transition-transform duration-300 ${frameEven ? "translate-y-0" : "-translate-y-1"}`}>
-                  <PixelGrid matrix={frameEven ? SPRITE_MENTOR_A : SPRITE_MENTOR_B} pixelSize={5} />
-                </div>
-                <div className="space-y-2 flex-1 max-w-[200px]">
-                  <div
-                    className={`px-3 py-2 rounded-xl border text-[11px] font-mono transition-all duration-300 ${
-                      frameEven
-                        ? "bg-sky-500/20 border-sky-400/70 text-sky-100 scale-[1.02]"
-                        : "bg-white/[0.04] border-white/15 text-neutral-300"
-                    }`}
-                  >
-                    <span className="text-[9px] uppercase text-sky-300 block">Old Rule</span>
-                    {item.src_act} Sec. {item.src_sec}
-                  </div>
-                  <div
-                    className={`px-3 py-2 rounded-xl border text-[11px] font-mono transition-all duration-300 ${
-                      !frameEven
-                        ? "bg-purple-500/25 border-purple-400/80 text-purple-100 scale-[1.02]"
-                        : "bg-white/[0.04] border-white/15 text-neutral-300"
-                    }`}
-                  >
-                    <span className="text-[9px] uppercase text-purple-300 block">New Sanhita</span>
-                    {item.tgt_act} Sec. {item.tgt_sec}
-                  </div>
-                </div>
+              <div className="rounded-xl bg-emerald-950/65 border border-emerald-400/40 px-2.5 py-2 text-[11px] text-emerald-100 leading-snug text-right shadow-md relative">
+                <span className="text-[9px] font-mono uppercase text-emerald-300 block mb-0.5">
+                  {currentScene.actorRightLabel}
+                </span>
+                “{currentScene.speechRight}”
               </div>
-            )}
+            </div>
 
-            {sceneIndex === 2 && (
-              <div className="w-full flex items-center justify-around gap-4 px-2">
-                <div className="flex flex-col items-center gap-2">
-                  <div className={`transition-transform duration-300 ${frameEven ? "scale-100" : "scale-105"}`}>
-                    <PixelGrid matrix={frameEven ? SPRITE_SCALES_A : SPRITE_SCALES_B} pixelSize={5.4} />
-                  </div>
-                  <span className="text-[10px] font-mono text-amber-300 bg-amber-950/60 border border-amber-500/40 px-2.5 py-0.5 rounded">
-                    ⚖ Calibration Check
-                  </span>
-                </div>
-                <div className="space-y-2 max-w-[180px]">
-                  <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-[11px] text-amber-100">
-                    <div className="font-mono text-[9px] uppercase text-amber-300 mb-0.5">
-                      Bench / Penalty Shift
-                    </div>
-                    <div className="font-semibold line-clamp-2">{item.mapping_type}</div>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-[10px] font-mono text-neutral-400">
-                    <Gavel className="h-3 w-3 text-amber-400 shrink-0" />
-                    <span>Sentence &amp; Procedure Audit</span>
-                  </div>
-                </div>
+            {/* Sprites Stage Floor */}
+            <div className="flex items-end justify-between gap-2 px-2 pt-2 border-b-2 border-purple-500/30 pb-2">
+              {/* Left Character Sprite */}
+              <div
+                className={`flex flex-col items-center gap-1 transition-transform duration-300 ${
+                  sceneIndex === 1 && !frameEven
+                    ? "translate-x-2 -translate-y-0.5"
+                    : "translate-x-0"
+                }`}
+              >
+                <PixelGrid matrix={leftSprite} pixelSize={4.2} />
+                <span className="text-[10px] font-mono text-purple-200 bg-black/50 px-2 py-0.5 rounded">
+                  {currentScene.actorLeftLabel}
+                </span>
               </div>
-            )}
 
-            {sceneIndex === 3 && (
-              <div className="w-full flex items-center justify-around gap-3 px-2">
-                <div className={`transition-transform duration-300 ${frameEven ? "translate-y-0" : "-translate-y-1.5"}`}>
-                  <PixelGrid matrix={frameEven ? SPRITE_SAFEGUARD_A : SPRITE_SAFEGUARD_B} pixelSize={5} />
+              {/* Center Animated Action Prop */}
+              <div className="flex flex-col items-center justify-center gap-1.5 flex-1 pb-2">
+                <div
+                  className={`transition-transform duration-300 ${
+                    animFrame === 0
+                      ? "-translate-x-2 scale-100"
+                      : animFrame === 1
+                      ? "translate-y-[-4px] scale-110"
+                      : animFrame === 2
+                      ? "translate-x-2 scale-100"
+                      : "translate-y-[-2px] scale-105"
+                  }`}
+                >
+                  <PixelGrid
+                    matrix={frameEven ? propPair.a : propPair.b}
+                    pixelSize={4.8}
+                  />
                 </div>
-                <div className="space-y-2 flex-1 max-w-[210px]">
-                  <div className="px-3 py-1.5 rounded-lg bg-amber-950/60 border border-amber-500/50 text-[10px] font-mono text-amber-200">
-                    <span className="text-amber-400 font-bold">Pre-1 July 2024:</span> Stay on {item.src_act} §{item.src_sec}
-                  </div>
-                  <div className="px-3 py-1.5 rounded-lg bg-emerald-950/60 border border-emerald-500/50 text-[10px] font-mono text-emerald-200">
-                    <span className="text-emerald-400 font-bold">From 1 July 2024:</span> Apply {item.tgt_act} §{item.tgt_sec}
-                  </div>
-                </div>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-200 whitespace-nowrap">
+                  {currentScene.propLabel}
+                </span>
               </div>
-            )}
+
+              {/* Right Character Sprite */}
+              <div
+                className={`flex flex-col items-center gap-1 transition-transform duration-300 ${
+                  sceneIndex === 1 && !frameEven ? "-translate-y-1" : "translate-y-0"
+                }`}
+              >
+                <PixelGrid matrix={rightSprite} pixelSize={4.2} />
+                <span className="text-[10px] font-mono text-emerald-200 bg-black/50 px-2 py-0.5 rounded">
+                  {currentScene.actorRightLabel}
+                </span>
+              </div>
+            </div>
           </div>
 
-          {/* Animated Retro Subtitle Bar */}
-          <div className="relative z-10 pt-2 border-t border-white/10 flex items-center justify-between text-[10px] font-mono text-neutral-400">
-            <span className="truncate">{item.title}</span>
-            <span className="text-purple-300 shrink-0 ml-2">16-BIT ENGINE</span>
+          {/* Bottom Retro Caption Ticker */}
+          <div className="relative z-10 flex items-center justify-between gap-2 text-[11px] font-mono text-amber-200/90 bg-black/40 px-3 py-1.5 rounded-lg border border-white/10">
+            <span className="truncate">{currentScene.screenCaption}</span>
+            <span className="text-purple-300 shrink-0 text-[10px]">EXAMPLE PLAYBACK</span>
           </div>
         </div>
 
-        {/* Right: Synchronized Narration & Visual Key Takeaways */}
-        <div className="lg:col-span-7 space-y-4">
+        {/* Right: Synchronized Situation Story & Key Understanding */}
+        <div className="lg:col-span-6 space-y-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-mono text-purple-300">
-              {sceneIndex === 0 && <BookOpen className="h-3.5 w-3.5" />}
-              {sceneIndex === 1 && <Sparkles className="h-3.5 w-3.5 text-sky-300" />}
-              {sceneIndex === 2 && <Scale className="h-3.5 w-3.5 text-amber-300" />}
-              {sceneIndex === 3 && <AlertTriangle className="h-3.5 w-3.5 text-emerald-300" />}
+              {sceneIndex === 0 && <Film className="h-3.5 w-3.5" />}
+              {sceneIndex === 1 && <Sparkles className="h-3.5 w-3.5 text-amber-300" />}
+              {sceneIndex === 2 && <Gavel className="h-3.5 w-3.5 text-emerald-300" />}
               <span>{currentScene.chapter}</span>
             </div>
             <h5
@@ -741,19 +676,19 @@ export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
             >
               {currentScene.headline}
             </h5>
-            <p className="text-xs md:text-sm text-neutral-200 leading-relaxed">
-              {currentScene.narration}
+            <p className="text-xs md:text-sm text-neutral-100 leading-relaxed">
+              {currentScene.storyText}
             </p>
           </div>
 
-          <div className="space-y-2">
-            {currentScene.bulletPoints.map((point, idx) => (
+          <div className="space-y-2.5">
+            {currentScene.keyTakeaways.map((point, idx) => (
               <div
                 key={idx}
-                className="p-3 rounded-xl bg-white/[0.03] border border-white/10 text-xs text-neutral-300 leading-relaxed flex items-start gap-2.5"
+                className="p-3.5 rounded-xl bg-white/[0.035] border border-white/10 text-xs text-neutral-300 leading-relaxed flex items-start gap-2.5"
               >
                 <span className="h-5 w-5 rounded-md bg-purple-500/20 border border-purple-400/40 text-purple-200 font-mono text-[10px] flex items-center justify-center shrink-0 mt-0.5 font-bold">
-                  {idx + 1}
+                  <Scale className="h-3 w-3" />
                 </span>
                 <span>{point}</span>
               </div>
@@ -762,19 +697,17 @@ export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
         </div>
       </div>
 
-      {/* Bottom Interactive Timeline & Chapter Scrubber */}
+      {/* Bottom Interactive Story Scrubber */}
       <div className="px-4 md:px-6 pb-4 pt-1 space-y-3">
-        {/* Progress Bar */}
         <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-purple-500 via-fuchsia-400 to-cyan-400 transition-all duration-100"
+            className="h-full bg-gradient-to-r from-purple-500 via-fuchsia-400 to-emerald-400 transition-all duration-100"
             style={{
               width: `${((sceneIndex + sceneProgressPct / 100) / scenes.length) * 100}%`,
             }}
           />
         </div>
 
-        {/* Chapter Pills + Step Buttons */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             {scenes.map((scene, idx) => (
@@ -782,7 +715,7 @@ export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
                 key={scene.id}
                 type="button"
                 onClick={() => jumpToScene(idx)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition-all cursor-pointer border ${
+                className={`px-3 py-1 rounded-lg text-[11px] font-mono transition-all cursor-pointer border ${
                   sceneIndex === idx
                     ? "bg-purple-500/30 border-purple-400/70 text-white font-semibold"
                     : "bg-white/[0.03] border-white/10 text-neutral-400 hover:text-white hover:bg-white/[0.07]"

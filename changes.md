@@ -1,5 +1,16 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-04] - Replaced Converter Video With Real-World Situational Illustration Storyboard
+
+### Changes
+1. **Added Situational Legal Illustrations Engine (`src/lib/converter-illustrations.ts`)**:
+   - Replaced abstract transition slides with concrete Bare-Act style real-world fact scenarios (`CURATED_ILLUSTRATIONS` + smart `buildFallbackStory` generator) tailored across `IPC ↔ BNS`, `CrPC ↔ BNSS`, and `IEA ↔ BSA`.
+   - Includes realistic cast stories, speech bubbles, turning actions, and legal outcomes for sections such as `IPC 302 ➔ BNS 103`, `IPC 378 ➔ BNS 303` (ring & `< ₹5,000` community service rule), `IPC 420 ➔ BNS 318` (fake gold sale), `IPC 504 ➔ BNS 352`, `IPC 120B ➔ BNS 61`, `IPC 124A ➔ BNS 152`, `IPC 304B ➔ BNS 80`, `CrPC 41A ➔ BNSS 35`, `CrPC 154 ➔ BNSS 173` (Zero FIR on train), `CrPC 436A ➔ BNSS 479` (1/3rd undertrial bond), `CrPC 167 ➔ BNSS 187`, `IEA 65B ➔ BSA 63` (café CCTV USB & §63(4) certificate), `IEA 62 ➔ BSA 57`, and `IEA 24 ➔ BSA 22`.
+
+2. **Replaced ConverterPixelExplainer Video With 3-Scene Roleplay Illustration (`src/components/ConverterPixelExplainer.tsx`)**:
+   - Removed the previous 4-scene metadata walkthrough and replaced it with a 3-scene animated situational roleplay (`1. The Situation`, `2. Critical Act`, `3. Legal Result`) featuring animated 16-bit citizen/police/judge sprites, character speech bubbles, themed action props, synchronized story takeaways, chapter scrubbers, `1x`/`1.5x` speed toggle, and optional spoken narration.
+
+
 ## [2026-12-04] - Law Converters 16-Bit Animated Pixel Section Explainer Video
 
 ### Changes
