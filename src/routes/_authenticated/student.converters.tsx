@@ -1,24 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect, useMemo } from "react";
-import { createPortal } from "react-dom";
 import {
   ArrowLeftRight,
   Search,
   BookOpen,
   Scale,
   Sparkles,
-  ExternalLink,
   Copy,
   Check,
-  ChevronRight,
+  ChevronDown,
+  ChevronUp,
   ArrowRight,
-  ShieldCheck,
-  Info,
-  Filter,
   X,
   AlertTriangle,
   Gavel,
-  FileText,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -71,16 +66,11 @@ function StudentConvertersPage() {
   const [mappings, setMappings] = useState<SectionMapping[]>([]);
   const [loading, setLoading] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
-  const [selectedMapping, setSelectedMapping] = useState<SectionMapping | null>(null);
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!selectedMapping) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedMapping(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedMapping]);
+    setExpandedKey(null);
+  }, [activePair, searchQuery, classificationFilter]);
 
   // Determine source code based on active pair
   const sourceCode = useMemo(() => {
@@ -340,7 +330,7 @@ function StudentConvertersPage() {
             </h3>
           </div>
           <span className="text-xs font-mono text-neutral-400">
-            Click any provision to open Side-by-Side Comparative Analysis
+            Click any provision to expand Side-by-Side Comparative Analysis inline
           </span>
         </div>
 
@@ -356,278 +346,281 @@ function StudentConvertersPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4">
-            {filteredMappings.map((item, idx) => (
-              <div
-                key={idx}
-                onClick={() => setSelectedMapping(item)}
-                className="p-5 md:p-6 rounded-2xl bg-gradient-to-r from-white/[0.04] via-white/[0.02] to-white/[0.04] hover:from-purple-950/20 hover:via-purple-900/10 hover:to-indigo-950/20 border border-white/10 hover:border-purple-400/60 transition-all flex flex-col md:flex-row md:items-center justify-between gap-5 group cursor-pointer shadow-sm hover:shadow-[0_10px_25px_rgba(168,85,247,0.15)]"
-              >
-                {/* Left: Former Colonial Law */}
-                <div className="flex-1 space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-neutral-800 text-neutral-300 border border-neutral-700 font-bold">
-                      {item.src_act}
-                    </span>
-                    <span className="text-xs font-bold text-neutral-200">
-                      Section {item.src_sec}
-                    </span>
-                  </div>
-                  <p className="text-xs text-neutral-400 line-clamp-1 font-light">
-                    {item.src_wording || "Historical colonial provision"}
-                  </p>
-                </div>
+          <div className="grid grid-cols-1 gap-5">
+            {filteredMappings.map((item, idx) => {
+              const rowKey = `${item.src_act}-${item.src_sec}-${item.tgt_act}-${item.tgt_sec}-${idx}`;
+              const isExpanded = expandedKey === rowKey;
 
-                {/* Center: Transition Indicator */}
-                <div className="flex items-center gap-2.5 shrink-0 justify-center">
-                  <div
-                    className={`h-9 w-9 rounded-full border flex items-center justify-center transition-all group-hover:scale-110 ${
-                      activePair === "IPC_BNS"
-                        ? "bg-purple-500/20 border-purple-400/50 text-purple-200 shadow-[0_0_12px_rgba(168,85,247,0.3)]"
-                        : activePair === "CRPC_BNSS"
-                        ? "bg-sky-500/20 border-sky-400/50 text-sky-200 shadow-[0_0_12px_rgba(14,165,233,0.3)]"
-                        : "bg-emerald-500/20 border-emerald-400/50 text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.3)]"
-                    }`}
-                  >
-                    <ArrowRight className="h-4 w-4" />
-                  </div>
-                  <div className="text-center">
-                    <span
-                      className={`text-[10px] font-mono px-2.5 py-1 rounded-full border block font-bold tracking-wide ${
-                        item.mapping_type.toLowerCase().includes("exact")
-                          ? "bg-emerald-500/20 text-emerald-200 border-emerald-400/50 shadow-[0_0_12px_rgba(16,185,129,0.25)]"
-                          : item.mapping_type.toLowerCase().includes("modified")
-                          ? "bg-amber-500/20 text-amber-200 border-amber-400/50 shadow-[0_0_12px_rgba(245,158,11,0.25)]"
-                          : "bg-purple-500/20 text-purple-200 border-purple-400/50 shadow-[0_0_12px_rgba(168,85,247,0.25)]"
-                      }`}
-                    >
-                      {item.mapping_type}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Right: Enacted 2023 Law */}
-                <div className="flex-1 space-y-1.5 md:text-right">
-                  <div className="flex items-center gap-2 md:justify-end">
-                    <span
-                      className="text-xs md:text-sm font-bold text-white group-hover:text-purple-300 transition-colors font-['Times_New_Roman',_Times,_serif]"
-                      style={{ fontFamily: "'Times New Roman', Times, serif" }}
-                    >
-                      Section {item.tgt_sec}
-                    </span>
-                    <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/50 font-bold shadow-sm">
-                      {item.tgt_act}
-                    </span>
-                  </div>
-                  <p
-                    className="text-xs md:text-sm font-medium text-neutral-100 truncate max-w-sm md:ml-auto font-['Times_New_Roman',_Times,_serif]"
-                    style={{ fontFamily: "'Times New Roman', Times, serif" }}
-                  >
-                    {item.title}
-                  </p>
-                </div>
-
-                {/* Actions */}
+              return (
                 <div
-                  className="flex items-center gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-white/10 shrink-0"
-                  onClick={(e) => e.stopPropagation()}
+                  key={rowKey}
+                  className={`rounded-2xl border transition-all ${
+                    isExpanded
+                      ? "p-6 md:p-8 bg-gradient-to-br from-[#1b102d]/85 via-[#110b1c]/95 to-[#0b0912]/98 border-purple-400/70 shadow-[0_14px_40px_rgba(168,85,247,0.18)]"
+                      : "p-5 md:p-6 bg-gradient-to-r from-white/[0.04] via-white/[0.02] to-white/[0.04] hover:from-purple-950/20 hover:via-purple-900/10 hover:to-indigo-950/20 border-white/10 hover:border-purple-400/60 shadow-sm hover:shadow-[0_10px_25px_rgba(168,85,247,0.15)]"
+                  }`}
                 >
-                  <button
-                    onClick={() => handleCopyMapping(item, idx)}
-                    className="apple-glass-pill px-3 py-1.5 text-xs text-neutral-300 hover:text-white flex items-center gap-1.5 cursor-pointer hover:border-white/30"
-                    title="Copy Citation"
+                  {/* Summary Row */}
+                  <div
+                    onClick={() => setExpandedKey(isExpanded ? null : rowKey)}
+                    className="flex flex-col md:flex-row md:items-center justify-between gap-5 group cursor-pointer"
                   >
-                    {copiedIndex === idx ? (
-                      <Check className="h-3 w-3 text-emerald-400" />
-                    ) : (
-                      <Copy className="h-3 w-3" />
-                    )}
-                    <span>{copiedIndex === idx ? "Copied" : "Copy"}</span>
-                  </button>
+                    {/* Left: Former Colonial Law */}
+                    <div className="flex-1 space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-neutral-800 text-neutral-300 border border-neutral-700 font-bold">
+                          {item.src_act}
+                        </span>
+                        <span className="text-xs font-bold text-neutral-200">
+                          Section {item.src_sec}
+                        </span>
+                      </div>
+                      <p className="text-xs text-neutral-400 line-clamp-1 font-light">
+                        {item.src_wording || "Historical colonial provision"}
+                      </p>
+                    </div>
 
-                  <button
-                    onClick={() => setSelectedMapping(item)}
-                    className="apple-glass-pill px-3.5 py-1.5 text-xs text-purple-200 hover:text-white flex items-center gap-1.5 cursor-pointer bg-purple-500/20 border-purple-400/50 hover:bg-purple-500/30 shadow-[0_0_12px_rgba(168,85,247,0.2)] font-semibold"
-                  >
-                    <span>Compare</span>
-                    <ChevronRight className="h-3 w-3" />
-                  </button>
+                    {/* Center: Transition Indicator */}
+                    <div className="flex items-center gap-2.5 shrink-0 justify-center">
+                      <div
+                        className={`h-9 w-9 rounded-full border flex items-center justify-center transition-all group-hover:scale-110 ${
+                          activePair === "IPC_BNS"
+                            ? "bg-purple-500/20 border-purple-400/50 text-purple-200 shadow-[0_0_12px_rgba(168,85,247,0.3)]"
+                            : activePair === "CRPC_BNSS"
+                            ? "bg-sky-500/20 border-sky-400/50 text-sky-200 shadow-[0_0_12px_rgba(14,165,233,0.3)]"
+                            : "bg-emerald-500/20 border-emerald-400/50 text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.3)]"
+                        }`}
+                      >
+                        <ArrowRight className="h-4 w-4" />
+                      </div>
+                      <div className="text-center">
+                        <span
+                          className={`text-[10px] font-mono px-2.5 py-1 rounded-full border block font-bold tracking-wide ${
+                            item.mapping_type.toLowerCase().includes("exact")
+                              ? "bg-emerald-500/20 text-emerald-200 border-emerald-400/50 shadow-[0_0_12px_rgba(16,185,129,0.25)]"
+                              : item.mapping_type.toLowerCase().includes("modified")
+                              ? "bg-amber-500/20 text-amber-200 border-amber-400/50 shadow-[0_0_12px_rgba(245,158,11,0.25)]"
+                              : "bg-purple-500/20 text-purple-200 border-purple-400/50 shadow-[0_0_12px_rgba(168,85,247,0.25)]"
+                          }`}
+                        >
+                          {item.mapping_type}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Right: Enacted 2023 Law */}
+                    <div className="flex-1 space-y-1.5 md:text-right">
+                      <div className="flex items-center gap-2 md:justify-end">
+                        <span
+                          className="text-xs md:text-sm font-bold text-white group-hover:text-purple-300 transition-colors font-['Times_New_Roman',_Times,_serif]"
+                          style={{ fontFamily: "'Times New Roman', Times, serif" }}
+                        >
+                          Section {item.tgt_sec}
+                        </span>
+                        <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/50 font-bold shadow-sm">
+                          {item.tgt_act}
+                        </span>
+                      </div>
+                      <p
+                        className="text-xs md:text-sm font-medium text-neutral-100 truncate max-w-sm md:ml-auto font-['Times_New_Roman',_Times,_serif]"
+                        style={{ fontFamily: "'Times New Roman', Times, serif" }}
+                      >
+                        {item.title}
+                      </p>
+                    </div>
+
+                    {/* Actions */}
+                    <div
+                      className="flex items-center gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-white/10 shrink-0"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleCopyMapping(item, idx)}
+                        className="apple-glass-pill px-3 py-1.5 text-xs text-neutral-300 hover:text-white flex items-center gap-1.5 cursor-pointer hover:border-white/30"
+                        title="Copy Citation"
+                      >
+                        {copiedIndex === idx ? (
+                          <Check className="h-3 w-3 text-emerald-400" />
+                        ) : (
+                          <Copy className="h-3 w-3" />
+                        )}
+                        <span>{copiedIndex === idx ? "Copied" : "Copy"}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setExpandedKey(isExpanded ? null : rowKey)}
+                        className={`apple-glass-pill px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer font-semibold transition-all ${
+                          isExpanded
+                            ? "bg-purple-500/35 text-white border-purple-400/80 shadow-[0_0_16px_rgba(168,85,247,0.3)]"
+                            : "text-purple-200 hover:text-white bg-purple-500/20 border-purple-400/50 hover:bg-purple-500/30 shadow-[0_0_12px_rgba(168,85,247,0.2)]"
+                        }`}
+                      >
+                        <span>{isExpanded ? "Hide Analysis" : "Compare"}</span>
+                        {isExpanded ? (
+                          <ChevronUp className="h-3.5 w-3.5" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Inline Comparative Analysis Panel (part of the normal page flow) */}
+                  {isExpanded && (
+                    <div className="mt-7 pt-7 border-t border-white/15 space-y-7">
+                      {/* Inline Section Heading */}
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span className="text-[11px] font-mono px-3 py-1 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/35 font-semibold">
+                            {item.mapping_type}
+                          </span>
+                          <span className="text-xs text-neutral-400 font-mono">
+                            Concordance Comparative Analysis
+                          </span>
+                        </div>
+                        <h4
+                          className="text-xl md:text-2xl font-bold text-white font-['Times_New_Roman',_Times,_serif] leading-snug"
+                          style={{ fontFamily: "'Times New Roman', Times, serif" }}
+                        >
+                          {item.src_act} Section {item.src_sec} ➔ {item.tgt_act} Section {item.tgt_sec}
+                        </h4>
+                        <p
+                          className="text-sm md:text-base text-neutral-300 font-['Times_New_Roman',_Times,_serif]"
+                          style={{ fontFamily: "'Times New Roman', Times, serif" }}
+                        >
+                          {item.title}
+                        </p>
+                      </div>
+
+                      {/* Mandatory Transitional Applicability Alert */}
+                      <div className="p-5 md:p-6 rounded-2xl bg-amber-950/30 border border-amber-500/40 text-amber-200 text-xs md:text-sm leading-relaxed flex items-start gap-4">
+                        <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
+                        <div className="space-y-1.5">
+                          <span className="font-semibold text-amber-300 block font-mono text-[11px] uppercase tracking-wider">
+                            Mandatory Legal Safeguard: Repeal &amp; Savings (Section 358 BNS / Section 531 BNSS)
+                          </span>
+                          <p className="leading-relaxed">
+                            {item.transitional_note ||
+                              "Conduct or procedural stages that occurred prior to 1 July 2024 remain governed by the older statutes. Do not mechanically replace sections without verifying the date of commission."}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Side-by-Side Bare Act Statutory Text */}
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-7">
+                        {/* Former Colonial Law */}
+                        <div className="p-6 md:p-7 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4">
+                          <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+                            <span className="text-xs font-mono text-neutral-300 font-bold">
+                              {item.src_act} • Section {item.src_sec}
+                            </span>
+                            <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-neutral-800 text-neutral-300 border border-white/10">
+                              Former Law
+                            </span>
+                          </div>
+                          <div
+                            className="text-sm md:text-base text-neutral-200 leading-7 max-h-64 overflow-y-auto pr-2 font-['Times_New_Roman',_Times,_serif]"
+                            style={{ fontFamily: "'Times New Roman', Times, serif" }}
+                          >
+                            {item.src_wording || "Statutory text recorded in former code."}
+                          </div>
+                        </div>
+
+                        {/* Enacted 2023 Law */}
+                        <div className="p-6 md:p-7 rounded-2xl bg-purple-950/25 border border-purple-500/35 space-y-4">
+                          <div className="flex items-center justify-between gap-2 border-b border-purple-500/25 pb-3">
+                            <span className="text-xs font-mono text-purple-300 font-bold">
+                              {item.tgt_act} • Section {item.tgt_sec}
+                            </span>
+                            <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30">
+                              Enacted 2023 Sanhita
+                            </span>
+                          </div>
+                          <div
+                            className="text-sm md:text-base text-neutral-100 leading-7 max-h-64 overflow-y-auto pr-2 font-['Times_New_Roman',_Times,_serif]"
+                            style={{ fontFamily: "'Times New Roman', Times, serif" }}
+                          >
+                            {item.tgt_wording || "Official statutory text as notified in the Gazette of India."}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Legal Changes & Punishment Breakdown */}
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-7">
+                        <div className="p-5 md:p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
+                          <div className="flex items-center gap-2 text-purple-300 text-xs font-semibold">
+                            <Sparkles className="h-4 w-4 shrink-0" />
+                            <span>Substantive Ingredients &amp; Changes:</span>
+                          </div>
+                          <p className="text-xs md:text-sm text-neutral-300 leading-relaxed">
+                            {item.changes_summary || "Statutory alignment for the 2023 Sanhita framework."}
+                          </p>
+                        </div>
+
+                        <div className="p-5 md:p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
+                          <div className="flex items-center gap-2 text-amber-300 text-xs font-semibold">
+                            <Gavel className="h-4 w-4 shrink-0" />
+                            <span>Punishment &amp; Procedural Shifts:</span>
+                          </div>
+                          <p className="text-xs md:text-sm text-neutral-300 leading-relaxed">
+                            {item.punishment_comparison || "Punishment and procedure calibrated under the new Sanhita framework."}
+                          </p>
+                          {item.procedural_shift && (
+                            <p className="text-xs text-neutral-400 pt-1">
+                              <strong className="text-neutral-300">Procedure:</strong> {item.procedural_shift}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Inline Actions Footer */}
+                      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-5 border-t border-white/10">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyMapping(item, idx)}
+                          className="apple-glass-pill px-5 py-2.5 text-xs text-neutral-200 hover:text-white flex items-center gap-2 cursor-pointer w-full sm:w-auto justify-center"
+                        >
+                          <Copy className="h-3.5 w-3.5 text-purple-400" />
+                          <span>Copy Full Comparative Citation</span>
+                        </button>
+
+                        <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+                          <Link
+                            to="/student/library"
+                            search={{
+                              act: item.tgt_act.toLowerCase().includes("bnss")
+                                ? "bnss-2023"
+                                : item.tgt_act.toLowerCase().includes("bsa")
+                                ? "bsa-2023"
+                                : "bns-2023",
+                              section: item.tgt_sec,
+                            }}
+                            className="bg-white text-black hover:bg-neutral-200 px-5 py-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-md flex-1 sm:flex-initial"
+                          >
+                            <BookOpen className="h-3.5 w-3.5" />
+                            <span>Open in Legal Library</span>
+                          </Link>
+
+                          <button
+                            type="button"
+                            onClick={() => setExpandedKey(null)}
+                            className="apple-glass-pill px-5 py-2.5 text-xs text-neutral-300 hover:text-white flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <ChevronUp className="h-3.5 w-3.5" />
+                            <span>Collapse</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
-
-      {/* Side-by-Side Deep Dive Comparison Modal (Portalled to body for full-screen centering & ample space) */}
-      {selectedMapping &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <div
-            onClick={() => setSelectedMapping(null)}
-            className="fixed inset-0 z-[120] bg-black/85 backdrop-blur-lg flex items-center justify-center p-6 sm:p-10 md:p-14 overflow-y-auto"
-          >
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="apple-glass-card border-purple-500/35 bg-[#0e0c15]/95 max-w-5xl w-full rounded-3xl p-7 sm:p-10 md:p-12 space-y-8 shadow-[0_24px_80px_rgba(0,0,0,0.9)] relative border max-h-[88vh] overflow-y-auto my-auto"
-            >
-              {/* Header */}
-              <div className="flex items-start justify-between gap-6 border-b border-white/10 pb-6">
-                <div className="space-y-2.5">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="text-xs font-mono px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/35 font-semibold">
-                      {selectedMapping.mapping_type}
-                    </span>
-                    <span className="text-xs text-neutral-400 font-mono">
-                      Concordance Comparative Analysis
-                    </span>
-                  </div>
-                  <h2
-                    className="text-xl md:text-2xl font-bold text-white font-['Times_New_Roman',_Times,_serif] leading-snug"
-                    style={{ fontFamily: "'Times New Roman', Times, serif" }}
-                  >
-                    {selectedMapping.src_act} Section {selectedMapping.src_sec} ➔ {selectedMapping.tgt_act} Section {selectedMapping.tgt_sec}
-                  </h2>
-                  <p
-                    className="text-sm md:text-base text-neutral-300 font-['Times_New_Roman',_Times,_serif]"
-                    style={{ fontFamily: "'Times New Roman', Times, serif" }}
-                  >
-                    {selectedMapping.title}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedMapping(null)}
-                  className="h-9 w-9 rounded-full bg-white/10 hover:bg-white/20 text-neutral-300 hover:text-white flex items-center justify-center cursor-pointer transition-colors shrink-0"
-                  aria-label="Close comparative modal"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              {/* Mandatory Transitional Applicability Alert */}
-              <div className="p-5 md:p-6 rounded-2xl bg-amber-950/30 border border-amber-500/40 text-amber-200 text-xs md:text-sm leading-relaxed flex items-start gap-4">
-                <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
-                <div className="space-y-1.5">
-                  <span className="font-semibold text-amber-300 block font-mono text-[11px] uppercase tracking-wider">
-                    Mandatory Legal Safeguard: Repeal &amp; Savings (Section 358 BNS / Section 531 BNSS)
-                  </span>
-                  <p className="leading-relaxed">
-                    {selectedMapping.transitional_note ||
-                      "Conduct or procedural stages that occurred prior to 1 July 2024 remain governed by the older statutes. Do not mechanically replace sections without verifying the date of commission."}
-                  </p>
-                </div>
-              </div>
-
-              {/* Side-by-Side Bare Act Statutory Text */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-                {/* Former Colonial Law */}
-                <div className="p-6 md:p-7 rounded-2xl bg-white/[0.025] border border-white/10 space-y-4">
-                  <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
-                    <span className="text-xs font-mono text-neutral-300 font-bold">
-                      {selectedMapping.src_act} • Section {selectedMapping.src_sec}
-                    </span>
-                    <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-neutral-800 text-neutral-300 border border-white/10">
-                      Former Law
-                    </span>
-                  </div>
-                  <div
-                    className="text-sm md:text-base text-neutral-200 leading-7 max-h-60 overflow-y-auto pr-2 font-['Times_New_Roman',_Times,_serif]"
-                    style={{ fontFamily: "'Times New Roman', Times, serif" }}
-                  >
-                    {selectedMapping.src_wording || "Statutory text recorded in former code."}
-                  </div>
-                </div>
-
-                {/* Enacted 2023 Law */}
-                <div className="p-6 md:p-7 rounded-2xl bg-purple-950/25 border border-purple-500/35 space-y-4">
-                  <div className="flex items-center justify-between gap-2 border-b border-purple-500/25 pb-3">
-                    <span className="text-xs font-mono text-purple-300 font-bold">
-                      {selectedMapping.tgt_act} • Section {selectedMapping.tgt_sec}
-                    </span>
-                    <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30">
-                      Enacted 2023 Sanhita
-                    </span>
-                  </div>
-                  <div
-                    className="text-sm md:text-base text-neutral-100 leading-7 max-h-60 overflow-y-auto pr-2 font-['Times_New_Roman',_Times,_serif]"
-                    style={{ fontFamily: "'Times New Roman', Times, serif" }}
-                  >
-                    {selectedMapping.tgt_wording || "Official statutory text as notified in the Gazette of India."}
-                  </div>
-                </div>
-              </div>
-
-              {/* Legal Changes & Punishment Breakdown */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-                <div className="p-5 md:p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
-                  <div className="flex items-center gap-2 text-purple-300 text-xs font-semibold">
-                    <Sparkles className="h-4 w-4 shrink-0" />
-                    <span>Substantive Ingredients &amp; Changes:</span>
-                  </div>
-                  <p className="text-xs md:text-sm text-neutral-300 leading-relaxed">
-                    {selectedMapping.changes_summary || "Statutory alignment for the 2023 Sanhita framework."}
-                  </p>
-                </div>
-
-                <div className="p-5 md:p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
-                  <div className="flex items-center gap-2 text-amber-300 text-xs font-semibold">
-                    <Gavel className="h-4 w-4 shrink-0" />
-                    <span>Punishment &amp; Procedural Shifts:</span>
-                  </div>
-                  <p className="text-xs md:text-sm text-neutral-300 leading-relaxed">
-                    {selectedMapping.punishment_comparison || "Punishment and procedure calibrated under the new Sanhita framework."}
-                  </p>
-                  {selectedMapping.procedural_shift && (
-                    <p className="text-xs text-neutral-400 pt-1">
-                      <strong className="text-neutral-300">Procedure:</strong> {selectedMapping.procedural_shift}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Footer Actions */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-white/10">
-                <button
-                  type="button"
-                  onClick={() => handleCopyMapping(selectedMapping)}
-                  className="apple-glass-pill px-5 py-2.5 text-xs text-neutral-200 hover:text-white flex items-center gap-2 cursor-pointer w-full sm:w-auto justify-center"
-                >
-                  <Copy className="h-3.5 w-3.5 text-purple-400" />
-                  <span>Copy Full Comparative Citation</span>
-                </button>
-
-                <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
-                  <Link
-                    to="/student/library"
-                    search={{
-                      act: selectedMapping.tgt_act.toLowerCase().includes("bnss")
-                        ? "bnss-2023"
-                        : selectedMapping.tgt_act.toLowerCase().includes("bsa")
-                        ? "bsa-2023"
-                        : "bns-2023",
-                      section: selectedMapping.tgt_sec,
-                    }}
-                    className="bg-white text-black hover:bg-neutral-200 px-5 py-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-md flex-1 sm:flex-initial"
-                  >
-                    <BookOpen className="h-3.5 w-3.5" />
-                    <span>Open in Legal Library</span>
-                  </Link>
-
-                  <button
-                    type="button"
-                    onClick={() => setSelectedMapping(null)}
-                    className="apple-glass-pill px-5 py-2.5 text-xs text-neutral-300 hover:text-white cursor-pointer"
-                  >
-                    Close
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
     </div>
   );
 }

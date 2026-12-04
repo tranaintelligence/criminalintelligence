@@ -1,5 +1,15 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-04] - Law Converters Inline Normal-Page Comparative Analysis (No Modal Overlay)
+
+### Changes
+1. **Replaced Popup Modal with Inline Normal-Page Comparative Analysis (`src/routes/_authenticated/student.converters.tsx`)**:
+   - **Removed Popup/Overlay UX**: Eliminated the React portal floating modal, dimmed backdrop overlay, and top-right cross (`X`) close modal pattern so Concordance Comparative Analysis no longer opens as a separate popup layer hiding the rest of the page.
+   - **Inline Expansion Inside Statutory Transition Matrix**: Replaced `selectedMapping` modal state with `expandedKey` state (`${item.src_act}-${item.src_sec}-${item.tgt_act}-${item.tgt_sec}-${idx}`), resetting cleanly when switching converter pairs, search queries, or classification filters.
+   - Clicking any provision row or **Compare** expands the full Comparative Analysis panel inline inside that row card (`mt-7 pt-7 border-t border-white/15 space-y-7`), keeping all surrounding page elements (pair selector cards, quick-jump pills, search & filter toolbar, and adjacent matrix rows) completely visible on the normal page.
+   - Replaced modal `X` close controls with **Hide Analysis** / **Collapse** (`ChevronUp` / `ChevronDown`) toggles while preserving the spacious side-by-side Times New Roman Bare Act panels, Repeal & Savings safeguard banner, Substantive Ingredients & Punishment comparison cards, Citation Copy button, and **Open in Legal Library** deep link.
+
+
 ## [2026-12-04] - Law Converters Comparative Modal Portal Fix & Spacious Layout
 
 ### Changes
