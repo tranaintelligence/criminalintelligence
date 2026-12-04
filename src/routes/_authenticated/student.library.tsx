@@ -81,6 +81,107 @@ export const Route = createFileRoute("/_authenticated/student/library")({
 type LibraryTab = "bare_act" | "explanation" | "ingredients" | "caselaw" | "related";
 type ReaderMode = "grid" | "reader";
 
+const FOLDER_ACCENT_STYLES: Record<
+  string,
+  {
+    card: string;
+    topBar: string;
+    iconBox: string;
+    badge: string;
+    chip: string;
+    cta: string;
+  }
+> = {
+  amber: {
+    card: "bg-gradient-to-br from-[#2d1d09]/95 via-[#1a1005]/95 to-[#0c0702] border-amber-500/45 hover:border-amber-400 hover:shadow-[0_16px_36px_rgba(245,158,11,0.25)]",
+    topBar: "bg-gradient-to-r from-amber-500 via-yellow-400 to-orange-400",
+    iconBox: "bg-amber-500/20 border-amber-400/50 text-amber-300 shadow-[0_0_16px_rgba(245,158,11,0.3)]",
+    badge: "bg-amber-500/20 text-amber-200 border-amber-400/40",
+    chip: "bg-amber-500/15 text-amber-200 border-amber-500/30",
+    cta: "text-amber-300 group-hover:text-amber-100",
+  },
+  purple: {
+    card: "bg-gradient-to-br from-[#291042]/95 via-[#180828]/95 to-[#0b0314] border-purple-500/45 hover:border-purple-400 hover:shadow-[0_16px_36px_rgba(168,85,247,0.25)]",
+    topBar: "bg-gradient-to-r from-purple-500 via-fuchsia-400 to-indigo-500",
+    iconBox: "bg-purple-500/20 border-purple-400/50 text-purple-200 shadow-[0_0_16px_rgba(168,85,247,0.3)]",
+    badge: "bg-purple-500/20 text-purple-200 border-purple-400/40",
+    chip: "bg-purple-500/15 text-purple-200 border-purple-500/30",
+    cta: "text-purple-300 group-hover:text-purple-100",
+  },
+  sky: {
+    card: "bg-gradient-to-br from-[#0b274d]/95 via-[#071832]/95 to-[#020a17] border-sky-500/45 hover:border-sky-400 hover:shadow-[0_16px_36px_rgba(14,165,233,0.25)]",
+    topBar: "bg-gradient-to-r from-sky-400 via-cyan-300 to-blue-500",
+    iconBox: "bg-sky-500/20 border-sky-400/50 text-sky-200 shadow-[0_0_16px_rgba(56,189,248,0.3)]",
+    badge: "bg-sky-500/20 text-sky-200 border-sky-400/40",
+    chip: "bg-sky-500/15 text-sky-200 border-sky-500/30",
+    cta: "text-sky-300 group-hover:text-sky-100",
+  },
+  indigo: {
+    card: "bg-gradient-to-br from-[#19164a]/95 via-[#0f0d2e]/95 to-[#060514] border-indigo-500/45 hover:border-indigo-400 hover:shadow-[0_16px_36px_rgba(99,102,241,0.25)]",
+    topBar: "bg-gradient-to-r from-indigo-400 via-violet-400 to-blue-500",
+    iconBox: "bg-indigo-500/20 border-indigo-400/50 text-indigo-200 shadow-[0_0_16px_rgba(99,102,241,0.3)]",
+    badge: "bg-indigo-500/20 text-indigo-200 border-indigo-400/40",
+    chip: "bg-indigo-500/15 text-indigo-200 border-indigo-500/30",
+    cta: "text-indigo-300 group-hover:text-indigo-100",
+  },
+  fuchsia: {
+    card: "bg-gradient-to-br from-[#381142]/95 via-[#220929]/95 to-[#100414] border-fuchsia-500/45 hover:border-fuchsia-400 hover:shadow-[0_16px_36px_rgba(217,70,239,0.25)]",
+    topBar: "bg-gradient-to-r from-fuchsia-500 via-pink-400 to-purple-500",
+    iconBox: "bg-fuchsia-500/20 border-fuchsia-400/50 text-fuchsia-200 shadow-[0_0_16px_rgba(217,70,239,0.3)]",
+    badge: "bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/40",
+    chip: "bg-fuchsia-500/15 text-fuchsia-200 border-fuchsia-500/30",
+    cta: "text-fuchsia-300 group-hover:text-fuchsia-100",
+  },
+  emerald: {
+    card: "bg-gradient-to-br from-[#093329]/95 via-[#05201a]/95 to-[#020e0b] border-emerald-500/45 hover:border-emerald-400 hover:shadow-[0_16px_36px_rgba(16,185,129,0.25)]",
+    topBar: "bg-gradient-to-r from-emerald-400 via-teal-300 to-green-500",
+    iconBox: "bg-emerald-500/20 border-emerald-400/50 text-emerald-200 shadow-[0_0_16px_rgba(16,185,129,0.3)]",
+    badge: "bg-emerald-500/20 text-emerald-200 border-emerald-400/40",
+    chip: "bg-emerald-500/15 text-emerald-200 border-emerald-500/30",
+    cta: "text-emerald-300 group-hover:text-emerald-100",
+  },
+  rose: {
+    card: "bg-gradient-to-br from-[#3d1221]/95 via-[#250a14]/95 to-[#120409] border-rose-500/45 hover:border-rose-400 hover:shadow-[0_16px_36px_rgba(244,63,94,0.25)]",
+    topBar: "bg-gradient-to-r from-rose-500 via-pink-400 to-red-500",
+    iconBox: "bg-rose-500/20 border-rose-400/50 text-rose-200 shadow-[0_0_16px_rgba(244,63,94,0.3)]",
+    badge: "bg-rose-500/20 text-rose-200 border-rose-400/40",
+    chip: "bg-rose-500/15 text-rose-200 border-rose-500/30",
+    cta: "text-rose-300 group-hover:text-rose-100",
+  },
+  teal: {
+    card: "bg-gradient-to-br from-[#0a3434]/95 via-[#062121]/95 to-[#020f0f] border-teal-500/45 hover:border-teal-400 hover:shadow-[0_16px_36px_rgba(20,184,166,0.25)]",
+    topBar: "bg-gradient-to-r from-teal-400 via-cyan-300 to-emerald-400",
+    iconBox: "bg-teal-500/20 border-teal-400/50 text-teal-200 shadow-[0_0_16px_rgba(20,184,166,0.3)]",
+    badge: "bg-teal-500/20 text-teal-200 border-teal-400/40",
+    chip: "bg-teal-500/15 text-teal-200 border-teal-500/30",
+    cta: "text-teal-300 group-hover:text-teal-100",
+  },
+  violet: {
+    card: "bg-gradient-to-br from-[#25124d]/95 via-[#160a30]/95 to-[#0a0417] border-violet-500/45 hover:border-violet-400 hover:shadow-[0_16px_36px_rgba(139,92,246,0.25)]",
+    topBar: "bg-gradient-to-r from-violet-400 via-purple-400 to-fuchsia-500",
+    iconBox: "bg-violet-500/20 border-violet-400/50 text-violet-200 shadow-[0_0_16px_rgba(139,92,246,0.3)]",
+    badge: "bg-violet-500/20 text-violet-200 border-violet-400/40",
+    chip: "bg-violet-500/15 text-violet-200 border-violet-500/30",
+    cta: "text-violet-300 group-hover:text-violet-100",
+  },
+  cyan: {
+    card: "bg-gradient-to-br from-[#082c40]/95 via-[#051b28]/95 to-[#020c13] border-cyan-500/45 hover:border-cyan-400 hover:shadow-[0_16px_36px_rgba(6,182,212,0.25)]",
+    topBar: "bg-gradient-to-r from-cyan-400 via-sky-300 to-teal-400",
+    iconBox: "bg-cyan-500/20 border-cyan-400/50 text-cyan-200 shadow-[0_0_16px_rgba(6,182,212,0.3)]",
+    badge: "bg-cyan-500/20 text-cyan-200 border-cyan-400/40",
+    chip: "bg-cyan-500/15 text-cyan-200 border-cyan-500/30",
+    cta: "text-cyan-300 group-hover:text-cyan-100",
+  },
+  pink: {
+    card: "bg-gradient-to-br from-[#3f1231]/95 via-[#26091d]/95 to-[#12040e] border-pink-500/45 hover:border-pink-400 hover:shadow-[0_16px_36px_rgba(236,72,153,0.25)]",
+    topBar: "bg-gradient-to-r from-pink-400 via-rose-400 to-fuchsia-500",
+    iconBox: "bg-pink-500/20 border-pink-400/50 text-pink-200 shadow-[0_0_16px_rgba(236,72,153,0.3)]",
+    badge: "bg-pink-500/20 text-pink-200 border-pink-400/40",
+    chip: "bg-pink-500/15 text-pink-200 border-pink-500/30",
+    cta: "text-pink-300 group-hover:text-pink-100",
+  },
+};
+
 function StudentLibraryPage() {
   const searchParams = Route.useSearch();
   const queryAct = searchParams.act;
@@ -88,7 +189,7 @@ function StudentLibraryPage() {
   const queryFolder = searchParams.folder;
 
   const [selectedCategory, setSelectedCategory] = useState<"all" | "core_criminal" | "special_criminal">("all");
-  const [criminalFolderOpen, setCriminalFolderOpen] = useState(true);
+  const [selectedCriminalFolder, setSelectedCriminalFolder] = useState(false);
   const [domainFolders, setDomainFolders] = useState<LibraryDomainFolder[]>(SEED_LIBRARY_DOMAIN_FOLDERS);
   const [selectedDomainFolder, setSelectedDomainFolder] = useState<LibraryDomainFolder | null>(null);
   const [selectedVolume, setSelectedVolume] = useState<LibraryVolume | null>(null);
@@ -124,9 +225,15 @@ function StudentLibraryPage() {
 
   // Open specific domain folder if ?folder=<domain_id> is passed
   useEffect(() => {
-    if (queryFolder && domainFolders.length > 0) {
+    if (queryFolder === "criminal-law") {
+      setSelectedCriminalFolder(true);
+      setSelectedDomainFolder(null);
+      setSelectedAct(null);
+      setSelectedSection(null);
+    } else if (queryFolder && domainFolders.length > 0) {
       const matched = domainFolders.find((f) => f.domain_id === queryFolder);
       if (matched) {
+        setSelectedCriminalFolder(false);
         setSelectedDomainFolder(matched);
         setSelectedVolume(matched.volumes[0] || null);
         setSelectedAct(null);
@@ -318,11 +425,11 @@ function StudentLibraryPage() {
               Legal Library
             </h1>
             <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase font-semibold">
-              Criminal Vault + 15 Subject Folders
+              16 Legal Domains
             </span>
           </div>
           <p className="text-xs text-neutral-300 mt-1 max-w-2xl">
-            Criminal legislation is grouped under one dedicated folder (13 Core &amp; Special Statutes with official Gazette text), with the other 15 legal disciplines organized separately below.
+            Browse all 16 subject folders in one unified library — Criminal Law (13 Core &amp; Special Statutes) alongside Constitutional, Civil, Administrative, Tax, IP, Banking/IBC, Cyber, and International Law.
           </p>
         </div>
 
@@ -984,8 +1091,12 @@ function StudentLibraryPage() {
         /* ══════════════════════════════════════════════════════════════════
            VIEW 2B: SEPARATE NON-CRIMINAL DOMAIN FOLDER READER
            ══════════════════════════════════════════════════════════════════ */
+        (() => {
+          const fStyle = FOLDER_ACCENT_STYLES[selectedDomainFolder.accent] || FOLDER_ACCENT_STYLES["purple"]!;
+          return (
         <div className="space-y-6">
-          <div className="apple-glass-card border-purple-500/35 bg-black/75 backdrop-blur-2xl p-6 md:p-8 space-y-5 shadow-2xl">
+          <div className="apple-glass-card border-white/15 bg-black/75 backdrop-blur-2xl p-6 md:p-8 space-y-5 shadow-2xl relative overflow-hidden">
+            <div className={`absolute top-0 left-0 right-0 h-1 ${fStyle.topBar}`} />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
@@ -996,7 +1107,7 @@ function StudentLibraryPage() {
                 className="text-xs font-mono text-amber-300 hover:text-white flex items-center gap-1.5 cursor-pointer"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                <span>Return to All Law Library Folders</span>
+                <span>Return to Legal Library Folders</span>
               </button>
 
               <div className="flex flex-wrap items-center gap-2.5">
@@ -1024,9 +1135,9 @@ function StudentLibraryPage() {
 
             <div className="border-t border-white/10 pt-4 space-y-2">
               <div className="flex items-center gap-2.5">
-                <FolderOpen className="h-5 w-5 text-purple-300" />
-                <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/40 font-bold">
-                  Domain Library Folder • {selectedDomainFolder.volumes.length}{" "}
+                <FolderOpen className="h-5 w-5 text-amber-300" />
+                <span className={`text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full border font-bold ${fStyle.badge}`}>
+                  {selectedDomainFolder.volumes.length}{" "}
                   {selectedDomainFolder.volumes.length === 1 ? "Volume" : "Volumes"}
                 </span>
               </div>
@@ -1140,269 +1251,326 @@ function StudentLibraryPage() {
             </div>
           )}
         </div>
-      ) : (
+          );
+        })()
+      ) : selectedCriminalFolder ? (
         /* ══════════════════════════════════════════════════════════════════
-           VIEW 3: LIBRARY FOLDERS DIRECTORY (CRIMINAL VAULT + 15 SEPARATE FOLDERS)
+           VIEW 2A: CRIMINAL LAW FOLDER READER (13 STATUTES)
            ══════════════════════════════════════════════════════════════════ */
-        <div className="space-y-12">
-          {/* PART 1: DEDICATED CRIMINAL LAW FOLDER (13 ACTS GROUPED TOGETHER) */}
-          <section className="rounded-3xl bg-gradient-to-br from-[#211108]/85 via-[#130a04]/90 to-[#090502]/95 border-2 border-amber-500/40 p-5 md:p-7 space-y-6 shadow-2xl relative overflow-hidden">
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-600 via-yellow-400 to-amber-600 opacity-90" />
+        <div className="space-y-8">
+          <div className="apple-glass-card border-amber-500/40 bg-black/75 backdrop-blur-2xl p-6 md:p-8 space-y-5 shadow-2xl relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 via-yellow-400 to-orange-400" />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setSelectedCriminalFolder(false)}
+                className="text-xs font-mono text-amber-300 hover:text-white flex items-center gap-1.5 cursor-pointer"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Return to Legal Library Folders</span>
+              </button>
 
-            {/* Folder Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-amber-500/20 pb-4">
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <div className="h-10 w-10 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 shadow">
-                    {criminalFolderOpen ? (
-                      <FolderOpen className="h-5 w-5" />
-                    ) : (
-                      <Folder className="h-5 w-5" />
-                    )}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/40 font-bold">
-                        Folder 1 • Criminal Law Vault
-                      </span>
-                      <span className="text-[11px] font-mono text-amber-300/90 font-bold">
-                        13 Statutes Indexed
-                      </span>
-                    </div>
-                    <h2 className="font-serif text-xl md:text-2xl font-bold text-white mt-0.5">
-                      Criminal Law Legislation Folder (Core &amp; Special Acts)
-                    </h2>
-                  </div>
-                </div>
-                <p className="text-xs text-neutral-300 max-w-3xl pl-12">
-                  All Core Criminal Codes (BNS, BNSS, BSA, IPC, CrPC, IEA) and Special Criminal Statutes (POCSO, NDPS, SC/ST, JJ, IT, PMLA, Arms) neatly organized inside one Criminal Law Vault.
-                </p>
-              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <a
+                  href="https://www.indiacode.nic.in/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="apple-glass-pill px-3.5 py-1.5 text-xs text-emerald-300 hover:text-white border-emerald-500/30 flex items-center gap-1.5"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <span>Source: Gazette of India / India Code</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
 
-              <div className="flex items-center gap-2.5 shrink-0 self-start md:self-center">
                 <Link
                   to="/student/study"
                   search={{ domain: "criminal-law" }}
-                  className="apple-glass-pill px-3.5 py-1.5 text-xs text-purple-200 hover:text-white border-purple-500/40 flex items-center gap-1.5"
+                  className="bg-amber-400 hover:bg-amber-300 text-black px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-md"
                 >
-                  <GraduationCap className="h-3.5 w-3.5 text-purple-300" />
-                  <span>Criminal Study Hub</span>
+                  <GraduationCap className="h-3.5 w-3.5" />
+                  <span>Practice in Study Centre</span>
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => setCriminalFolderOpen((prev) => !prev)}
-                  className="bg-amber-400 hover:bg-amber-300 text-black px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow"
-                >
-                  <span>{criminalFolderOpen ? "Collapse Folder" : "Open Folder"}</span>
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform ${
-                      criminalFolderOpen ? "rotate-180" : ""
-                    }`}
-                  />
-                </button>
               </div>
             </div>
 
-            {criminalFolderOpen && (
-              <div className="space-y-8">
-                {/* Category Filter Pills Inside Criminal Folder */}
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedCategory("all")}
-                    className={`px-4 py-2 rounded-full font-medium transition-all cursor-pointer ${
-                      selectedCategory === "all"
-                        ? "bg-amber-400 text-black font-bold shadow-[0_0_15px_rgba(245,158,11,0.4)]"
-                        : "apple-glass-pill text-neutral-300 hover:text-white border-amber-500/20 bg-black/60"
-                    }`}
-                  >
-                    All Criminal Volumes (13 Acts)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedCategory("core_criminal")}
-                    className={`px-4 py-2 rounded-full font-medium transition-all cursor-pointer ${
-                      selectedCategory === "core_criminal"
-                        ? "bg-amber-400 text-black font-bold shadow-[0_0_15px_rgba(245,158,11,0.4)]"
-                        : "apple-glass-pill text-neutral-300 hover:text-white border-amber-500/20 bg-black/60"
-                    }`}
-                  >
-                    Core Criminal Laws (BNS, BNSS, BSA, IPC, CrPC, IEA)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedCategory("special_criminal")}
-                    className={`px-4 py-2 rounded-full font-medium transition-all cursor-pointer ${
-                      selectedCategory === "special_criminal"
-                        ? "bg-amber-400 text-black font-bold shadow-[0_0_15px_rgba(245,158,11,0.4)]"
-                        : "apple-glass-pill text-neutral-300 hover:text-white border-amber-500/20 bg-black/60"
-                    }`}
-                  >
-                    Special Criminal Laws (POCSO, NDPS, SC/ST, JJ, IT, PMLA, Arms)
-                  </button>
-                </div>
-
-                {/* Authentic Criminal Law Volumes Shelf */}
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between px-1">
-                    <div className="flex items-center gap-2">
-                      <BookOpen className="h-4 w-4 text-amber-400" />
-                      <h3 className="text-sm font-semibold text-white tracking-wide uppercase font-mono">
-                        Official Criminal Treatises &amp; Codes
-                      </h3>
-                    </div>
-                    <span className="text-xs font-mono text-neutral-400">
-                      Click any volume to inspect the entire Act
-                    </span>
-                  </div>
-
-                  {/* Grid of Leather-Bound Law Books */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                    {filteredActs.map((act) => {
-                      const isBNS = act.code === "BNS";
-                      const isBNSS = act.code === "BNSS";
-                      const isBSA = act.code === "BSA";
-                      const isRepealed = act.status === "repealed";
-
-                      const leatherStyle = isBNS
-                        ? "from-[#2e0e13] via-[#1a0a0d] to-[#0d0507] border-rose-900/60"
-                        : isBNSS
-                        ? "from-[#0c182a] via-[#09111c] to-[#050a10] border-blue-900/60"
-                        : isBSA
-                        ? "from-[#0d2417] via-[#08170e] to-[#040d07] border-emerald-900/60"
-                        : isRepealed
-                        ? "from-[#26170d] via-[#1a1009] to-[#0e0804] border-amber-900/60"
-                        : "from-[#23132a] via-[#160b1b] to-[#0d0710] border-purple-900/60";
-
-                      return (
-                        <div
-                          key={act.id}
-                          onClick={() => setSelectedAct(act)}
-                          className={`relative rounded-2xl bg-gradient-to-br ${leatherStyle} border-2 hover:border-amber-400/80 p-6 flex flex-col justify-between space-y-4 transition-all duration-300 cursor-pointer group shadow-[0_10px_25px_rgba(0,0,0,0.85)] hover:shadow-[0_15px_35px_rgba(245,158,11,0.2)] hover:-translate-y-1 overflow-hidden select-none`}
-                        >
-                          <div className="absolute left-0 top-0 bottom-0 w-3 bg-gradient-to-r from-amber-600 via-amber-400 to-amber-700 opacity-90 shadow-md" />
-                          <div className="absolute top-0 right-7 w-3.5 h-7 bg-red-600 shadow-md rounded-b" />
-
-                          <div className="pl-3 space-y-3">
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded bg-black/60 text-amber-300 border border-amber-500/40 shadow-sm">
-                                {act.short_name}
-                              </span>
-                              <span
-                                className={`text-[9px] font-mono px-2 py-0.5 rounded-full uppercase font-bold ${
-                                  act.status === "active"
-                                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                                    : "bg-amber-500/10 text-amber-400 border border-amber-500/30"
-                                }`}
-                              >
-                                {act.status === "active" ? "In Force" : "Repealed"}
-                              </span>
-                            </div>
-
-                            <h3 className="font-serif text-base font-bold text-white group-hover:text-amber-300 transition-colors leading-snug">
-                              {act.full_name}
-                            </h3>
-
-                            <p className="text-[11px] text-neutral-300 line-clamp-3 leading-relaxed font-sans">
-                              {act.description}
-                            </p>
-                          </div>
-
-                          <div className="pl-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-mono text-neutral-400">
-                            <span>Enacted {act.year}</span>
-                            <span className="text-amber-300 group-hover:translate-x-1 transition-transform flex items-center gap-1 font-bold">
-                              <span>Open Whole Act</span>
-                              <ChevronRight className="h-3.5 w-3.5" />
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Handsome Wooden Bookshelf Ledge underneath */}
-                  <div className="h-4 rounded-full bg-gradient-to-r from-[#1f130b] via-[#3a2214] to-[#1f130b] border-t-2 border-amber-500/40 shadow-[0_8px_20px_rgba(0,0,0,0.9)] mt-2" />
-                </div>
-
-                {/* Popular & Crucial Sections */}
-                <div className="apple-glass-card border-amber-500/25 bg-black/65 backdrop-blur-2xl p-5 md:p-6 space-y-4 shadow-xl">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                    <div className="flex items-center gap-2">
-                      <Tag className="h-4 w-4 text-amber-400" />
-                      <h3 className="text-sm font-semibold text-white">Popular Criminal Statutory Provisions</h3>
-                    </div>
-                    <span className="text-xs font-mono text-neutral-400">
-                      Frequently Examined in Moot Courts &amp; Academics
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                    {POPULAR_SECTIONS.map((sec, i) => (
-                      <div
-                        key={i}
-                        onClick={() => handleOpenSection(sec.act_code, sec.section)}
-                        className="p-4 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 hover:border-amber-400/50 cursor-pointer transition-all space-y-1.5 group shadow-md"
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-white group-hover:text-amber-300 font-mono">
-                            {sec.act_code} Sec. {sec.section}
-                          </span>
-                          <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-white/10 text-neutral-300">
-                            {sec.category}
-                          </span>
-                        </div>
-                        <p className="text-xs text-neutral-300 line-clamp-1">{sec.title}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+            <div className="border-t border-white/10 pt-4 space-y-2">
+              <div className="flex items-center gap-2.5">
+                <FolderOpen className="h-5 w-5 text-amber-300" />
+                <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40 font-bold">
+                  13 Criminal Statutes
+                </span>
               </div>
-            )}
-          </section>
+              <h2 className="font-display text-2xl md:text-3xl font-bold text-white font-serif">
+                Criminal Law
+              </h2>
+              <p className="text-xs md:text-sm text-neutral-300 max-w-3xl leading-relaxed">
+                Complete Gazette Bare Act corpus across Core Criminal Codes (BNS 2023, BNSS 2023, BSA 2023, IPC 1860, CrPC 1973, IEA 1872) and Special Criminal Legislation (POCSO, NDPS, SC/ST, Juvenile Justice, IT, PMLA, Arms).
+              </p>
+            </div>
 
-          {/* PART 2: 15 SEPARATE NON-CRIMINAL LAW DOMAIN FOLDERS */}
-          <section className="space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-white/10 pb-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <Folder className="h-4 w-4 text-purple-400" />
-                  <span className="text-xs font-mono uppercase tracking-wider text-purple-300 font-bold">
-                    Separate Subject Library Folders ({domainFolders.length} Disciplines)
-                  </span>
-                </div>
-                <h2 className="font-serif text-xl md:text-2xl font-bold text-white mt-1">
-                  Constitutional, Civil, Regulatory &amp; International Law Folders
-                </h2>
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs pt-1">
+              <button
+                type="button"
+                onClick={() => setSelectedCategory("all")}
+                className={`px-4 py-2 rounded-full font-medium transition-all cursor-pointer ${
+                  selectedCategory === "all"
+                    ? "bg-amber-400 text-black font-bold shadow-[0_0_15px_rgba(245,158,11,0.4)]"
+                    : "apple-glass-pill text-neutral-300 hover:text-white border-amber-500/20 bg-black/60"
+                }`}
+              >
+                All Criminal Volumes (13 Acts)
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedCategory("core_criminal")}
+                className={`px-4 py-2 rounded-full font-medium transition-all cursor-pointer ${
+                  selectedCategory === "core_criminal"
+                    ? "bg-amber-400 text-black font-bold shadow-[0_0_15px_rgba(245,158,11,0.4)]"
+                    : "apple-glass-pill text-neutral-300 hover:text-white border-amber-500/20 bg-black/60"
+                }`}
+              >
+                Core Criminal Laws (6 Acts)
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedCategory("special_criminal")}
+                className={`px-4 py-2 rounded-full font-medium transition-all cursor-pointer ${
+                  selectedCategory === "special_criminal"
+                    ? "bg-amber-400 text-black font-bold shadow-[0_0_15px_rgba(245,158,11,0.4)]"
+                    : "apple-glass-pill text-neutral-300 hover:text-white border-amber-500/20 bg-black/60"
+                }`}
+              >
+                Special Criminal Laws (7 Acts)
+              </button>
+            </div>
+          </div>
+
+          {/* Grid of Leather-Bound Criminal Books */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between px-1">
+              <div className="flex items-center gap-2">
+                <BookOpen className="h-4 w-4 text-amber-400" />
+                <h3 className="text-sm font-semibold text-white tracking-wide uppercase font-mono">
+                  Official Criminal Treatises &amp; Codes
+                </h3>
               </div>
               <span className="text-xs font-mono text-neutral-400">
-                Each legal branch organized into its own folder
+                Click any volume to inspect the entire Act
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {domainFolders.map((folder) => (
+              {filteredActs.map((act) => {
+                const isBNS = act.code === "BNS";
+                const isBNSS = act.code === "BNSS";
+                const isBSA = act.code === "BSA";
+                const isRepealed = act.status === "repealed";
+
+                const leatherStyle = isBNS
+                  ? "from-[#2e0e13] via-[#1a0a0d] to-[#0d0507] border-rose-900/60"
+                  : isBNSS
+                  ? "from-[#0c182a] via-[#09111c] to-[#050a10] border-blue-900/60"
+                  : isBSA
+                  ? "from-[#0d2417] via-[#08170e] to-[#040d07] border-emerald-900/60"
+                  : isRepealed
+                  ? "from-[#26170d] via-[#1a1009] to-[#0e0804] border-amber-900/60"
+                  : "from-[#23132a] via-[#160b1b] to-[#0d0710] border-purple-900/60";
+
+                return (
+                  <div
+                    key={act.id}
+                    onClick={() => setSelectedAct(act)}
+                    className={`relative rounded-2xl bg-gradient-to-br ${leatherStyle} border-2 hover:border-amber-400/80 p-6 flex flex-col justify-between space-y-4 transition-all duration-300 cursor-pointer group shadow-[0_10px_25px_rgba(0,0,0,0.85)] hover:shadow-[0_15px_35px_rgba(245,158,11,0.2)] hover:-translate-y-1 overflow-hidden select-none`}
+                  >
+                    <div className="absolute left-0 top-0 bottom-0 w-3 bg-gradient-to-r from-amber-600 via-amber-400 to-amber-700 opacity-90 shadow-md" />
+                    <div className="absolute top-0 right-7 w-3.5 h-7 bg-red-600 shadow-md rounded-b" />
+
+                    <div className="pl-3 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded bg-black/60 text-amber-300 border border-amber-500/40 shadow-sm">
+                          {act.short_name}
+                        </span>
+                        <span
+                          className={`text-[9px] font-mono px-2 py-0.5 rounded-full uppercase font-bold ${
+                            act.status === "active"
+                              ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                              : "bg-amber-500/10 text-amber-400 border border-amber-500/30"
+                          }`}
+                        >
+                          {act.status === "active" ? "In Force" : "Repealed"}
+                        </span>
+                      </div>
+
+                      <h3 className="font-serif text-base font-bold text-white group-hover:text-amber-300 transition-colors leading-snug">
+                        {act.full_name}
+                      </h3>
+
+                      <p className="text-[11px] text-neutral-300 line-clamp-3 leading-relaxed font-sans">
+                        {act.description}
+                      </p>
+                    </div>
+
+                    <div className="pl-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-mono text-neutral-400">
+                      <span>Enacted {act.year}</span>
+                      <span className="text-amber-300 group-hover:translate-x-1 transition-transform flex items-center gap-1 font-bold">
+                        <span>Open Whole Act</span>
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="h-4 rounded-full bg-gradient-to-r from-[#1f130b] via-[#3a2214] to-[#1f130b] border-t-2 border-amber-500/40 shadow-[0_8px_20px_rgba(0,0,0,0.9)] mt-2" />
+          </div>
+
+          {/* Popular Criminal Provisions */}
+          <div className="apple-glass-card border-amber-500/25 bg-black/65 backdrop-blur-2xl p-5 md:p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2">
+                <Tag className="h-4 w-4 text-amber-400" />
+                <h3 className="text-sm font-semibold text-white">Popular Criminal Statutory Provisions</h3>
+              </div>
+              <span className="text-xs font-mono text-neutral-400">
+                Frequently Examined in Moot Courts &amp; Academics
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {POPULAR_SECTIONS.map((sec, i) => (
+                <div
+                  key={i}
+                  onClick={() => handleOpenSection(sec.act_code, sec.section)}
+                  className="p-4 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 hover:border-amber-400/50 cursor-pointer transition-all space-y-1.5 group shadow-md"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-white group-hover:text-amber-300 font-mono">
+                      {sec.act_code} Sec. {sec.section}
+                    </span>
+                    <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-white/10 text-neutral-300">
+                      {sec.category}
+                    </span>
+                  </div>
+                  <p className="text-xs text-neutral-300 line-clamp-1">{sec.title}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* ══════════════════════════════════════════════════════════════════
+           VIEW 3: UNIFIED LIVELY LAW LIBRARY FOLDERS (ALL 16 FOLDERS IN SAME MANNER)
+           ══════════════════════════════════════════════════════════════════ */
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-white/10 pb-3">
+            <div>
+              <h2 className="font-serif text-xl md:text-2xl font-bold text-white">
+                Law Library Folders
+              </h2>
+              <p className="text-xs text-neutral-400 mt-0.5">
+                Criminal Law and 15 legal subjects organized uniformly by folder — open any folder to read statutes, key provisions, and official portals.
+              </p>
+            </div>
+            <span className="text-xs font-mono text-amber-300 font-semibold shrink-0">
+              {1 + domainFolders.length} Folders
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {/* Folder 1: Criminal Law (Displayed in identical manner to all other folders) */}
+            {(() => {
+              const crimStyle = FOLDER_ACCENT_STYLES["amber"]!;
+              return (
+                <div
+                  onClick={() => setSelectedCriminalFolder(true)}
+                  className={`group rounded-3xl border-2 p-6 flex flex-col justify-between space-y-4 transition-all duration-300 cursor-pointer shadow-[0_12px_30px_rgba(0,0,0,0.8)] hover:-translate-y-1 relative overflow-hidden ${crimStyle.card}`}
+                >
+                  <div
+                    className={`absolute top-0 left-0 right-0 h-1.5 opacity-85 group-hover:opacity-100 transition-opacity ${crimStyle.topBar}`}
+                  />
+
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div
+                        className={`h-11 w-11 rounded-xl border flex items-center justify-center group-hover:scale-110 transition-transform ${crimStyle.iconBox}`}
+                      >
+                        <Folder className="h-5 w-5" />
+                      </div>
+                      <span
+                        className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${crimStyle.badge}`}
+                      >
+                        13 Volumes
+                      </span>
+                    </div>
+
+                    <h3 className="font-serif text-lg md:text-xl font-bold text-white transition-colors">
+                      Criminal Law
+                    </h3>
+
+                    <p className="text-xs text-neutral-300 leading-relaxed font-light line-clamp-2">
+                      Core Criminal Codes (BNS 2023, BNSS 2023, BSA 2023, IPC, CrPC, IEA) and Special Acts (POCSO, NDPS, SC/ST, JJ, IT, PMLA, Arms).
+                    </p>
+
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {["BNS 2023", "BNSS 2023", "BSA 2023", "+10 Acts"].map((chip, idx) => (
+                        <span
+                          key={idx}
+                          className={`text-[10px] font-mono px-2 py-0.5 rounded border ${crimStyle.chip}`}
+                        >
+                          {chip}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs font-mono">
+                    <span className="text-[10px] text-emerald-300 truncate max-w-[165px]">
+                      Gazette of India / India Code
+                    </span>
+                    <span className={`font-bold flex items-center gap-1 shrink-0 ${crimStyle.cta}`}>
+                      <span>Open Folder</span>
+                      <ChevronRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Remaining 15 Domain Folders (Lively varied jewel-tone accents, clean normal names) */}
+            {domainFolders.map((folder) => {
+              const fStyle =
+                FOLDER_ACCENT_STYLES[folder.accent] ||
+                FOLDER_ACCENT_STYLES["purple"]!;
+              return (
                 <div
                   key={folder.domain_id}
                   onClick={() => {
                     setSelectedDomainFolder(folder);
                     setSelectedVolume(folder.volumes[0] || null);
                   }}
-                  className="group rounded-3xl bg-gradient-to-br from-[#1d1230]/90 via-[#120b20]/95 to-[#090512]/98 border-2 border-purple-500/35 hover:border-purple-400 p-6 flex flex-col justify-between space-y-4 transition-all duration-300 cursor-pointer shadow-[0_12px_30px_rgba(0,0,0,0.8)] hover:shadow-[0_15px_35px_rgba(168,85,247,0.22)] hover:-translate-y-1 relative overflow-hidden"
+                  className={`group rounded-3xl border-2 p-6 flex flex-col justify-between space-y-4 transition-all duration-300 cursor-pointer shadow-[0_12px_30px_rgba(0,0,0,0.8)] hover:-translate-y-1 relative overflow-hidden ${fStyle.card}`}
                 >
-                  <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-500 via-fuchsia-400 to-indigo-500 opacity-75 group-hover:opacity-100 transition-opacity" />
+                  <div
+                    className={`absolute top-0 left-0 right-0 h-1.5 opacity-85 group-hover:opacity-100 transition-opacity ${fStyle.topBar}`}
+                  />
 
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="h-10 w-10 rounded-xl bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-purple-300 group-hover:scale-110 transition-transform">
+                      <div
+                        className={`h-11 w-11 rounded-xl border flex items-center justify-center group-hover:scale-110 transition-transform ${fStyle.iconBox}`}
+                      >
                         <Folder className="h-5 w-5" />
                       </div>
-                      <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/40">
+                      <span
+                        className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${fStyle.badge}`}
+                      >
                         {folder.volumes.length}{" "}
                         {folder.volumes.length === 1 ? "Volume" : "Volumes"}
                       </span>
                     </div>
 
-                    <h3 className="font-serif text-lg font-bold text-white group-hover:text-purple-200 transition-colors">
+                    <h3 className="font-serif text-lg md:text-xl font-bold text-white transition-colors">
                       {folder.folder_title}
                     </h3>
 
@@ -1414,7 +1582,7 @@ function StudentLibraryPage() {
                       {folder.volumes.map((v) => (
                         <span
                           key={v.id}
-                          className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.05] text-purple-200 border border-white/10"
+                          className={`text-[10px] font-mono px-2 py-0.5 rounded border ${fStyle.chip}`}
                         >
                           {v.short_name}
                         </span>
@@ -1426,15 +1594,15 @@ function StudentLibraryPage() {
                     <span className="text-[10px] text-emerald-300 truncate max-w-[165px]">
                       {folder.source_label}
                     </span>
-                    <span className="text-purple-300 group-hover:text-white font-bold flex items-center gap-1 shrink-0">
+                    <span className={`font-bold flex items-center gap-1 shrink-0 ${fStyle.cta}`}>
                       <span>Open Folder</span>
                       <ChevronRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                     </span>
                   </div>
                 </div>
-              ))}
-            </div>
-          </section>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>

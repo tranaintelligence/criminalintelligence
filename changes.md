@@ -1,5 +1,16 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-04] - Legal Library Uniform Lively Folder Grid & Natural Subject Naming
+
+### Changes
+1. **Uniform Folder Display Across All 16 Domains (`src/routes/_authenticated/student.library.tsx`)**:
+   - Converted the Criminal Law Vault from a standalone expanded block into a uniform folder card (**"Criminal Law"**) styled identically alongside the 15 domain folders inside one **Law Library Folders** grid.
+   - Clicking **Criminal Law** now opens its dedicated **Criminal Law Folder Reader** (`selectedCriminalFolder` view) containing the Core/Special filter tabs, 13 Leather-Bound Criminal Volumes, Bookshelf ledge, and Popular Criminal Provisions — matching the same folder-entry pattern (`← Return to Legal Library Folders`) as all other domains.
+   - Renamed headers and folder labels to clean, natural phrasing (`Law Library Folders` and clean subject names like `Criminal Law`, `Constitutional Law`, `Civil Law`, etc.).
+2. **Vibrant Multi-Hue Jewel-Tone Styling (`FOLDER_ACCENT_STYLES`)**:
+   - Styled all 16 library folders using distinct, lively jewel-tone gradients, luminous top accent bars, glowing folder icon boxes, and matched chip colors (`amber`, `purple`, `sky`, `indigo`, `fuchsia`, `emerald`, `rose`, `teal`, `violet`, `cyan`, `pink`).
+
+
 ## [2026-12-04] - Interactive Multi-Judgment Study Centre, Source Attributions & Foldered Legal Library
 
 ### Changes
