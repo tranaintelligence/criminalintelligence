@@ -225,6 +225,8 @@ export function StudyAnimatedStoryAcademy({ domainId }: { domainId: LawDomainId 
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [recallSubmitted, setRecallSubmitted] = useState(false);
   const [blurFormula, setBlurFormula] = useState(false);
+  const [hideExampleOutcomes, setHideExampleOutcomes] = useState(false);
+  const [revealedExampleIdx, setRevealedExampleIdx] = useState<Record<number, boolean>>({});
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [isInView, setIsInView] = useState(true);
@@ -254,6 +256,7 @@ export function StudyAnimatedStoryAcademy({ domainId }: { domainId: LawDomainId 
     setIsPlaying(true);
     setSelectedOption(null);
     setRecallSubmitted(false);
+    setRevealedExampleIdx({});
   }, [chapterIdx, domainId]);
 
   // Pause timers when scrolled offscreen for smooth scroll performance
@@ -748,6 +751,107 @@ export function StudyAnimatedStoryAcademy({ domainId }: { domainId: LawDomainId 
               </p>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* 5+ Real-World Examples & Illustrations (With Optional Blur Recall) */}
+      <div className="rounded-3xl bg-[#100c1a] border border-purple-500/25 p-5 md:p-7 space-y-5 shadow-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-amber-400" />
+              <span className="text-xs font-mono uppercase tracking-wider text-amber-300 font-semibold">
+                {activeChapter.illustrations.length} Real-World Examples &amp; Illustrations
+              </span>
+            </div>
+            <h4 className="text-sm md:text-base font-bold text-white">
+              Apply Chapter {activeChapter.number} Across {activeChapter.illustrations.length} Fact Situations
+            </h4>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setHideExampleOutcomes((prev) => !prev);
+              setRevealedExampleIdx({});
+            }}
+            className={`rounded-full border px-3.5 py-1.5 text-xs font-mono flex items-center gap-1.5 cursor-pointer self-start sm:self-auto transition-colors ${
+              hideExampleOutcomes
+                ? "bg-amber-500/25 border-amber-400/60 text-amber-200"
+                : "bg-white/[0.05] hover:bg-white/[0.1] border-white/15 text-neutral-300 hover:text-white"
+            }`}
+          >
+            {hideExampleOutcomes ? (
+              <>
+                <Eye className="h-3.5 w-3.5" />
+                <span>Show All Verdicts</span>
+              </>
+            ) : (
+              <>
+                <EyeOff className="h-3.5 w-3.5" />
+                <span>Hide Verdicts (Test Yourself)</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3.5">
+          {activeChapter.illustrations.map((exItem, exIdx) => {
+            const isBlurred = hideExampleOutcomes && !revealedExampleIdx[exIdx];
+            const letter = String.fromCharCode(97 + exIdx);
+            return (
+              <div
+                key={exIdx}
+                className="p-4 md:p-5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-purple-400/40 transition-colors space-y-2.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="h-6 w-6 rounded-lg bg-purple-500/20 border border-purple-400/40 text-purple-200 font-mono text-xs flex items-center justify-center font-bold shrink-0">
+                      ({letter})
+                    </span>
+                    <span className="text-xs md:text-sm font-semibold text-white">
+                      {exItem.label}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-200 border border-sky-400/35">
+                    {exItem.ruleApplied}
+                  </span>
+                </div>
+
+                <p
+                  className="text-xs md:text-sm text-neutral-200 leading-relaxed font-['Times_New_Roman',_Times,_serif]"
+                  style={{ fontFamily: "'Times New Roman', Times, serif" }}
+                >
+                  {exItem.situation}
+                </p>
+
+                <div
+                  onClick={() =>
+                    isBlurred &&
+                    setRevealedExampleIdx((prev) => ({ ...prev, [exIdx]: true }))
+                  }
+                  className={`p-3 rounded-xl bg-emerald-950/25 border border-emerald-500/25 text-xs text-emerald-100 leading-relaxed flex items-start gap-2 transition-all ${
+                    isBlurred ? "cursor-pointer hover:bg-emerald-950/40" : ""
+                  }`}
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                  <div className="flex-1">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-300 mr-2 font-bold">
+                      Verdict:
+                    </span>
+                    <span className={isBlurred ? "blur-sm select-none" : ""}>
+                      {exItem.outcome}
+                    </span>
+                    {isBlurred && (
+                      <span className="ml-2 text-[10px] font-mono text-amber-300 underline">
+                        (Click to reveal)
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 

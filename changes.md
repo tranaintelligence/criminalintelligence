@@ -1,5 +1,17 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-05] - Added 5 Real-World Illustrations & Active-Recall Verdicts to Every Story Chapter
+
+### Changes
+1. **Added 320 Tailored Examples Across All 64 Chapters (`src/lib/study-story-illustrations-part1.ts`, `src/lib/study-story-illustrations-part2.ts`, `src/lib/study-story-illustrations.ts`)**:
+   - Authored **5 distinct Bare-Act style examples/illustrations** (labeled `(a)` through `(e)`) for every single chapter across all **16 Study Centre law domains** (`64 chapters × 5 examples = 320 illustrations`).
+   - Wired `illustrations: getChapterIllustrations(...)` directly onto `StorySyllabusChapter` in `src/lib/study-domain-stories.ts`.
+
+2. **Interactive 5-Illustration Active-Recall Deck (`src/components/StudyAnimatedStoryAcademy.tsx`)**:
+   - Rendered all 5 fact illustrations beneath the animated story stage with statutory/precedent tags and legal verdicts.
+   - Added **Hide Verdicts (Test Yourself)** toggle so students can actively blur each verdict and click individual examples to verify recall.
+
+
 ## [2026-12-04] - Study Centre Full-Subject Animated Story Academy & Active Recall Section
 
 ### Changes

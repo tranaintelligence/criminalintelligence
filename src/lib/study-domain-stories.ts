@@ -1,4 +1,10 @@
 import type { LawDomainId } from "./student-study-domains";
+import {
+  getChapterIllustrations,
+  type StoryIllustrationExample,
+} from "./study-story-illustrations";
+
+export type { StoryIllustrationExample };
 
 export type StoryTheme =
   | "criminal_action"
@@ -42,6 +48,7 @@ export interface StorySyllabusChapter {
   theme: StoryTheme;
   castLine: string;
   scenes: [StorySceneFrame, StorySceneFrame, StorySceneFrame];
+  illustrations: StoryIllustrationExample[];
   recall: RecallCheckpoint;
 }
 
@@ -115,6 +122,7 @@ function makeChapter(
         propLabel: s3[7],
       },
     ],
+    illustrations: getChapterIllustrations(id, title, statutesCovered),
     recall,
   };
 }
