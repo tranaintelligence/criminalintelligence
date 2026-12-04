@@ -70,7 +70,7 @@ function StudentConvertersPage() {
   const [loading, setLoading] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
-  const [sortBy, setSortBy] = useState<"src" | "tgt">("src");
+  const [sortBy, setSortBy] = useState<"src" | "tgt">("tgt");
 
   // Determine source code based on active pair
   const sourceCode = useMemo(() => {
@@ -106,21 +106,57 @@ function StudentConvertersPage() {
     };
   }, [sourceCode, searchQuery]);
 
-  // Filter and sort mappings chronologically by section number
+  // Filter and sort mappings chronologically by section number (start to end)
   const filteredMappings = useMemo(() => {
     const base =
       classificationFilter === "all"
         ? mappings
+        : classificationFilter === "mapped"
+        ? mappings.filter(
+            (m) => m.mapping_type.toLowerCase() !== "2023 provision"
+          )
         : mappings.filter(
             (m) => m.mapping_type.toLowerCase() === classificationFilter.toLowerCase()
           );
 
-    return [...base].sort((a, b) =>
-      sortBy === "src"
-        ? compareSectionNumbers(a.src_sec, b.src_sec)
-        : compareSectionNumbers(a.tgt_sec, b.tgt_sec)
-    );
+    return [...base].sort((a, b) => {
+      if (sortBy === "tgt") {
+        const cmp = compareSectionNumbers(a.tgt_sec, b.tgt_sec);
+        return cmp !== 0 ? cmp : compareSectionNumbers(a.src_sec, b.src_sec);
+      }
+      const cmp = compareSectionNumbers(a.src_sec, b.src_sec);
+      return cmp !== 0 ? cmp : compareSectionNumbers(a.tgt_sec, b.tgt_sec);
+    });
   }, [mappings, classificationFilter, sortBy]);
+
+  // Quick range jump anchors (e.g. §1, §51, §101...) when viewing full sequence
+  const rangeMarkers = useMemo(() => {
+    if (sortBy !== "tgt" || filteredMappings.length < 25) return [];
+    const step = filteredMappings.length > 400 ? 100 : 50;
+    const markers: Array<{ label: string; sec: number }> = [];
+    const maxSec = filteredMappings.reduce((mx, m) => {
+      const n = parseInt(m.tgt_sec, 10);
+      return !isNaN(n) && n > mx ? n : mx;
+    }, 0);
+    for (let s = 1; s <= maxSec; s += step) {
+      markers.push({ label: `§${s}`, sec: s });
+    }
+    if (maxSec > 0 && markers[markers.length - 1]?.sec !== maxSec) {
+      markers.push({ label: `§${maxSec}`, sec: maxSec });
+    }
+    return markers;
+  }, [filteredMappings, sortBy]);
+
+  function jumpToSectionBlock(targetNum: number) {
+    const targetIdx = filteredMappings.findIndex((m) => {
+      const n = parseInt(m.tgt_sec, 10);
+      return !isNaN(n) && n >= targetNum;
+    });
+    if (targetIdx >= 0 && typeof document !== "undefined") {
+      const el = document.getElementById(`conv-row-${targetIdx}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
 
   // Auto-open the first matching provision so the 16-bit pixel explainer is immediately visible
   useEffect(() => {
@@ -318,7 +354,8 @@ function StudentConvertersPage() {
         {/* Classification Filter Dropdown / Tabs */}
         <div className="flex items-center gap-1.5 p-1 bg-white/[0.03] border border-white/10 rounded-2xl overflow-x-auto shrink-0 text-xs">
           {[
-            { id: "all", label: "All Mappings" },
+            { id: "all", label: "All Sections" },
+            { id: "mapped", label: "Concordance Mapped" },
             { id: "exact equivalent", label: "Exact Equivalent" },
             { id: "substantially similar", label: "Substantially Similar" },
             { id: "modified provision", label: "Modified Provision" },
@@ -357,6 +394,17 @@ function StudentConvertersPage() {
             <span className="text-neutral-400 px-2">Order by:</span>
             <button
               type="button"
+              onClick={() => setSortBy("tgt")}
+              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                sortBy === "tgt"
+                  ? "bg-purple-500/35 text-white border border-purple-400/60 font-semibold"
+                  : "text-neutral-400 hover:text-white"
+              }`}
+            >
+              {activePair === "IPC_BNS" ? "BNS (§ 1➔358)" : activePair === "CRPC_BNSS" ? "BNSS (§ 1➔531)" : "BSA (§ 1➔170)"}
+            </button>
+            <button
+              type="button"
               onClick={() => setSortBy("src")}
               className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
                 sortBy === "src"
@@ -366,19 +414,25 @@ function StudentConvertersPage() {
             >
               {activePair === "IPC_BNS" ? "IPC (§)" : activePair === "CRPC_BNSS" ? "CrPC (§)" : "IEA (§)"}
             </button>
-            <button
-              type="button"
-              onClick={() => setSortBy("tgt")}
-              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                sortBy === "tgt"
-                  ? "bg-purple-500/35 text-white border border-purple-400/60 font-semibold"
-                  : "text-neutral-400 hover:text-white"
-              }`}
-            >
-              {activePair === "IPC_BNS" ? "BNS (§)" : activePair === "CRPC_BNSS" ? "BNSS (§)" : "BSA (§)"}
-            </button>
           </div>
         </div>
+
+        {/* Section Range Jump Bar (Section 1 to End) */}
+        {rangeMarkers.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 pb-1">
+            <span className="text-[11px] font-mono text-neutral-400">Jump to Section:</span>
+            {rangeMarkers.map((mk) => (
+              <button
+                key={mk.sec}
+                type="button"
+                onClick={() => jumpToSectionBlock(mk.sec)}
+                className="apple-glass-pill px-2.5 py-1 text-[11px] font-mono text-purple-200 hover:text-white hover:bg-purple-500/25 border-white/15 cursor-pointer"
+              >
+                {mk.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {loading ? (
           <div className="text-center py-12 text-xs text-neutral-400 font-mono">
@@ -399,8 +453,9 @@ function StudentConvertersPage() {
 
               return (
                 <div
+                  id={`conv-row-${idx}`}
                   key={rowKey}
-                  className={`rounded-2xl border transition-all ${
+                  className={`rounded-2xl border transition-all scroll-mt-6 ${
                     isExpanded
                       ? "p-6 md:p-8 bg-gradient-to-br from-[#1b102d]/85 via-[#110b1c]/95 to-[#0b0912]/98 border-purple-400/70 shadow-[0_14px_40px_rgba(168,85,247,0.18)]"
                       : "p-5 md:p-6 bg-gradient-to-r from-white/[0.04] via-white/[0.02] to-white/[0.04] hover:from-purple-950/20 hover:via-purple-900/10 hover:to-indigo-950/20 border-white/10 hover:border-purple-400/60 shadow-sm hover:shadow-[0_10px_25px_rgba(168,85,247,0.15)]"

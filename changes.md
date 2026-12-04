@@ -1,5 +1,19 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-04] - Complete Start-to-End Statutory Sections (BNS 1–358, BNSS 1–531, BSA 1–170)
+
+### Changes
+1. **Generated Complete Gazette Corpus Index (`scripts/build-converter-full-data.ts`, `public/data/converter-full.json`)**:
+   - Compiled every section from start to end out of `legal_sources/corpus.json` and `legal_sources/registry.py`: **372** entries covering **BNS §1–358**, **532** entries covering **BNSS §1–531**, and **170** entries covering **BSA §1–170** with inferred human-readable titles, Gazette text, and verified concordance links.
+
+2. **Updated Backend & Frontend Loaders (`legal_sources/library_service.py`, `src/lib/student-legal-library.ts`)**:
+   - Added `_infer_heading_from_text` and expanded `get_law_concordance_mappings` so backend `/api/converter/search` includes all sections from Section 1 through the final section (`358`, `531`, `170`) without omitting unmapped or newly enacted 2023 provisions (`BNS §69, 111, 112, 113, 304`, `BNSS §105`, etc.).
+   - Updated `fetchLawConverterMappings` and `fetchActSections` fallback to lazily load and cache `/data/converter-full.json`, guaranteeing instant full-statute coverage both online and offline.
+
+3. **Chronological Start-to-End View & Range Jump Controls (`src/routes/_authenticated/student.converters.tsx`)**:
+   - Defaulted chronological ordering to enacted 2023 sections (`BNS § 1➔358`, `BNSS § 1➔531`, `BSA § 1➔170`) with one-click toggle to Former Law order (`IPC / CrPC / IEA`), added **Concordance Mapped** filter tab alongside classification tabs, and added **Jump to Section** quick navigation pills (`§1`, `§51`, `§101`, ... `§358` / `§531` / `§170`).
+
+
 ## [2026-12-04] - Chronological Statutory Section Ordering Across Converters & Legal Library
 
 ### Changes

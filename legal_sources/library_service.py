@@ -282,6 +282,25 @@ _SECTIONS_BY_ACT_AND_NUM: Dict[str, Dict[str, Dict[str, Any]]] = {}
 _INITIALIZED = False
 
 
+def _infer_heading_from_text(code: str, sec: str, exact_text: str) -> str:
+    clean = " ".join((exact_text or "").split()).strip()
+    if not clean:
+        return f"Section {sec} of {code}"
+    if sec == "1":
+        return "Short title, commencement and application"
+    if sec == "2" and re.match(r"^(\(1\)\s*)?In this (Sanhita|Adhiniyam)", clean, re.IGNORECASE):
+        return "Definitions"
+    body = re.sub(r"^\(1\)\s*", "", clean)
+    stop_match = re.match(r"^(.{18,110}?)[.;:—–]", body)
+    if stop_match:
+        body = stop_match.group(1).strip()
+    elif len(body) > 95:
+        cut = body[:95]
+        last_sp = cut.rfind(" ")
+        body = (cut[:last_sp] if last_sp > 40 else cut).strip() + "…"
+    return body[:1].upper() + body[1:]
+
+
 def _init_corpus():
     global _CORPUS_RECORDS, _SECTIONS_BY_ACT_AND_NUM, _INITIALIZED
     if _INITIALIZED:
@@ -317,8 +336,7 @@ def _init_corpus():
         if not rec.get("heading") and (code, sec) in concordance_titles:
             rec["heading"] = concordance_titles[(code, sec)]
         elif not rec.get("heading"):
-            # Try to infer heading from first line or default
-            rec["heading"] = f"Section {sec} of {code}"
+            rec["heading"] = _infer_heading_from_text(code, sec, rec.get("exact_text", ""))
 
         if code not in _SECTIONS_BY_ACT_AND_NUM:
             _SECTIONS_BY_ACT_AND_NUM[code] = {}
@@ -737,6 +755,8 @@ def get_sections_for_act(act_code: str, query: Optional[str] = None, limit: int 
     q = (query or "").lower().strip()
 
     for sec_num, rec in secs_map.items():
+        if sec_num == "1(1)" and "1" in secs_map:
+            continue
         heading = rec.get("heading", "")
         text = rec.get("exact_text", "")
         if not q or (q in sec_num.lower() or q in heading.lower() or q in text.lower()):
@@ -950,7 +970,9 @@ def get_law_concordance_mappings(source_act: str, query: Optional[str] = None) -
             for p in getattr(r, "_IEA_TO_BSA", [])
         ]
 
+    seen_tgts = set()
     for item in pairs:
+        seen_tgts.add(item["tgt_sec"])
         if not q or (
             q in item["src_sec"].lower()
             or q in item["tgt_sec"].lower()
@@ -996,8 +1018,47 @@ def get_law_concordance_mappings(source_act: str, query: Optional[str] = None) -
                 "notes": f"Statutory transition from {item['src_act']} Section {item['src_sec']} to {item['tgt_act']} Section {item['tgt_sec']}."
             })
 
+    # Include every remaining section from start (Sec. 1) to end (358 / 531 / 170)
+    if "IPC" in src or "BNS" in src:
+        tgt_code, tgt_act_lbl, src_act_lbl = "BNS", "BNS 2023", "IPC 1860"
+    elif "CRPC" in src or "BNSS" in src:
+        tgt_code, tgt_act_lbl, src_act_lbl = "BNSS", "BNSS 2023", "CrPC 1973"
+    else:
+        tgt_code, tgt_act_lbl, src_act_lbl = "BSA", "BSA 2023", "IEA 1872"
+
+    new_prov_map = getattr(r, "_NEW_PROVISIONS", {})
+    for sec_num, rec in _SECTIONS_BY_ACT_AND_NUM.get(tgt_code, {}).items():
+        if sec_num == "1(1)" or sec_num in seen_tgts:
+            continue
+        heading = rec.get("heading") or f"Section {sec_num} of {tgt_code}"
+        exact_text = rec.get("exact_text") or f"Official Gazette text of Section {sec_num} of {tgt_act_lbl}."
+        new_info = new_prov_map.get((tgt_code, sec_num))
+        if new_info:
+            heading = new_info[1]
+            m_type = "Modified Provision"
+            src_label = "New in 2023"
+        else:
+            m_type = "2023 Provision"
+            src_label = "2023 Code"
+
+        if not q or (q in sec_num.lower() or q in heading.lower() or q in exact_text.lower()):
+            mappings.append({
+                "src_act": src_act_lbl,
+                "src_sec": src_label,
+                "tgt_act": tgt_act_lbl,
+                "tgt_sec": sec_num,
+                "title": heading,
+                "mapping_type": m_type,
+                "src_wording": f"Consult {src_act_lbl} corresponding chapter or repeal savings for pre-1 July 2024 matters.",
+                "tgt_wording": exact_text,
+                "changes_summary": f"{tgt_act_lbl} Section {sec_num} statutory provision ({heading}).",
+                "punishment_comparison": f"Applies to acts or proceedings governed by {tgt_act_lbl} from 1 July 2024.",
+                "transitional_note": f"Conduct or procedural events prior to 1 July 2024 remain governed by {src_act_lbl} under Section 358 BNS / Section 531 BNSS.",
+                "notes": f"{tgt_act_lbl} Section {sec_num}."
+            })
+
     def _sec_sort_key(m_item):
-        s = str(m_item["src_sec"]).strip().upper()
+        s = str(m_item["tgt_sec"]).strip().upper()
         match = re.match(r"^(\d+)([A-Z]*)(?:\((\d+)\))?", s)
         if not match:
             return (999999, s, 0, s)

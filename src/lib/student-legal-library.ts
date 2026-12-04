@@ -818,6 +818,33 @@ export async function fetchActDetails(actId: string): Promise<Act | null> {
   );
 }
 
+interface FullConverterDataset {
+  IPC_BNS: SectionMapping[];
+  CRPC_BNSS: SectionMapping[];
+  IEA_BSA: SectionMapping[];
+}
+
+let fullConverterCache: FullConverterDataset | null = null;
+let fullConverterPromise: Promise<FullConverterDataset | null> | null = null;
+
+async function loadFullConverterDataset(): Promise<FullConverterDataset | null> {
+  if (fullConverterCache) return fullConverterCache;
+  if (typeof window === "undefined") return null;
+  if (!fullConverterPromise) {
+    fullConverterPromise = fetch("/data/converter-full.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.IPC_BNS)) {
+          fullConverterCache = data as FullConverterDataset;
+          return fullConverterCache;
+        }
+        return null;
+      })
+      .catch(() => null);
+  }
+  return fullConverterPromise;
+}
+
 export async function fetchActSections(
   actId: string,
   query?: string,
@@ -827,13 +854,56 @@ export async function fetchActSections(
   try {
     let url = `${API_URL}/api/legal/acts/${encodeURIComponent(actId)}/sections?limit=${limit}&offset=${offset}`;
     if (query) url += `&q=${encodeURIComponent(query)}`;
-    const res = await fetch(url);
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 3500);
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(tid);
     if (res.ok) {
-      return await res.json();
+      const payload = await res.json();
+      if (Array.isArray(payload.sections) && payload.sections.length > 0) {
+        return payload;
+      }
     }
   } catch (err) {
-    console.warn("Failed fetching sections from API:", err);
+    console.warn("Failed fetching sections from API, falling back to local corpus:", err);
   }
+
+  // Fallback to checked-in Gazette corpus (full BNS 1-358, BNSS 1-531, BSA 1-170)
+  const dataset = await loadFullConverterDataset();
+  if (dataset) {
+    const code = actId.toUpperCase().trim();
+    const list =
+      code === "BNS"
+        ? dataset.IPC_BNS
+        : code === "BNSS"
+        ? dataset.CRPC_BNSS
+        : code === "BSA"
+        ? dataset.IEA_BSA
+        : null;
+
+    if (list) {
+      const seen = new Set<string>();
+      const q = (query || "").toLowerCase().trim();
+      const rows: any[] = [];
+      for (const m of list) {
+        if (seen.has(m.tgt_sec)) continue;
+        seen.add(m.tgt_sec);
+        const text = m.tgt_wording || "";
+        if (!q || m.tgt_sec.toLowerCase().includes(q) || m.title.toLowerCase().includes(q) || text.toLowerCase().includes(q)) {
+          rows.push({
+            act_code: code,
+            section: m.tgt_sec,
+            heading: m.title,
+            snippet: text.slice(0, 180) + (text.length > 180 ? "..." : ""),
+            has_exact_text: true,
+          });
+        }
+      }
+      rows.sort((a, b) => compareSectionNumbers(String(a.section), String(b.section)));
+      return { total: rows.length, sections: rows.slice(offset, offset + limit) };
+    }
+  }
+
   return { total: 0, sections: [] };
 }
 
@@ -913,27 +983,92 @@ export async function searchLegalLibrary(query: string, actFilter?: string): Pro
 }
 
 export async function fetchLawConverterMappings(sourceAct: string, query?: string): Promise<SectionMapping[]> {
+  const norm = sourceAct.toUpperCase().trim();
+  const q = (query || "").toLowerCase().trim();
+
+  const seedMap = new Map<string, SectionMapping>();
+  for (const s of SEED_CONVERTER_MAPPINGS) {
+    seedMap.set(`${s.tgt_act}:${s.tgt_sec}:${s.src_sec.split("/")[0]}`, s);
+    seedMap.set(`${s.tgt_act}:${s.tgt_sec}`, s);
+  }
+
+  // Prefer the complete start-to-end 1..max dataset and enrich with backend + seed notes
+  const dataset = await loadFullConverterDataset();
+  let apiMappings: SectionMapping[] = [];
   try {
     let url = `${API_URL}/api/converter/search?source_act=${encodeURIComponent(sourceAct)}`;
     if (query) url += `&q=${encodeURIComponent(query)}`;
-    const res = await fetch(url);
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 3000);
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(tid);
     if (res.ok) {
       const data = await res.json();
-      if (Array.isArray(data.mappings) && data.mappings.length > 0) return data.mappings;
+      if (Array.isArray(data.mappings)) apiMappings = data.mappings;
     }
-  } catch (err) {
-    console.warn("Converter fetch fallback:", err);
+  } catch {
+    // Offline or cold start: complete static dataset covers everything cleanly
   }
 
-  // Fallback to rich seed concordance
-  const norm = sourceAct.toUpperCase().trim();
-  const q = (query || "").toLowerCase().trim();
+  if (dataset) {
+    const baseList =
+      norm.includes("IPC") || norm.includes("BNS")
+        ? dataset.IPC_BNS
+        : norm.includes("CRPC") || norm.includes("BNSS")
+        ? dataset.CRPC_BNSS
+        : dataset.IEA_BSA;
+
+    // Index richer live API rows if available
+    const apiByKey = new Map<string, SectionMapping>();
+    for (const m of apiMappings) {
+      apiByKey.set(`${m.tgt_sec}:${m.src_sec}`, m);
+    }
+
+    const merged = baseList.map((row) => {
+      const apiHit = apiByKey.get(`${row.tgt_sec}:${row.src_sec}`);
+      const seedHit =
+        seedMap.get(`${row.tgt_act}:${row.tgt_sec}:${row.src_sec}`) ||
+        seedMap.get(`${row.tgt_act}:${row.tgt_sec}`);
+
+      return {
+        ...row,
+        ...(apiHit ? { changes_summary: apiHit.changes_summary, src_wording: apiHit.src_wording } : {}),
+        ...(seedHit && seedHit.src_sec.includes(row.src_sec)
+          ? {
+              src_wording: seedHit.src_wording || row.src_wording,
+              tgt_wording: seedHit.tgt_wording || row.tgt_wording,
+              changes_summary: seedHit.changes_summary || row.changes_summary,
+              punishment_comparison: seedHit.punishment_comparison || row.punishment_comparison,
+              procedural_shift: seedHit.procedural_shift || row.procedural_shift,
+              transitional_note: seedHit.transitional_note || row.transitional_note,
+            }
+          : {}),
+      };
+    });
+
+    if (!q) return merged;
+    return merged.filter(
+      (m) =>
+        m.src_sec.toLowerCase().includes(q) ||
+        m.tgt_sec.toLowerCase().includes(q) ||
+        m.title.toLowerCase().includes(q) ||
+        (m.changes_summary && m.changes_summary.toLowerCase().includes(q)) ||
+        (m.tgt_wording && m.tgt_wording.toLowerCase().includes(q))
+    );
+  }
+
+  if (apiMappings.length > 0) return apiMappings;
+
+  // Last-resort seed fallback
   return SEED_CONVERTER_MAPPINGS.filter((m) => {
     const actMatch =
-      (norm.includes("IPC") || norm.includes("BNS")) ? (m.src_act.includes("IPC") || m.tgt_act.includes("BNS"))
-      : (norm.includes("CRPC") || norm.includes("BNSS")) ? (m.src_act.includes("CrPC") || m.tgt_act.includes("BNSS"))
-      : (norm.includes("IEA") || norm.includes("BSA")) ? (m.src_act.includes("IEA") || m.tgt_act.includes("BSA"))
-      : true;
+      norm.includes("IPC") || norm.includes("BNS")
+        ? m.src_act.includes("IPC") || m.tgt_act.includes("BNS")
+        : norm.includes("CRPC") || norm.includes("BNSS")
+        ? m.src_act.includes("CrPC") || m.tgt_act.includes("BNSS")
+        : norm.includes("IEA") || norm.includes("BSA")
+        ? m.src_act.includes("IEA") || m.tgt_act.includes("BSA")
+        : true;
 
     if (!actMatch) return false;
     if (!q) return true;
