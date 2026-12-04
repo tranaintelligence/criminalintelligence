@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Play,
   Pause,
@@ -57,7 +57,7 @@ const PALETTE: Record<string, string> = {
   ".": "transparent",
 };
 
-function PixelGrid({
+const PixelGrid = React.memo(function PixelGrid({
   matrix,
   pixelSize = 4.6,
   className = "",
@@ -92,7 +92,7 @@ function PixelGrid({
       )}
     </svg>
   );
-}
+});
 
 // ═════════════════════════════════════════════════════════════════════════════
 // 16-BIT CHARACTER & PROP SPRITES
@@ -263,11 +263,30 @@ export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
   const story = useMemo(() => getIllustrationForMapping(item), [item]);
   const scenes = story.scenes;
 
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [isInView, setIsInView] = useState(true);
   const [isPlaying, setIsPlaying] = useState(true);
   const [speedMultiplier, setSpeedMultiplier] = useState<1 | 1.5>(1);
   const [animFrame, setAnimFrame] = useState(0);
   const [playheadMs, setPlayheadMs] = useState(0);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
+
+  // Pause background timers when scrolled offscreen so page scrolling stays 60/120fps
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setIsInView(entry.isIntersecting);
+      },
+      { threshold: 0.05 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  const activelyRunning = isPlaying && isInView;
 
   const stepDuration = SCENE_DURATION_MS / speedMultiplier;
   const totalDurationMs = stepDuration * scenes.length;
@@ -283,21 +302,21 @@ export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
   }, [item.src_act, item.src_sec, item.tgt_act, item.tgt_sec]);
 
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!activelyRunning) return;
     const spriteTimer = setInterval(() => {
       setAnimFrame((prev) => (prev + 1) % 4);
-    }, 360);
+    }, 420);
     return () => clearInterval(spriteTimer);
-  }, [isPlaying]);
+  }, [activelyRunning]);
 
   useEffect(() => {
-    if (!isPlaying) return;
-    const tickMs = 80;
+    if (!activelyRunning) return;
+    const tickMs = 250;
     const timer = setInterval(() => {
       setPlayheadMs((prev) => (prev + tickMs >= totalDurationMs ? 0 : prev + tickMs));
     }, tickMs);
     return () => clearInterval(timer);
-  }, [isPlaying, totalDurationMs]);
+  }, [activelyRunning, totalDurationMs]);
 
   useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -366,7 +385,10 @@ export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
     : PERSON_Z_IDLE;
 
   return (
-    <div className="rounded-2xl border border-purple-400/40 bg-gradient-to-br from-[#0b0716] via-[#0f0a1e] to-[#080912] overflow-hidden shadow-[0_14px_45px_rgba(124,58,237,0.2)]">
+    <div
+      ref={containerRef}
+      className="rounded-2xl border border-purple-400/40 bg-[#0c0916] overflow-hidden shadow-lg"
+    >
       {/* Top Situational Video Header */}
       <div className="px-5 md:px-6 py-4 bg-white/[0.04] border-b border-white/10 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3">
@@ -573,7 +595,7 @@ export function ConverterPixelExplainer({ item }: { item: SectionMapping }) {
         <div className="space-y-3">
           <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-purple-500 via-fuchsia-400 to-emerald-400 transition-all duration-100"
+              className="h-full bg-gradient-to-r from-purple-500 via-fuchsia-400 to-emerald-400 transition-[width] duration-300 ease-linear"
               style={{
                 width: `${((sceneIndex + sceneProgressPct / 100) / scenes.length) * 100}%`,
               }}

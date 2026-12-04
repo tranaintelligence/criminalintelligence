@@ -1,5 +1,17 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-04] - Eliminated Scroll Frame Drops Across Law Converters & Legal Library
+
+### Changes
+1. **Removed Compositor Blur Layers & Windowed Scrolling Rows (`src/routes/_authenticated/student.converters.tsx`, `src/routes/_authenticated/student.library.tsx`)**:
+   - **Root Cause Fixed**: Rendering 372–532 section rows inside `.apple-glass-card` (`backdrop-filter: blur(40px)`) with nested `.apple-glass-pill` (`backdrop-filter: blur(20px)`) buttons and multi-glow `box-shadow`s created 1,000+ GPU blur compositor layers on Safari/iPad during scroll, causing severe frame drops.
+   - Replaced `.apple-glass-card` / `.apple-glass-pill` blur classes and nested box-shadows on repeating list rows and outer list wrappers with lightweight flat translucent styling and fast `transition-colors duration-150`.
+   - Added progressive incremental rendering (`visibleCount` starting at 60 with `IntersectionObserver` `rootMargin: "900px 0px"` sentinel auto-appending +80 chunks, plus auto-expansion when using **Jump to Section** pills or **Show All Sections**), paired with CSS `contentVisibility: "auto"` / `containIntrinsicSize` on collapsed cards in both Converters and Legal Library.
+
+2. **Offscreen Animation Pause & Memoization (`src/components/ConverterPixelExplainer.tsx`)**:
+   - Wrapped `PixelGrid` in `React.memo`, added an `IntersectionObserver` pausing background sprite/playhead timers automatically whenever the video card scrolls offscreen, and relaxed playhead React ticks from `80ms` to `250ms` paired with smooth CSS `transition-[width] duration-300 ease-linear` on the scrubber.
+
+
 ## [2026-12-04] - Fix Watch & Compare Button Overflow Inside Law Converters Card
 
 ### Changes

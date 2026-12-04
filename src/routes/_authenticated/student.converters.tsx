@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import {
   ArrowLeftRight,
   Search,
@@ -71,6 +71,8 @@ function StudentConvertersPage() {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<"src" | "tgt">("tgt");
+  const [visibleCount, setVisibleCount] = useState<number>(60);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   // Determine source code based on active pair
   const sourceCode = useMemo(() => {
@@ -153,13 +155,21 @@ function StudentConvertersPage() {
       return !isNaN(n) && n >= targetNum;
     });
     if (targetIdx >= 0 && typeof document !== "undefined") {
-      const el = document.getElementById(`conv-row-${targetIdx}`);
-      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (targetIdx + 20 > visibleCount) {
+        setVisibleCount(Math.min(filteredMappings.length, targetIdx + 40));
+      }
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          const el = document.getElementById(`conv-row-${targetIdx}`);
+          el?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 40);
+      });
     }
   }
 
-  // Auto-open the first matching provision so the 16-bit pixel explainer is immediately visible
+  // Auto-open the first matching provision & reset progressive chunk count
   useEffect(() => {
+    setVisibleCount(60);
     if (filteredMappings.length === 0) {
       setExpandedKey(null);
       return;
@@ -167,6 +177,31 @@ function StudentConvertersPage() {
     const first = filteredMappings[0];
     setExpandedKey(`${first.src_act}-${first.src_sec}-${first.tgt_act}-${first.tgt_sec}-0`);
   }, [filteredMappings]);
+
+  // Incrementally append chunks ahead of scroll to maintain locked 60/120fps
+  useEffect(() => {
+    const sentinel = loadMoreRef.current;
+    if (!sentinel || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleCount((prev) =>
+            prev < filteredMappings.length
+              ? Math.min(filteredMappings.length, prev + 80)
+              : prev
+          );
+        }
+      },
+      { rootMargin: "900px 0px" }
+    );
+    obs.observe(sentinel);
+    return () => obs.disconnect();
+  }, [filteredMappings.length, visibleCount]);
+
+  const visibleMappings = useMemo(
+    () => filteredMappings.slice(0, visibleCount),
+    [filteredMappings, visibleCount]
+  );
 
   function handleCopyMapping(item: SectionMapping, index?: number) {
     const text = `${item.src_act} Section ${item.src_sec} ➔ ${item.tgt_act} Section ${item.tgt_sec} (${item.title})\n\nChanges Summary: ${item.changes_summary || "Corresponding enactment under 2023 Sanhitas."}\nTransitional Rule: ${item.transitional_note || "Section 358 BNS / 531 BNSS savings clause applies."}`;
@@ -375,8 +410,8 @@ function StudentConvertersPage() {
         </div>
       </div>
 
-      {/* Concordance Results List */}
-      <div className="apple-glass-card border-white/15 p-5 sm:p-6 md:p-8 space-y-5 shadow-xl min-w-0 overflow-hidden">
+      {/* Concordance Results List (GPU-lightweight container without heavy backdrop-blur overhead) */}
+      <div className="rounded-3xl bg-[#0e0c14]/95 border border-white/15 p-5 sm:p-6 md:p-8 space-y-5 shadow-xl min-w-0 overflow-hidden">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -426,7 +461,7 @@ function StudentConvertersPage() {
                 key={mk.sec}
                 type="button"
                 onClick={() => jumpToSectionBlock(mk.sec)}
-                className="apple-glass-pill px-2.5 py-1 text-[11px] font-mono text-purple-200 hover:text-white hover:bg-purple-500/25 border-white/15 cursor-pointer"
+                className="rounded-full bg-white/[0.06] hover:bg-purple-500/25 border border-white/15 hover:border-purple-400/50 px-2.5 py-1 text-[11px] font-mono text-purple-200 hover:text-white cursor-pointer transition-colors duration-150"
               >
                 {mk.label}
               </button>
@@ -446,8 +481,9 @@ function StudentConvertersPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-5">
-            {filteredMappings.map((item, idx) => {
+          <>
+          <div className="grid grid-cols-1 gap-4">
+            {visibleMappings.map((item, idx) => {
               const rowKey = `${item.src_act}-${item.src_sec}-${item.tgt_act}-${item.tgt_sec}-${idx}`;
               const isExpanded = expandedKey === rowKey;
 
@@ -455,10 +491,15 @@ function StudentConvertersPage() {
                 <div
                   id={`conv-row-${idx}`}
                   key={rowKey}
-                  className={`rounded-2xl border transition-all scroll-mt-6 min-w-0 overflow-hidden ${
+                  style={
                     isExpanded
-                      ? "p-5 sm:p-6 md:p-8 bg-gradient-to-br from-[#1b102d]/85 via-[#110b1c]/95 to-[#0b0912]/98 border-purple-400/70 shadow-[0_14px_40px_rgba(168,85,247,0.18)]"
-                      : "p-5 md:p-6 bg-gradient-to-r from-white/[0.04] via-white/[0.02] to-white/[0.04] hover:from-purple-950/20 hover:via-purple-900/10 hover:to-indigo-950/20 border-white/10 hover:border-purple-400/60 shadow-sm hover:shadow-[0_10px_25px_rgba(168,85,247,0.15)]"
+                      ? undefined
+                      : { contentVisibility: "auto", containIntrinsicSize: "auto 110px" }
+                  }
+                  className={`rounded-2xl border transition-colors duration-150 scroll-mt-6 min-w-0 overflow-hidden ${
+                    isExpanded
+                      ? "p-5 sm:p-6 md:p-8 bg-[#150f24] border-purple-400/70 shadow-lg"
+                      : "p-5 md:p-6 bg-white/[0.03] hover:bg-purple-950/20 border-white/10 hover:border-purple-400/50"
                   }`}
                 >
                   {/* Summary Row (responsive grid keeps buttons strictly inside card bounds) */}
@@ -484,12 +525,12 @@ function StudentConvertersPage() {
                     {/* Center: Transition Indicator */}
                     <div className="flex items-center gap-2 shrink-0 justify-start sm:justify-center">
                       <div
-                        className={`h-8 w-8 rounded-full border flex items-center justify-center transition-all group-hover:scale-110 shrink-0 ${
+                        className={`h-8 w-8 rounded-full border flex items-center justify-center shrink-0 ${
                           activePair === "IPC_BNS"
-                            ? "bg-purple-500/20 border-purple-400/50 text-purple-200 shadow-[0_0_12px_rgba(168,85,247,0.3)]"
+                            ? "bg-purple-500/20 border-purple-400/50 text-purple-200"
                             : activePair === "CRPC_BNSS"
-                            ? "bg-sky-500/20 border-sky-400/50 text-sky-200 shadow-[0_0_12px_rgba(14,165,233,0.3)]"
-                            : "bg-emerald-500/20 border-emerald-400/50 text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.3)]"
+                            ? "bg-sky-500/20 border-sky-400/50 text-sky-200"
+                            : "bg-emerald-500/20 border-emerald-400/50 text-emerald-200"
                         }`}
                       >
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -497,10 +538,10 @@ function StudentConvertersPage() {
                       <span
                         className={`text-[10px] font-mono px-2.5 py-1 rounded-full border font-bold tracking-wide whitespace-nowrap ${
                           item.mapping_type.toLowerCase().includes("exact")
-                            ? "bg-emerald-500/20 text-emerald-200 border-emerald-400/50 shadow-[0_0_12px_rgba(16,185,129,0.25)]"
+                            ? "bg-emerald-500/20 text-emerald-200 border-emerald-400/50"
                             : item.mapping_type.toLowerCase().includes("modified")
-                            ? "bg-amber-500/20 text-amber-200 border-amber-400/50 shadow-[0_0_12px_rgba(245,158,11,0.25)]"
-                            : "bg-purple-500/20 text-purple-200 border-purple-400/50 shadow-[0_0_12px_rgba(168,85,247,0.25)]"
+                            ? "bg-amber-500/20 text-amber-200 border-amber-400/50"
+                            : "bg-purple-500/20 text-purple-200 border-purple-400/50"
                         }`}
                       >
                         {item.mapping_type}
@@ -516,7 +557,7 @@ function StudentConvertersPage() {
                         >
                           Section {item.tgt_sec}
                         </span>
-                        <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/50 font-bold shadow-sm shrink-0">
+                        <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/50 font-bold shrink-0">
                           {item.tgt_act}
                         </span>
                       </div>
@@ -528,7 +569,7 @@ function StudentConvertersPage() {
                       </p>
                     </div>
 
-                    {/* Actions (stays inside box on all viewports) */}
+                    {/* Actions (GPU-lightweight pills without backdrop-filter blur) */}
                     <div
                       className="sm:col-span-3 xl:col-span-1 flex flex-wrap items-center justify-end gap-2 pt-3 xl:pt-0 border-t xl:border-t-0 border-white/10 shrink-0"
                       onClick={(e) => e.stopPropagation()}
@@ -536,7 +577,7 @@ function StudentConvertersPage() {
                       <button
                         type="button"
                         onClick={() => handleCopyMapping(item, idx)}
-                        className="apple-glass-pill px-3 py-1.5 text-xs text-neutral-300 hover:text-white flex items-center gap-1.5 cursor-pointer hover:border-white/30 whitespace-nowrap"
+                        className="rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/20 px-3 py-1.5 text-xs text-neutral-300 hover:text-white flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors duration-150"
                         title="Copy Citation"
                       >
                         {copiedIndex === idx ? (
@@ -550,10 +591,10 @@ function StudentConvertersPage() {
                       <button
                         type="button"
                         onClick={() => setExpandedKey(isExpanded ? null : rowKey)}
-                        className={`apple-glass-pill px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer font-semibold transition-all whitespace-nowrap ${
+                        className={`rounded-full border px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer font-semibold transition-colors duration-150 whitespace-nowrap ${
                           isExpanded
-                            ? "bg-purple-500/35 text-white border-purple-400/80 shadow-[0_0_16px_rgba(168,85,247,0.3)]"
-                            : "text-purple-200 hover:text-white bg-purple-500/20 border-purple-400/50 hover:bg-purple-500/30 shadow-[0_0_12px_rgba(168,85,247,0.2)]"
+                            ? "bg-purple-500/35 text-white border-purple-400/80"
+                            : "text-purple-200 hover:text-white bg-purple-500/20 border-purple-400/50 hover:bg-purple-500/35"
                         }`}
                       >
                         <Film className="h-3.5 w-3.5 text-purple-300 shrink-0" />
@@ -722,6 +763,24 @@ function StudentConvertersPage() {
               );
             })}
           </div>
+          {visibleCount < filteredMappings.length && (
+            <div
+              ref={loadMoreRef}
+              className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3 text-xs font-mono text-neutral-400"
+            >
+              <span>
+                Showing {visibleCount} of {filteredMappings.length} sections smoothly...
+              </span>
+              <button
+                type="button"
+                onClick={() => setVisibleCount(filteredMappings.length)}
+                className="rounded-full bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/50 px-4 py-1.5 text-purple-200 hover:text-white cursor-pointer transition-colors"
+              >
+                Show All {filteredMappings.length} Sections
+              </button>
+            </div>
+          )}
+        </>
         )}
       </div>
     </div>

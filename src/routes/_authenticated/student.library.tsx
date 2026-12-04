@@ -1007,7 +1007,8 @@ function StudentLibraryPage() {
                 <div
                   key={idx}
                   onClick={() => handleOpenSection(selectedAct.code, sec.section)}
-                  className="p-4 rounded-2xl bg-black/60 hover:bg-black/85 border border-white/10 hover:border-amber-400/60 cursor-pointer transition-all space-y-2 group shadow-lg flex flex-col justify-between"
+                  style={{ contentVisibility: "auto", containIntrinsicSize: "auto 168px" }}
+                  className="p-4 rounded-2xl bg-[#100e16] hover:bg-[#181424] border border-white/10 hover:border-amber-400/60 cursor-pointer transition-colors duration-150 space-y-2 group flex flex-col justify-between"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
@@ -1043,8 +1044,8 @@ function StudentLibraryPage() {
               ))}
             </div>
           ) : (
-            /* Continuous Reader Mode (Reads entire Bare Act like a book) */
-            <div className="apple-glass-card border-amber-500/20 bg-black/85 p-6 md:p-10 space-y-8 divide-y divide-white/10 max-w-4xl mx-auto shadow-2xl">
+            /* Continuous Reader Mode (Reads entire Bare Act like a book - GPU lightweight) */
+            <div className="rounded-3xl border border-amber-500/20 bg-black/85 p-6 md:p-10 space-y-8 divide-y divide-white/10 max-w-4xl mx-auto shadow-xl">
               <div className="text-center pb-6 space-y-2">
                 <span className="text-xs font-mono uppercase tracking-[0.2em] text-amber-300 font-bold block">
                   Official Gazette Bare Act Reader
@@ -1058,7 +1059,11 @@ function StudentLibraryPage() {
               </div>
 
               {filteredActSections.map((sec, idx) => (
-                <div key={idx} className="pt-6 space-y-3">
+                <div
+                  key={idx}
+                  style={{ contentVisibility: "auto", containIntrinsicSize: "auto 180px" }}
+                  className="pt-6 space-y-3"
+                >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
@@ -1073,7 +1078,7 @@ function StudentLibraryPage() {
                     </div>
                     <button
                       onClick={() => handleOpenSection(selectedAct.code, sec.section)}
-                      className="apple-glass-pill px-2.5 py-1 text-[11px] text-amber-300 hover:text-white flex items-center gap-1 cursor-pointer"
+                      className="rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/20 px-2.5 py-1 text-[11px] text-amber-300 hover:text-white flex items-center gap-1 cursor-pointer transition-colors duration-150"
                     >
                       <span>5-Tab Breakdown</span>
                       <ChevronRight className="h-3 w-3" />
