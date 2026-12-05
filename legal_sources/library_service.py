@@ -1075,13 +1075,111 @@ def get_law_concordance_mappings(source_act: str, query: Optional[str] = None) -
     return mappings
 
 
+_TOPIC_SOURCE_RULES: List[tuple] = [
+    ("bnss", "India Code — Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023", "https://www.indiacode.nic.in/handle/123456789/21809"),
+    ("bharatiya nagarik", "India Code — Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023", "https://www.indiacode.nic.in/handle/123456789/21809"),
+    ("bsa", "India Code — Bharatiya Sakshya Adhiniyam (BSA), 2023", "https://www.indiacode.nic.in/handle/123456789/21810"),
+    ("bharatiya sakshya", "India Code — Bharatiya Sakshya Adhiniyam (BSA), 2023", "https://www.indiacode.nic.in/handle/123456789/21810"),
+    ("bns", "India Code — Bharatiya Nyaya Sanhita (BNS), 2023", "https://www.indiacode.nic.in/handle/123456789/21808"),
+    ("bharatiya nyaya", "India Code — Bharatiya Nyaya Sanhita (BNS), 2023", "https://www.indiacode.nic.in/handle/123456789/21808"),
+    ("ipc", "India Code — Indian Penal Code, 1860", "https://www.indiacode.nic.in/handle/123456789/2263"),
+    ("crpc", "India Code — Code of Criminal Procedure, 1973", "https://www.indiacode.nic.in/handle/123456789/1611"),
+    ("pocso", "India Code — POCSO Act, 2012", "https://www.indiacode.nic.in/handle/123456789/2079"),
+    ("ndps", "India Code — NDPS Act, 1985", "https://www.indiacode.nic.in/handle/123456789/1792"),
+    ("constitution", "Legislative Dept. — Constitution of India", "https://legislative.gov.in/constitution-of-india/"),
+    ("fundamental rights", "Legislative Dept. — Constitution of India", "https://legislative.gov.in/constitution-of-india/"),
+    ("writ jurisdiction", "Legislative Dept. — Constitution of India (Arts. 32 & 226)", "https://legislative.gov.in/constitution-of-india/"),
+    ("art. ", "Legislative Dept. — Constitution of India", "https://legislative.gov.in/constitution-of-india/"),
+    ("article ", "Legislative Dept. — Constitution of India", "https://legislative.gov.in/constitution-of-india/"),
+    ("cpc", "India Code — Code of Civil Procedure, 1908", "https://www.indiacode.nic.in/handle/123456789/2191"),
+    ("contract", "India Code — Indian Contract Act, 1872", "https://www.indiacode.nic.in/handle/123456789/2182"),
+    ("specific relief", "India Code — Specific Relief Act, 1963", "https://www.indiacode.nic.in/handle/123456789/1601"),
+    ("torts", "M.C. Mehta v. Union of India — Absolute Liability", "https://indiankanoon.org/doc/1486949/"),
+    ("lokpal", "India Code — Lokpal and Lokayuktas Act, 2013", "https://www.indiacode.nic.in/handle/123456789/2130"),
+    ("natural justice", "A.K. Kraipak v. Union of India — Natural Justice", "https://indiankanoon.org/doc/639803/"),
+    ("judicial review", "Kesavananda Bharati v. State of Kerala (1973)", "https://indiankanoon.org/doc/257876/"),
+    ("delegated legislation", "Legislative Dept. — Constitution of India", "https://legislative.gov.in/constitution-of-india/"),
+    ("hohfeld", "Minerva Mills Ltd. v. Union of India — Jurisprudence", "https://indiankanoon.org/doc/1939993/"),
+    ("positivism", "Minerva Mills Ltd. v. Union of India — Jurisprudence", "https://indiankanoon.org/doc/1939993/"),
+    ("pure theory", "Minerva Mills Ltd. v. Union of India — Jurisprudence", "https://indiankanoon.org/doc/1939993/"),
+    ("stare decisis", "Bengal Immunity Co. Ltd. v. State of Bihar — Art. 141", "https://indiankanoon.org/doc/1305415/"),
+    ("mediation", "India Code — The Mediation Act, 2023", "https://www.indiacode.nic.in/handle/123456789/2157"),
+    ("arbitration", "India Code — Arbitration & Conciliation Act, 1996", "https://www.indiacode.nic.in/handle/123456789/1978"),
+    ("lok adalat", "India Code — Legal Services Authorities Act, 1987", "https://www.indiacode.nic.in/handle/123456789/1908"),
+    ("legal services", "India Code — Legal Services Authorities Act, 1987", "https://www.indiacode.nic.in/handle/123456789/1908"),
+    ("tribunal", "L. Chandra Kumar v. Union of India — Tribunals & Art. 226", "https://indiankanoon.org/doc/1152518/"),
+    ("hindu succession", "India Code — Hindu Succession Act, 1956", "https://www.indiacode.nic.in/handle/123456789/1630"),
+    ("hsa", "India Code — Hindu Succession Act, 1956", "https://www.indiacode.nic.in/handle/123456789/1630"),
+    ("special marriage", "India Code — Special Marriage Act, 1954", "https://www.indiacode.nic.in/handle/123456789/1387"),
+    ("hindu marriage", "India Code — Hindu Marriage Act, 1955", "https://www.indiacode.nic.in/handle/123456789/1592"),
+    ("maintenance", "India Code — Hindu Marriage Act, 1955", "https://www.indiacode.nic.in/handle/123456789/1592"),
+    ("rera", "India Code — RERA Act, 2016", "https://www.indiacode.nic.in/handle/123456789/2159"),
+    ("transfer of property", "India Code — Transfer of Property Act, 1882", "https://www.indiacode.nic.in/handle/123456789/2338"),
+    ("tpa", "India Code — Transfer of Property Act, 1882", "https://www.indiacode.nic.in/handle/123456789/2338"),
+    ("code on wages", "India Code — Code on Wages, 2019", "https://www.indiacode.nic.in/handle/123456789/13631"),
+    ("industrial relations", "India Code — Industrial Relations Code, 2020", "https://www.indiacode.nic.in/handle/123456789/15982"),
+    ("posh", "India Code — POSH Act, 2013", "https://www.indiacode.nic.in/handle/123456789/2104"),
+    ("patent", "India Code — The Patents Act, 1970", "https://www.indiacode.nic.in/handle/123456789/1392"),
+    ("trade mark", "India Code — Trade Marks Act, 1999", "https://www.indiacode.nic.in/handle/123456789/1993"),
+    ("copyright", "India Code — The Copyright Act, 1957", "https://www.indiacode.nic.in/handle/123456789/1363"),
+    ("gst", "India Code — Central Goods & Services Tax Act, 2017", "https://www.indiacode.nic.in/handle/123456789/15689"),
+    ("income tax", "India Code — Income-tax Act, 1961", "https://www.indiacode.nic.in/handle/123456789/2435"),
+    ("tax", "India Code — Income-tax Act, 1961", "https://www.indiacode.nic.in/handle/123456789/2435"),
+    ("sarfaesi", "India Code — SARFAESI Act, 2002", "https://www.indiacode.nic.in/handle/123456789/2006"),
+    ("ni act", "India Code — Negotiable Instruments Act, 1881", "https://www.indiacode.nic.in/handle/123456789/2134"),
+    ("ibc", "IBBI Legal Framework — IBC, 2016", "https://ibbi.gov.in/legal-framework/act"),
+    ("dpdp", "MeitY — DPDP Act, 2023", "https://www.meity.gov.in/content/digital-personal-data-protection-act-2023"),
+    ("it act", "India Code — Information Technology Act, 2000", "https://www.indiacode.nic.in/handle/123456789/1999"),
+    ("contempt", "India Code — Contempt of Courts Act, 1971", "https://www.indiacode.nic.in/handle/123456789/1628"),
+    ("defamation", "Subramanian Swamy v. Union of India — Defamation", "https://indiankanoon.org/doc/95255479/"),
+    ("press freedom", "R. Rajagopal v. State of Tamil Nadu — Press Freedom", "https://indiankanoon.org/doc/501107/"),
+    ("broadcast", "India Code — Cinematograph Act, 1952", "https://www.indiacode.nic.in/handle/123456789/1553"),
+    ("mtp", "India Code — Medical Termination of Pregnancy Act, 1971 (PDF)", "https://www.indiacode.nic.in/bitstream/123456789/6832/1/mtp-act-1971.pdf"),
+    ("mental healthcare", "India Code — Mental Healthcare Act, 2017", "https://www.indiacode.nic.in/handle/123456789/2249"),
+    ("medical negligence", "Jacob Mathew v. State of Punjab — Medical Negligence", "https://indiankanoon.org/doc/871062/"),
+    ("vclt", "UN Treaty Series — Vienna Convention on Law of Treaties (1969)", "https://legal.un.org/ilc/texts/instruments/english/conventions/1_1_1969.pdf"),
+    ("vcdr", "UN Treaty Series — Vienna Convention on Diplomatic Relations (1961)", "https://legal.un.org/ilc/texts/instruments/english/conventions/9_1_1961.pdf"),
+    ("unclos", "UN Division for Ocean Affairs — UNCLOS 1982 (PDF)", "https://www.un.org/depts/los/convention_agreements/texts/unclos/unclos_e.pdf"),
+    ("icj", "International Court of Justice — Official Statute", "https://www.icj-cij.org/statute"),
+]
+
+
+def _resolve_topic_source(
+    topic_text: str,
+    sources: List[Dict[str, str]],
+    fallback_source: Dict[str, str],
+) -> Dict[str, str]:
+    norm = (topic_text or "").lower()
+    for needle, label, url in _TOPIC_SOURCE_RULES:
+        if needle in norm:
+            return {"label": label, "url": url}
+    return sources[0] if sources else fallback_source
+
+
 def get_daily_question(domain: Optional[str] = None) -> Dict[str, Any]:
+    from legal_sources.study_enrichments import DOMAIN_SOURCES_MAP
+    sources = DOMAIN_SOURCES_MAP.get(domain or "criminal-law", [])
+    fallback_source = {
+        "label": "India Code — Bharatiya Nyaya Sanhita (BNS), 2023",
+        "url": "https://www.indiacode.nic.in/handle/123456789/21808",
+    }
     if domain and domain != "criminal-law":
         from legal_sources.study_catalog import DOMAIN_DAILY_PROBLEMS
         q = DOMAIN_DAILY_PROBLEMS.get(domain)
         if q:
-            return q
-    return DAILY_LEGAL_QUESTIONS[0]
+            src = _resolve_topic_source(
+                f"{q.get('related_act', '')} {q.get('applicable_section', '')} {q.get('topic', '')}",
+                sources,
+                fallback_source,
+            )
+            return {**q, "source_label": src["label"], "source_url": src["url"]}
+    base_q = DAILY_LEGAL_QUESTIONS[0]
+    src = _resolve_topic_source(
+        f"{base_q.get('related_act', '')} {base_q.get('applicable_section', '')}",
+        sources,
+        fallback_source,
+    )
+    return {**base_q, "source_label": src["label"], "source_url": src["url"]}
 
 
 def get_judgment_of_the_day(domain: Optional[str] = None) -> Dict[str, Any]:
@@ -1090,7 +1188,11 @@ def get_judgment_of_the_day(domain: Optional[str] = None) -> Dict[str, Any]:
         j = DOMAIN_JUDGMENTS.get(domain)
         if j:
             return j
-    return JUDGMENTS_OF_THE_DAY[0]
+    return {
+        **JUDGMENTS_OF_THE_DAY[0],
+        "source_label": "Supreme Court of India / Indian Kanoon (SMW (Crl) 4/2021)",
+        "source_url": "https://indiankanoon.org/doc/195024227/",
+    }
 
 
 def get_study_mcqs(
@@ -1099,11 +1201,17 @@ def get_study_mcqs(
     domain: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
     from legal_sources.study_catalog import DOMAIN_MCQS
+    from legal_sources.study_enrichments import DOMAIN_SOURCES_MAP
 
-    if domain and domain != "criminal-law":
-        pool = list(DOMAIN_MCQS.get(domain, []))
-    elif domain == "criminal-law":
-        pool = list(STUDY_MCQS)
+    did = domain or "criminal-law"
+    sources = DOMAIN_SOURCES_MAP.get(did, [])
+    fallback_source = {
+        "label": "India Code — Bharatiya Nyaya Sanhita (BNS), 2023",
+        "url": "https://www.indiacode.nic.in/handle/123456789/21808",
+    }
+
+    if did != "criminal-law":
+        pool = list(DOMAIN_MCQS.get(did, []))
     else:
         pool = list(STUDY_MCQS)
 
@@ -1113,7 +1221,16 @@ def get_study_mcqs(
     if topic:
         t_norm = topic.upper().strip()
         pool = [m for m in pool if t_norm in m.get("topic", "").upper()]
-    return pool
+
+    out: List[Dict[str, Any]] = []
+    for m in pool:
+        src = _resolve_topic_source(
+            f"{m.get('act', '')} {m.get('reference_section', '')} {m.get('topic', '')}",
+            sources,
+            fallback_source,
+        )
+        out.append({**m, "source_label": src["label"], "source_url": src["url"]})
+    return out
 
 
 def get_study_domains() -> List[Dict[str, Any]]:
@@ -1162,15 +1279,27 @@ def get_study_domain_bundle(domain_id: str) -> Optional[Dict[str, Any]]:
             "exam_application": "Cite directly for BNSS Section 479 one-third undertrial detention relief and Article 21 liberty.",
         }
         judgments = [base_judg] + list(DOMAIN_ADDITIONAL_JUDGMENTS.get("criminal-law", []))
+        first_src = _resolve_topic_source(
+            f"{DAILY_LEGAL_QUESTIONS[0].get('related_act', '')} {DAILY_LEGAL_QUESTIONS[0].get('applicable_section', '')}",
+            sources,
+            primary_source,
+        )
         first_q = {
             **DAILY_LEGAL_QUESTIONS[0],
             "hint": "Examine Section 479(1) Proviso 1 BNSS threshold for first-time offenders.",
-            "source_label": primary_source["label"],
-            "source_url": primary_source["url"],
+            "source_label": first_src["label"],
+            "source_url": first_src["url"],
         }
         second_q = DOMAIN_SECOND_PROBLEMS.get("criminal-law")
         daily_questions = [first_q] + ([second_q] if second_q else [])
-        mcqs = [{**m, "source_label": primary_source["label"], "source_url": primary_source["url"]} for m in STUDY_MCQS]
+        mcqs = []
+        for m in STUDY_MCQS:
+            m_src = _resolve_topic_source(
+                f"{m.get('act', '')} {m.get('reference_section', '')} {m.get('topic', '')}",
+                sources,
+                primary_source,
+            )
+            mcqs.append({**m, "source_label": m_src["label"], "source_url": m_src["url"]})
         return {
             "domain": meta_with_sources,
             "sources": sources,
@@ -1188,8 +1317,8 @@ def get_study_domain_bundle(domain_id: str) -> Optional[Dict[str, Any]]:
     if base_j:
         judgments.append({
             **base_j,
-            "source_label": base_j.get("source_label") or (sources[0]["label"] if sources else primary_source["label"]),
-            "source_url": base_j.get("source_url") or (sources[0]["url"] if sources else primary_source["url"]),
+            "source_label": base_j.get("source_label") or primary_source["label"],
+            "source_url": base_j.get("source_url") or primary_source["url"],
             "exam_application": f"Cite {base_j.get('case_name')} ({base_j.get('citation')}) as leading authority under {meta['title']}.",
         })
     judgments.extend(DOMAIN_ADDITIONAL_JUDGMENTS.get(domain_id, []))
@@ -1197,24 +1326,39 @@ def get_study_domain_bundle(domain_id: str) -> Optional[Dict[str, Any]]:
     first_q = DOMAIN_DAILY_PROBLEMS.get(domain_id)
     daily_questions: List[Dict[str, Any]] = []
     if first_q:
+        fq_src = _resolve_topic_source(
+            f"{first_q.get('related_act', '')} {first_q.get('applicable_section', '')} {first_q.get('topic', '')}",
+            sources,
+            primary_source,
+        )
         daily_questions.append({
             **first_q,
             "hint": f"Identify the core statutory test under {first_q.get('applicable_section', meta['title'])}.",
-            "source_label": primary_source["label"],
-            "source_url": primary_source["url"],
+            "source_label": fq_src["label"],
+            "source_url": fq_src["url"],
         })
     second_q = DOMAIN_SECOND_PROBLEMS.get(domain_id)
     if second_q:
         daily_questions.append(second_q)
 
-    mcqs = [
-        {**m, "source_label": primary_source["label"], "source_url": primary_source["url"]}
-        for m in DOMAIN_MCQS.get(domain_id, [])
-    ]
-    concepts = [
-        {**c, "source_label": primary_source["label"], "source_url": primary_source["url"]}
-        for c in DOMAIN_CONCEPTS.get(domain_id, [])
-    ]
+    mcqs = []
+    for m in DOMAIN_MCQS.get(domain_id, []):
+        m_src = _resolve_topic_source(
+            f"{m.get('act', '')} {m.get('reference_section', '')} {m.get('topic', '')}",
+            sources,
+            primary_source,
+        )
+        mcqs.append({**m, "source_label": m_src["label"], "source_url": m_src["url"]})
+
+    concepts = []
+    for c in DOMAIN_CONCEPTS.get(domain_id, []):
+        c_src = _resolve_topic_source(
+            f"{c.get('act_code', '')} {c.get('section_number', '')} {c.get('heading', '')}",
+            sources,
+            primary_source,
+        )
+        concepts.append({**c, "source_label": c_src["label"], "source_url": c_src["url"]})
+
     guides = [
         {**g, "sources": sources}
         for g in DOMAIN_REVISION_GUIDES.get(domain_id, [])
@@ -1252,8 +1396,14 @@ def get_study_concept_detail(domain_id: str, concept_key: str) -> Optional[Dict[
             or norm in c.get("heading", "").lower()
             or norm in c.get("section_number", "").lower()
         ):
-            return {**c, "source_label": primary_source["label"], "source_url": primary_source["url"]}
+            c_src = _resolve_topic_source(
+                f"{c.get('act_code', '')} {c.get('section_number', '')} {c.get('heading', '')}",
+                sources,
+                primary_source,
+            )
+            return {**c, "source_label": c_src["label"], "source_url": c_src["url"]}
     if concepts:
+        c_src = _resolve_topic_source(concept_key, sources, primary_source)
         return {
             "key": norm,
             "act_code": domain_id.upper().replace("-", " "),
@@ -1267,8 +1417,8 @@ def get_study_concept_detail(domain_id: str, concept_key: str) -> Optional[Dict[
                 "Exceptions & Defences: Applicable statutory carve-outs and proportionality checks.",
             ],
             "punishment": "Consequences and remedies depend on the governing statute or constitutional writ jurisdiction.",
-            "source_label": primary_source["label"],
-            "source_url": primary_source["url"],
+            "source_label": c_src["label"],
+            "source_url": c_src["url"],
         }
     return None
 

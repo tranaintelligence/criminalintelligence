@@ -38,6 +38,74 @@ const OFFICIAL_ACT_URLS = {
   bsa: 'https://www.mha.gov.in/sites/default/files/2024-04/250882_english_01042024_0.pdf',
 } as const;
 
+const OFFICIAL_ACT_PATTERNS: Array<[RegExp, string]> = [
+  [/\bbharatiya\s+nyaya|\bbns\b/i, OFFICIAL_ACT_URLS.bns],
+  [/\bbharatiya\s+nagarik|\bbnss\b/i, OFFICIAL_ACT_URLS.bnss],
+  [/\bbharatiya\s+sakshya|\bbsa\b/i, OFFICIAL_ACT_URLS.bsa],
+  [/\bindian\s+penal\s+code|\bipc\b/i, 'https://www.indiacode.nic.in/handle/123456789/2263'],
+  [/code\s+of\s+criminal\s+procedure|\bcrpc\b/i, 'https://www.indiacode.nic.in/handle/123456789/1611'],
+  [/\bindian\s+evidence|\biea\b/i, 'https://www.indiacode.nic.in/handle/123456789/2188'],
+  [/\bconstitution\b|\barticle\s+\d+/i, 'https://legislative.gov.in/constitution-of-india/'],
+  [/\bpocso\b|protection\s+of\s+children/i, 'https://www.indiacode.nic.in/handle/123456789/2079'],
+  [/sc\/?st|atrocities/i, 'https://www.indiacode.nic.in/handle/123456789/1522'],
+  [/\bndps\b|narcotic\s+drugs/i, 'https://www.indiacode.nic.in/handle/123456789/1792'],
+  [/juvenile\s+justice|\bjj\s*act\b/i, 'https://www.indiacode.nic.in/handle/123456789/2148'],
+  [/\bpmla\b|money\s+laundering/i, 'https://www.indiacode.nic.in/handle/123456789/2036'],
+  [/\barms\s+act\b/i, 'https://www.indiacode.nic.in/handle/123456789/1513'],
+  [/motor\s+vehicle|\bmva\b/i, 'https://www.indiacode.nic.in/handle/123456789/1798'],
+  [/code\s+of\s+civil\s+procedure|\bcpc\b/i, 'https://www.indiacode.nic.in/handle/123456789/2191'],
+  [/\bcontract\s+act\b/i, 'https://www.indiacode.nic.in/handle/123456789/2182'],
+  [/specific\s+relief|\bsra\b/i, 'https://www.indiacode.nic.in/handle/123456789/1601'],
+  [/lokpal/i, 'https://www.indiacode.nic.in/handle/123456789/2130'],
+  [/arbitration/i, 'https://www.indiacode.nic.in/handle/123456789/1978'],
+  [/mediation\s+act/i, 'https://www.indiacode.nic.in/handle/123456789/2157'],
+  [/legal\s+services\s+authorities|\blsa\b|\blok\s+adalat/i, 'https://www.indiacode.nic.in/handle/123456789/1908'],
+  [/hindu\s+marriage|\bhma\b/i, 'https://www.indiacode.nic.in/handle/123456789/1592'],
+  [/hindu\s+succession|\bhsa\b/i, 'https://www.indiacode.nic.in/handle/123456789/1630'],
+  [/special\s+marriage/i, 'https://www.indiacode.nic.in/handle/123456789/1387'],
+  [/transfer\s+of\s+property|\btpa\b/i, 'https://www.indiacode.nic.in/handle/123456789/2338'],
+  [/real\s+estate\s*\(regulation|\brera\b/i, 'https://www.indiacode.nic.in/handle/123456789/2159'],
+  [/code\s+on\s+wages/i, 'https://www.indiacode.nic.in/handle/123456789/13631'],
+  [/industrial\s+relations\s+code|\bir\s+code\b/i, 'https://www.indiacode.nic.in/handle/123456789/15982'],
+  [/sexual\s+harassment|\bposh\b/i, 'https://www.indiacode.nic.in/handle/123456789/2104'],
+  [/\bpatents?\s+act\b/i, 'https://www.indiacode.nic.in/handle/123456789/1392'],
+  [/\btrade\s*marks?\s+act\b/i, 'https://www.indiacode.nic.in/handle/123456789/1993'],
+  [/\bcopyright\s+act\b/i, 'https://www.indiacode.nic.in/handle/123456789/1363'],
+  [/income[- ]tax\s+act/i, 'https://www.indiacode.nic.in/handle/123456789/2435'],
+  [/\bcgst\b|\bigst\b|goods\s+and\s+services\s+tax/i, 'https://www.indiacode.nic.in/handle/123456789/15689'],
+  [/insolvency|\bibc\b/i, 'https://ibbi.gov.in/legal-framework/act'],
+  [/\bsarfaesi\b|securitisation/i, 'https://www.indiacode.nic.in/handle/123456789/2006'],
+  [/negotiable\s+instruments|\bni\s+act\b/i, 'https://www.indiacode.nic.in/handle/123456789/2134'],
+  [/digital\s+personal\s+data|\bdpdp\b/i, 'https://www.meity.gov.in/content/digital-personal-data-protection-act-2023'],
+  [/information\s+technology|\bit\s+act\b/i, 'https://www.indiacode.nic.in/handle/123456789/1999'],
+  [/contempt\s+of\s+courts/i, 'https://www.indiacode.nic.in/handle/123456789/1628'],
+  [/cinematograph/i, 'https://www.indiacode.nic.in/handle/123456789/1553'],
+  [/mental\s+healthcare/i, 'https://www.indiacode.nic.in/handle/123456789/2249'],
+  [/medical\s+termination|\bmtp\b/i, 'https://www.indiacode.nic.in/bitstream/123456789/6832/1/mtp-act-1971.pdf'],
+];
+
+const GENERIC_ROOT_PATH_RE = /^\/(?:judgments\/?)?$/;
+
+const TRUSTED_OFFICIAL_HOSTS = [
+  'mha.gov.in',
+  'indiacode.nic.in',
+  'indiankanoon.org',
+  'legislative.gov.in',
+  'ibbi.gov.in',
+  'meity.gov.in',
+  'labour.gov.in',
+  'legal.un.org',
+  'un.org',
+  'icj-cij.org',
+];
+
+const resolveByIdentity = (identity: string): string | null => {
+  for (const [pattern, url] of OFFICIAL_ACT_PATTERNS) {
+    if (pattern.test(identity)) return url;
+  }
+  return null;
+};
+
 const isVerifiedSource = (source: SourceChunk): boolean => {
   const status = source.quote_status?.trim().toLowerCase();
   return source.verified === true && !!status && VERIFIED_QUOTE_STATUSES.has(status);
@@ -94,21 +162,19 @@ const getOfficialActUrl = (source: SourceChunk): string | null => {
     try {
       const parsed = new URL(suppliedUrl);
       const hostname = parsed.hostname.toLowerCase();
-      const isOfficialHost = hostname === 'mha.gov.in' || hostname.endsWith('.mha.gov.in') || hostname.includes('indiacode.nic.in');
-      if (parsed.protocol === 'https:' && isOfficialHost) return parsed.toString();
+      const isOfficialHost = TRUSTED_OFFICIAL_HOSTS.some(
+        (h) => hostname === h || hostname.endsWith(`.${h}`)
+      );
+      const isGenericRoot = GENERIC_ROOT_PATH_RE.test(parsed.pathname);
+      if (parsed.protocol === 'https:' && isOfficialHost && !isGenericRoot) {
+        return parsed.toString();
+      }
     } catch {
       // No safe official URL was supplied.
     }
   }
 
-  // Keep a provision-specific official URL when the source provides one;
-  // otherwise fall back to the official Act document.
-  if (identity.includes('bharatiya nyaya') || /\bbns\b/.test(identity)) return OFFICIAL_ACT_URLS.bns;
-  if (identity.includes('bharatiya nagarik') || /\bbnss\b/.test(identity)) return OFFICIAL_ACT_URLS.bnss;
-  if (identity.includes('bharatiya sakshya') || /\bbsa\b/.test(identity)) return OFFICIAL_ACT_URLS.bsa;
-  if (identity.includes('motor vehicle') || /\bmva\b/.test(identity)) return 'https://www.indiacode.nic.in/handle/123456789/1798';
-
-  return 'https://www.indiacode.nic.in';
+  return resolveByIdentity(identity) ?? OFFICIAL_ACT_URLS.bns;
 };
 
 export const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
@@ -123,19 +189,8 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
     const laws = message.structured_content?.applicable_laws;
     if (Array.isArray(laws) && laws.length > 0) {
       return laws.map((law) => {
-        const actClean = (law.act || law.code || '').toLowerCase();
-        let sourceUrl: string | null = null;
-        if (actClean.includes('nyaya') || actClean.includes('bns')) {
-          sourceUrl = OFFICIAL_ACT_URLS.bns;
-        } else if (actClean.includes('nagarik') || actClean.includes('bnss')) {
-          sourceUrl = OFFICIAL_ACT_URLS.bnss;
-        } else if (actClean.includes('sakshya') || actClean.includes('bsa')) {
-          sourceUrl = OFFICIAL_ACT_URLS.bsa;
-        } else if (actClean.includes('motor vehicle') || actClean.includes('mva')) {
-          sourceUrl = 'https://www.indiacode.nic.in/handle/123456789/1798';
-        } else {
-          sourceUrl = 'https://www.indiacode.nic.in';
-        }
+        const actClean = [law.act, law.code].filter(Boolean).join(' ').toLowerCase();
+        const sourceUrl = resolveByIdentity(actClean) ?? OFFICIAL_ACT_URLS.bns;
         return {
           content: law.explanation || `Statutory provision under ${law.act || law.code} Section ${law.section}.`,
           document_name: law.act || law.code || 'Indian Statute',

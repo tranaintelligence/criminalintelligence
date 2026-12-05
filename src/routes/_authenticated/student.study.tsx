@@ -46,6 +46,7 @@ import {
 import { StudyAnimatedStoryAcademy } from "@/components/StudyAnimatedStoryAcademy";
 import { toast } from "sonner";
 import {
+  SEED_ACTS,
   fetchStudyMCQs,
   fetchDailyLegalQuestion,
   fetchJudgmentOfTheDay,
@@ -66,6 +67,7 @@ import {
   STUDY_DOMAINS,
   DOMAIN_GROUP_META,
   DOMAIN_SOURCES_FALLBACK,
+  resolveTopicSource,
   fetchStudyDomains,
   fetchDomainStudyBundle,
   fetchDomainConceptDetail,
@@ -1610,19 +1612,12 @@ function StudentStudyPage() {
                         <a
                           href={
                             criminalExplainerResult.source_url ||
-                            `https://www.indiacode.nic.in/handle/123456789/${
-                              criminalExplainerResult.act_code === "BNSS"
-                                ? "21809"
-                                : criminalExplainerResult.act_code === "BSA"
-                                ? "21810"
-                                : criminalExplainerResult.act_code === "IPC"
-                                ? "2263"
-                                : criminalExplainerResult.act_code === "CrPC"
-                                ? "1611"
-                                : criminalExplainerResult.act_code === "IEA"
-                                ? "2188"
-                                : "21808"
-                            }`
+                            SEED_ACTS.find(
+                              (a) =>
+                                a.code.toUpperCase() ===
+                                (criminalExplainerResult.act_code || "BNS").toUpperCase()
+                            )?.official_url ||
+                            "https://www.indiacode.nic.in/handle/123456789/21808"
                           }
                           target="_blank"
                           rel="noopener noreferrer"
@@ -2474,8 +2469,13 @@ function StudentStudyPage() {
                           <div className="flex items-center gap-2">
                             <a
                               href={
-                                domainSources[0]?.url ||
-                                DOMAIN_SOURCES_FALLBACK[activeDomain]?.[0]?.url ||
+                                (activeDomainId
+                                  ? resolveTopicSource(
+                                      mod.title,
+                                      activeDomainId,
+                                      domainSources
+                                    ).url
+                                  : domainSources[0]?.url) ||
                                 "https://www.indiacode.nic.in/handle/123456789/21808"
                               }
                               target="_blank"
@@ -2483,8 +2483,13 @@ function StudentStudyPage() {
                               className="text-[11px] font-mono text-emerald-300 hover:underline flex items-center gap-1"
                             >
                               <span>
-                                {domainSources[0]?.label ||
-                                  DOMAIN_SOURCES_FALLBACK[activeDomain]?.[0]?.label ||
+                                {(activeDomainId
+                                  ? resolveTopicSource(
+                                      mod.title,
+                                      activeDomainId,
+                                      domainSources
+                                    ).label
+                                  : domainSources[0]?.label) ||
                                   "Official Statutory Source"}
                               </span>
                               <ExternalLink className="h-3 w-3" />

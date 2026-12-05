@@ -908,21 +908,28 @@ export async function fetchActSections(
 }
 
 export async function fetchSectionDetail(actCode: string, sectionNum: string): Promise<SectionDetail | null> {
-  try {
-    const res = await fetch(`${API_URL}/api/legal/sections/${encodeURIComponent(actCode)}/${encodeURIComponent(sectionNum)}`);
-    if (res.ok) {
-      const data = await res.json();
-      if (data.section) return data.section;
-    }
-  } catch (err) {
-    console.warn("Failed fetching section detail from API:", err);
-  }
-
   const upperCode = actCode.toUpperCase();
   const matchedAct = SEED_ACTS.find((a) => a.code.toUpperCase() === upperCode);
   const fallbackSourceUrl =
     matchedAct?.official_url ||
     "https://www.indiacode.nic.in/handle/123456789/21808";
+
+  try {
+    const res = await fetch(`${API_URL}/api/legal/sections/${encodeURIComponent(actCode)}/${encodeURIComponent(sectionNum)}`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.section) {
+        const s = data.section as SectionDetail;
+        const isGeneric = !s.source_url || /^https?:\/\/www\.indiacode\.nic\.in\/?$/i.test(s.source_url);
+        return {
+          ...s,
+          source_url: isGeneric ? fallbackSourceUrl : s.source_url,
+        };
+      }
+    }
+  } catch (err) {
+    console.warn("Failed fetching section detail from API:", err);
+  }
 
   // Synthesize rich client fallback
   return {

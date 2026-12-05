@@ -1,5 +1,25 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-05] - Per-Topic Act Resolution Across AI Chat, Study MCQs/Concepts, and API Fallback Sanitizers
+
+### Changes
+1. **Replaced Generic `indiacode.nic.in` Fallbacks in AI Chat Source Citations (`src/components/Chat/MessageBubble.tsx`)**:
+   - Expanded `OFFICIAL_ACT_PATTERNS` and `resolveByIdentity(...)` to cover 35+ Indian Acts, Constitutional provisions, and criminal/civil/corporate/IP/tax/IBC/cyber/health statutes (`BNS`, `BNSS`, `BSA`, `IPC`, `CrPC`, `IEA`, `Constitution`, `POCSO`, `SC/ST`, `NDPS`, `JJ Act`, `PMLA`, `Arms Act`, `MVA`, `CPC`, `Contract`, `SRA`, `Lokpal`, `Arbitration`, `Mediation`, `LSA`, `HMA`, `HSA`, `Special Marriage`, `TPA`, `RERA`, `Wages`, `IR Code`, `POSH`, `Patents`, `Trade Marks`, `Copyright`, `Income-tax`, `CGST`, `IBC`, `SARFAESI`, `NI Act`, `DPDP`, `IT Act`, `Contempt`, `Cinematograph`, `MTP`, `Mental Healthcare`), removing all bare `https://www.indiacode.nic.in` fallbacks.
+   - Updated `TRUSTED_OFFICIAL_HOSTS` and added `GENERIC_ROOT_PATH_RE` filtering so valid specific `source_url` links from `indiankanoon.org`, `legislative.gov.in`, `ibbi.gov.in`, `meity.gov.in`, `labour.gov.in`, `legal.un.org`, and `icj-cij.org` are preserved while generic portal homepages are overridden cleanly.
+
+2. **Added Per-Topic Act/Statute Source Resolution Across All 16 Study Domains (`legal_sources/library_service.py`, `src/lib/student-study-domains.ts`, `src/lib/student-legal-library.ts`)**:
+   - Added `_resolve_topic_source` (Python) and `resolveTopicSource` (TypeScript) so each MCQ, Domain Concept, Daily Practice Problem, and Library Volume resolves to **its own exact Act/Treaty/Precedent** (e.g., `Contract Act` questions inside Civil Law open the Contract Act handle instead of CPC; `POSH` opens POSH Act; `CGST` opens CGST Act; `UNCLOS` opens `unclos_e.pdf`; `BNSS`/`BSA`/`POCSO`/`NDPS` MCQs open their respective statutes rather than defaulting to BNS).
+   - Updated `fetchStudyDomains`, `fetchDomainStudyBundle`, `fetchDomainConceptDetail`, `fetchLibraryDomainFolders`, and `fetchSectionDetail` to sanitize any generic root portal URLs and attach `DOMAIN_SOURCES_FALLBACK` consistently in both live and offline fallback modes.
+
+3. **Fixed `activeDomain` Undefined Reference & Expanded Criminal Act Lookups (`src/routes/_authenticated/student.study.tsx`)**:
+   - Fixed the Revision Tab fallback link reference from `activeDomain` to `activeDomainId` and routed Revision Card source links through `resolveTopicSource`.
+   - Updated the Criminal Law Bare Act Explainer source fallback to match across all 13 `SEED_ACTS` entries by `act_code`.
+
+### Considerations
+- Strict repo-wide `Select-String` URL scan confirmed zero bare generic `indiacode.nic.in/` or `sci.gov.in/judgments/` URLs remain anywhere in `src/` or `legal_sources/`.
+- Live check of `https://criminalintelligence.onrender.com/health` returned `500 Internal Server Error` from `x-render-origin-server`, so frontend fallbacks/sanitizers (`student-study-domains.ts` & `student-legal-library.ts`) ensure direct deep links work in the deployed Vercel frontend even while Render is degraded.
+
+
 ## [2026-12-05] - Direct Topic-Specific Deep Links for All Study Centre & Legal Library External Sources
 
 ### Changes

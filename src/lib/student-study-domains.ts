@@ -1096,7 +1096,26 @@ export async function fetchLibraryDomainFolders(): Promise<LibraryDomainFolder[]
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data.folders) && data.folders.length >= 10) {
-        return data.folders;
+        return (data.folders as LibraryDomainFolder[]).map((folder) => {
+          const seedFolder = SEED_LIBRARY_DOMAIN_FOLDERS.find((f) => f.domain_id === folder.domain_id);
+          const safeFolderSrc =
+            isGenericRootUrl(folder.source_url) && seedFolder
+              ? { label: seedFolder.source_label, url: seedFolder.source_url }
+              : { label: folder.source_label, url: folder.source_url };
+          return {
+            ...folder,
+            source_label: safeFolderSrc.label,
+            source_url: safeFolderSrc.url,
+            volumes: (folder.volumes || []).map((vol) => {
+              if (!isGenericRootUrl(vol.official_url)) return vol;
+              const resolved = resolveTopicSource(
+                `${vol.full_name} ${vol.short_name}`,
+                folder.domain_id
+              );
+              return { ...vol, official_url: resolved.url };
+            }),
+          };
+        });
       }
     }
   } catch (err) {
@@ -1138,6 +1157,124 @@ export function recordDomainQuizResult(
     } catch {}
   }
   return updated;
+}
+
+const TOPIC_SOURCE_RULES: Array<[string, string, string]> = [
+  ["bnss", "India Code — Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023", "https://www.indiacode.nic.in/handle/123456789/21809"],
+  ["bharatiya nagarik", "India Code — Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023", "https://www.indiacode.nic.in/handle/123456789/21809"],
+  ["bsa", "India Code — Bharatiya Sakshya Adhiniyam (BSA), 2023", "https://www.indiacode.nic.in/handle/123456789/21810"],
+  ["bharatiya sakshya", "India Code — Bharatiya Sakshya Adhiniyam (BSA), 2023", "https://www.indiacode.nic.in/handle/123456789/21810"],
+  ["bns", "India Code — Bharatiya Nyaya Sanhita (BNS), 2023", "https://www.indiacode.nic.in/handle/123456789/21808"],
+  ["bharatiya nyaya", "India Code — Bharatiya Nyaya Sanhita (BNS), 2023", "https://www.indiacode.nic.in/handle/123456789/21808"],
+  ["ipc", "India Code — Indian Penal Code, 1860", "https://www.indiacode.nic.in/handle/123456789/2263"],
+  ["crpc", "India Code — Code of Criminal Procedure, 1973", "https://www.indiacode.nic.in/handle/123456789/1611"],
+  ["pocso", "India Code — POCSO Act, 2012", "https://www.indiacode.nic.in/handle/123456789/2079"],
+  ["ndps", "India Code — NDPS Act, 1985", "https://www.indiacode.nic.in/handle/123456789/1792"],
+  ["constitution", "Legislative Dept. — Constitution of India", "https://legislative.gov.in/constitution-of-india/"],
+  ["fundamental rights", "Legislative Dept. — Constitution of India", "https://legislative.gov.in/constitution-of-india/"],
+  ["writ jurisdiction", "Legislative Dept. — Constitution of India (Arts. 32 & 226)", "https://legislative.gov.in/constitution-of-india/"],
+  ["art. ", "Legislative Dept. — Constitution of India", "https://legislative.gov.in/constitution-of-india/"],
+  ["article ", "Legislative Dept. — Constitution of India", "https://legislative.gov.in/constitution-of-india/"],
+  ["cpc", "India Code — Code of Civil Procedure, 1908", "https://www.indiacode.nic.in/handle/123456789/2191"],
+  ["contract", "India Code — Indian Contract Act, 1872", "https://www.indiacode.nic.in/handle/123456789/2182"],
+  ["specific relief", "India Code — Specific Relief Act, 1963", "https://www.indiacode.nic.in/handle/123456789/1601"],
+  ["torts", "M.C. Mehta v. Union of India — Absolute Liability", "https://indiankanoon.org/doc/1486949/"],
+  ["lokpal", "India Code — Lokpal and Lokayuktas Act, 2013", "https://www.indiacode.nic.in/handle/123456789/2130"],
+  ["natural justice", "A.K. Kraipak v. Union of India — Natural Justice", "https://indiankanoon.org/doc/639803/"],
+  ["judicial review", "Kesavananda Bharati v. State of Kerala (1973)", "https://indiankanoon.org/doc/257876/"],
+  ["delegated legislation", "Legislative Dept. — Constitution of India", "https://legislative.gov.in/constitution-of-india/"],
+  ["hohfeld", "Minerva Mills Ltd. v. Union of India — Jurisprudence", "https://indiankanoon.org/doc/1939993/"],
+  ["positivism", "Minerva Mills Ltd. v. Union of India — Jurisprudence", "https://indiankanoon.org/doc/1939993/"],
+  ["pure theory", "Minerva Mills Ltd. v. Union of India — Jurisprudence", "https://indiankanoon.org/doc/1939993/"],
+  ["stare decisis", "Bengal Immunity Co. Ltd. v. State of Bihar — Art. 141", "https://indiankanoon.org/doc/1305415/"],
+  ["mediation", "India Code — The Mediation Act, 2023", "https://www.indiacode.nic.in/handle/123456789/2157"],
+  ["arbitration", "India Code — Arbitration & Conciliation Act, 1996", "https://www.indiacode.nic.in/handle/123456789/1978"],
+  ["lok adalat", "India Code — Legal Services Authorities Act, 1987", "https://www.indiacode.nic.in/handle/123456789/1908"],
+  ["legal services", "India Code — Legal Services Authorities Act, 1987", "https://www.indiacode.nic.in/handle/123456789/1908"],
+  ["tribunal", "L. Chandra Kumar v. Union of India — Tribunals & Art. 226", "https://indiankanoon.org/doc/1152518/"],
+  ["hindu succession", "India Code — Hindu Succession Act, 1956", "https://www.indiacode.nic.in/handle/123456789/1630"],
+  ["hsa", "India Code — Hindu Succession Act, 1956", "https://www.indiacode.nic.in/handle/123456789/1630"],
+  ["special marriage", "India Code — Special Marriage Act, 1954", "https://www.indiacode.nic.in/handle/123456789/1387"],
+  ["hindu marriage", "India Code — Hindu Marriage Act, 1955", "https://www.indiacode.nic.in/handle/123456789/1592"],
+  ["maintenance", "India Code — Hindu Marriage Act, 1955", "https://www.indiacode.nic.in/handle/123456789/1592"],
+  ["rera", "India Code — RERA Act, 2016", "https://www.indiacode.nic.in/handle/123456789/2159"],
+  ["transfer of property", "India Code — Transfer of Property Act, 1882", "https://www.indiacode.nic.in/handle/123456789/2338"],
+  ["tpa", "India Code — Transfer of Property Act, 1882", "https://www.indiacode.nic.in/handle/123456789/2338"],
+  ["code on wages", "India Code — Code on Wages, 2019", "https://www.indiacode.nic.in/handle/123456789/13631"],
+  ["industrial relations", "India Code — Industrial Relations Code, 2020", "https://www.indiacode.nic.in/handle/123456789/15982"],
+  ["posh", "India Code — POSH Act, 2013", "https://www.indiacode.nic.in/handle/123456789/2104"],
+  ["patent", "India Code — The Patents Act, 1970", "https://www.indiacode.nic.in/handle/123456789/1392"],
+  ["trade mark", "India Code — Trade Marks Act, 1999", "https://www.indiacode.nic.in/handle/123456789/1993"],
+  ["copyright", "India Code — The Copyright Act, 1957", "https://www.indiacode.nic.in/handle/123456789/1363"],
+  ["gst", "India Code — Central Goods & Services Tax Act, 2017", "https://www.indiacode.nic.in/handle/123456789/15689"],
+  ["income tax", "India Code — Income-tax Act, 1961", "https://www.indiacode.nic.in/handle/123456789/2435"],
+  ["tax", "India Code — Income-tax Act, 1961", "https://www.indiacode.nic.in/handle/123456789/2435"],
+  ["sarfaesi", "India Code — SARFAESI Act, 2002", "https://www.indiacode.nic.in/handle/123456789/2006"],
+  ["ni act", "India Code — Negotiable Instruments Act, 1881", "https://www.indiacode.nic.in/handle/123456789/2134"],
+  ["ibc", "IBBI Legal Framework — IBC, 2016", "https://ibbi.gov.in/legal-framework/act"],
+  ["dpdp", "MeitY — DPDP Act, 2023", "https://www.meity.gov.in/content/digital-personal-data-protection-act-2023"],
+  ["it act", "India Code — Information Technology Act, 2000", "https://www.indiacode.nic.in/handle/123456789/1999"],
+  ["contempt", "India Code — Contempt of Courts Act, 1971", "https://www.indiacode.nic.in/handle/123456789/1628"],
+  ["defamation", "Subramanian Swamy v. Union of India — Defamation", "https://indiankanoon.org/doc/95255479/"],
+  ["press freedom", "R. Rajagopal v. State of Tamil Nadu — Press Freedom", "https://indiankanoon.org/doc/501107/"],
+  ["broadcast", "India Code — Cinematograph Act, 1952", "https://www.indiacode.nic.in/handle/123456789/1553"],
+  ["mtp", "India Code — Medical Termination of Pregnancy Act, 1971 (PDF)", "https://www.indiacode.nic.in/bitstream/123456789/6832/1/mtp-act-1971.pdf"],
+  ["mental healthcare", "India Code — Mental Healthcare Act, 2017", "https://www.indiacode.nic.in/handle/123456789/2249"],
+  ["medical negligence", "Jacob Mathew v. State of Punjab — Medical Negligence", "https://indiankanoon.org/doc/871062/"],
+  ["vclt", "UN Treaty Series — Vienna Convention on Law of Treaties (1969)", "https://legal.un.org/ilc/texts/instruments/english/conventions/1_1_1969.pdf"],
+  ["vcdr", "UN Treaty Series — Vienna Convention on Diplomatic Relations (1961)", "https://legal.un.org/ilc/texts/instruments/english/conventions/9_1_1961.pdf"],
+  ["unclos", "UN Division for Ocean Affairs — UNCLOS 1982 (PDF)", "https://www.un.org/depts/los/convention_agreements/texts/unclos/unclos_e.pdf"],
+  ["icj", "International Court of Justice — Official Statute", "https://www.icj-cij.org/statute"],
+];
+
+export function resolveTopicSource(
+  topicText: string | undefined | null,
+  domainId: LawDomainId,
+  domainSources?: DomainSourceRef[]
+): DomainSourceRef {
+  const norm = (topicText || "").toLowerCase();
+  for (const [needle, label, url] of TOPIC_SOURCE_RULES) {
+    if (norm.includes(needle)) {
+      return { label, url };
+    }
+  }
+  const fallbackList = domainSources && domainSources.length > 0 ? domainSources : DOMAIN_SOURCES_FALLBACK[domainId];
+  return (
+    fallbackList?.[0] || {
+      label: "India Code — Bharatiya Nyaya Sanhita (BNS), 2023",
+      url: "https://www.indiacode.nic.in/handle/123456789/21808",
+    }
+  );
+}
+
+function isGenericRootUrl(url?: string | null): boolean {
+  if (!url) return true;
+  try {
+    const parsed = new URL(url);
+    const h = parsed.hostname.toLowerCase();
+    const p = parsed.pathname;
+    if (h.includes("indiacode.nic.in") && (p === "/" || p === "")) return true;
+    if (h.includes("sci.gov.in") && /^\/?(judgments\/?)?$/.test(p)) return true;
+    if (h.includes("indiankanoon.org") && (p === "/" || p === "" || p.startsWith("/search"))) return true;
+    if (h.includes("ibbi.gov.in") && (p === "/" || p === "")) return true;
+    if (h.includes("meity.gov.in") && (p === "/" || p === "")) return true;
+    if (h.includes("labour.gov.in") && (p === "/" || p === "")) return true;
+    if (h.includes("mohfw.gov.in") && (p === "/" || p === "")) return true;
+    if (h.includes("ipindia.gov.in") && (p === "/" || p === "")) return true;
+    if (h.includes("incometaxindia.gov.in") && (p === "/" || p === "")) return true;
+    if (h.includes("cbic.gov.in") && (p === "/" || p === "")) return true;
+    if (h.includes("rbi.org.in") && (p === "/" || p === "")) return true;
+    if (h.includes("mib.gov.in") && (p === "/" || p === "")) return true;
+    if (h.includes("doj.gov.in") && (p === "/" || p === "")) return true;
+    if (h.includes("nalsa.gov.in") && (p === "/" || p === "")) return true;
+    if (h.includes("mohua.gov.in") && (p === "/" || p === "")) return true;
+    if (h.includes("wcd.gov.in") && (p === "/" || p === "")) return true;
+    if (h.includes("treaties.un.org") && (p === "/" || p === "")) return true;
+    if (h.includes("icj-cij.org") && (p === "/" || p === "")) return true;
+    return false;
+  } catch {
+    return true;
+  }
 }
 
 function buildClientFallbackBundle(domainId: LawDomainId): DomainStudyBundle {
@@ -1185,20 +1322,28 @@ function buildClientFallbackBundle(domainId: LawDomainId): DomainStudyBundle {
         source_url: "https://indiankanoon.org/doc/157241280/",
       },
     ];
+    const dq1Src = resolveTopicSource(
+      `${SEED_DAILY_QUESTION.related_act} ${SEED_DAILY_QUESTION.applicable_section}`,
+      domainId,
+      sources
+    );
     const dq1: DomainProblemExtended = {
       ...SEED_DAILY_QUESTION,
       hint: "Examine Section 479(1) Proviso 1 BNSS threshold for first-time offenders.",
-      source_label: primarySrc.label,
-      source_url: primarySrc.url,
+      source_label: dq1Src.label,
+      source_url: dq1Src.url,
     };
     return {
       domain: meta,
       sources,
-      mcqs: SEED_STUDY_MCQS.map((m) => ({
-        ...m,
-        source_label: primarySrc.label,
-        source_url: primarySrc.url,
-      })),
+      mcqs: SEED_STUDY_MCQS.map((m) => {
+        const mSrc = resolveTopicSource(`${m.act} ${m.reference_section} ${m.topic}`, domainId, sources);
+        return {
+          ...m,
+          source_label: mSrc.label,
+          source_url: mSrc.url,
+        };
+      }),
       daily_question: dq1,
       daily_questions: [dq1],
       judgment: crimJudgments[0]!,
@@ -1210,14 +1355,48 @@ function buildClientFallbackBundle(domainId: LawDomainId): DomainStudyBundle {
 
   const seeded = CLIENT_DOMAIN_BUNDLES[domainId];
   if (seeded) {
-    const dqList = seeded.daily_questions || (seeded.daily_question ? [{ ...seeded.daily_question, source_label: primarySrc.label, source_url: primarySrc.url }] : []);
-    const jList = seeded.judgments || (seeded.judgment ? [{ ...seeded.judgment, source_label: primarySrc.label, source_url: primarySrc.url }] : []);
+    const dqList = (
+      seeded.daily_questions ||
+      (seeded.daily_question ? [seeded.daily_question] : [])
+    ).map((q) => {
+      const qSrc = resolveTopicSource(
+        `${q.related_act} ${q.applicable_section} ${q.topic}`,
+        domainId,
+        sources
+      );
+      return {
+        ...q,
+        source_label: !isGenericRootUrl(q.source_url) && q.source_label ? q.source_label : qSrc.label,
+        source_url: !isGenericRootUrl(q.source_url) ? q.source_url : qSrc.url,
+      };
+    });
+    const jList = (
+      seeded.judgments ||
+      (seeded.judgment ? [seeded.judgment] : [])
+    ).map((j) => {
+      const jSrc = resolveTopicSource(
+        `${j.case_name} ${j.linked_sections.join(" ")}`,
+        domainId,
+        sources
+      );
+      return {
+        ...j,
+        source_label: !isGenericRootUrl(j.source_url) && j.source_label ? j.source_label : jSrc.label,
+        source_url: !isGenericRootUrl(j.source_url) ? j.source_url : jSrc.url,
+      };
+    });
     return {
       domain: meta,
       sources,
       ...seeded,
-      mcqs: seeded.mcqs.map((m) => ({ ...m, source_label: primarySrc.label, source_url: primarySrc.url })),
-      concepts: seeded.concepts.map((c) => ({ ...c, source_label: primarySrc.label, source_url: primarySrc.url })),
+      mcqs: seeded.mcqs.map((m) => {
+        const mSrc = resolveTopicSource(`${m.act} ${m.reference_section} ${m.topic}`, domainId, sources);
+        return { ...m, source_label: mSrc.label, source_url: mSrc.url };
+      }),
+      concepts: seeded.concepts.map((c) => {
+        const cSrc = resolveTopicSource(`${c.act_code} ${c.section_number} ${c.heading}`, domainId, sources);
+        return { ...c, source_label: cSrc.label, source_url: cSrc.url };
+      }),
       daily_questions: dqList,
       judgments: jList,
       revision_guides: seeded.revision_guides.map((g) => ({ ...g, sources })),
@@ -1325,13 +1504,23 @@ export async function fetchStudyDomains(): Promise<LawDomainMeta[]> {
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data.domains) && data.domains.length >= 16) {
-        return data.domains;
+        return (data.domains as LawDomainMeta[]).map((d) => {
+          const fallbackSources = DOMAIN_SOURCES_FALLBACK[d.id] || [];
+          const validApiSources = (d.sources || []).filter((s) => !isGenericRootUrl(s.url));
+          return {
+            ...d,
+            sources: validApiSources.length > 0 ? validApiSources : fallbackSources,
+          };
+        });
       }
     }
   } catch (err) {
     console.warn("Using offline Study Domains directory:", err);
   }
-  return STUDY_DOMAINS;
+  return STUDY_DOMAINS.map((d) => ({
+    ...d,
+    sources: DOMAIN_SOURCES_FALLBACK[d.id] || [],
+  }));
 }
 
 export async function fetchDomainStudyBundle(
@@ -1342,7 +1531,54 @@ export async function fetchDomainStudyBundle(
     if (res.ok) {
       const data = await res.json();
       if (data && data.domain) {
-        return data as DomainStudyBundle;
+        const raw = data as DomainStudyBundle;
+        const fallbackSources = DOMAIN_SOURCES_FALLBACK[domainId] || [];
+        const validSources = (raw.sources || []).filter((s) => !isGenericRootUrl(s.url));
+        const safeSources = validSources.length > 0 ? validSources : fallbackSources;
+        return {
+          ...raw,
+          domain: { ...raw.domain, sources: safeSources },
+          sources: safeSources,
+          mcqs: (raw.mcqs || []).map((m) => {
+            if (!isGenericRootUrl(m.source_url)) return m;
+            const s = resolveTopicSource(`${m.act} ${m.reference_section} ${m.topic}`, domainId, safeSources);
+            return { ...m, source_label: s.label, source_url: s.url };
+          }),
+          concepts: (raw.concepts || []).map((c) => {
+            if (!isGenericRootUrl(c.source_url)) return c;
+            const s = resolveTopicSource(`${c.act_code} ${c.section_number} ${c.heading}`, domainId, safeSources);
+            return { ...c, source_label: s.label, source_url: s.url };
+          }),
+          daily_question: raw.daily_question && isGenericRootUrl(raw.daily_question.source_url)
+            ? {
+                ...raw.daily_question,
+                ...(() => {
+                  const s = resolveTopicSource(
+                    `${raw.daily_question.related_act} ${raw.daily_question.applicable_section} ${raw.daily_question.topic}`,
+                    domainId,
+                    safeSources
+                  );
+                  return { source_label: s.label, source_url: s.url };
+                })(),
+              }
+            : raw.daily_question,
+          daily_questions: (raw.daily_questions || []).map((q) => {
+            if (!isGenericRootUrl(q.source_url)) return q;
+            const s = resolveTopicSource(`${q.related_act} ${q.applicable_section} ${q.topic}`, domainId, safeSources);
+            return { ...q, source_label: s.label, source_url: s.url };
+          }),
+          judgments: (raw.judgments || []).map((j) => {
+            if (!isGenericRootUrl(j.source_url)) return j;
+            const s = resolveTopicSource(`${j.case_name} ${j.linked_sections.join(" ")}`, domainId, safeSources);
+            return { ...j, source_label: s.label, source_url: s.url };
+          }),
+          revision_guides: (raw.revision_guides || []).map((g) => ({
+            ...g,
+            sources: (g.sources || []).filter((gs) => !isGenericRootUrl(gs.url)).length > 0
+              ? (g.sources || []).filter((gs) => !isGenericRootUrl(gs.url))
+              : safeSources,
+          })),
+        };
       }
     }
   } catch (err) {
@@ -1355,13 +1591,19 @@ export async function fetchDomainConceptDetail(
   domainId: LawDomainId,
   conceptKey: string
 ): Promise<DomainConceptDetail | null> {
+  const safeSources = DOMAIN_SOURCES_FALLBACK[domainId] || [];
   try {
     const res = await fetch(
       `${API_URL}/api/study/concept/${encodeURIComponent(domainId)}/${encodeURIComponent(conceptKey)}`
     );
     if (res.ok) {
       const data = await res.json();
-      if (data?.concept) return data.concept;
+      if (data?.concept) {
+        const c = data.concept as DomainConceptDetail;
+        if (!isGenericRootUrl(c.source_url)) return c;
+        const resolved = resolveTopicSource(`${c.act_code} ${c.section_number} ${c.heading}`, domainId, safeSources);
+        return { ...c, source_label: resolved.label, source_url: resolved.url };
+      }
     }
   } catch (err) {
     console.warn(`Using fallback concept detail for ${domainId}/${conceptKey}:`, err);
@@ -1375,6 +1617,7 @@ export async function fetchDomainConceptDetail(
       c.heading.toLowerCase().includes(norm)
   );
   if (matched) return matched;
+  const resolved = resolveTopicSource(conceptKey, domainId, safeSources);
   return {
     key: norm,
     act_code: domainId.toUpperCase(),
@@ -1388,5 +1631,7 @@ export async function fetchDomainConceptDetail(
       "Procedural Safeguards: Applicable notice, limitation, or exception requirements.",
     ],
     punishment: "Remedies & legal consequences depend on the governing statute or writ relief.",
+    source_label: resolved.label,
+    source_url: resolved.url,
   };
 }
