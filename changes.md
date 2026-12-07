@@ -1,3 +1,12 @@
+## [2026-12-08] - Added a Law Student Overview Backdrop
+
+### Changes
+- Replaced the student overview's generic purple and amber glow with a dedicated low-contrast academic-law scene: a law-school facade, open books, and a small graduation-cap detail.
+- Kept the existing dark workspace, purple and gold colors, and foreground dashboard cards intact.
+
+### Considerations
+- Keep overview artwork below the dashboard content and faint enough to support text contrast. The shared `study`, `research`, and other backdrop scenes remain unchanged.
+
 ## [2026-12-08] - Open Exact Draft Sources and Limit Criminal Fields
 
 ### Changes

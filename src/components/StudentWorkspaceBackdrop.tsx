@@ -1,10 +1,11 @@
-type BackdropScene = "converters" | "courtroom" | "study" | "research";
+type BackdropScene = "converters" | "courtroom" | "study" | "research" | "overview";
 
 const sceneColors: Record<BackdropScene, { glow: string; stroke: string }> = {
   converters: { glow: "rgba(92, 55, 165, 0.16)", stroke: "#9a83d6" },
   courtroom: { glow: "rgba(142, 78, 22, 0.17)", stroke: "#c99a55" },
   study: { glow: "rgba(35, 105, 78, 0.16)", stroke: "#72b999" },
   research: { glow: "rgba(110, 83, 163, 0.11)", stroke: "#9784c5" },
+  overview: { glow: "rgba(91, 61, 122, 0.15)", stroke: "#a08abb" },
 };
 
 export function StudentWorkspaceBackdrop({ scene }: { scene: BackdropScene }) {
@@ -42,8 +43,27 @@ export function StudentWorkspaceBackdrop({ scene }: { scene: BackdropScene }) {
         viewBox="0 0 1440 900"
         preserveAspectRatio="xMidYMid slice"
         className="absolute inset-0 h-full w-full"
-        style={{ opacity: 0.2 }}
+        style={{ opacity: scene === "overview" ? 0.16 : 0.2 }}
       >
+        {scene === "overview" && (
+          <g fill="none" stroke={colors.stroke} strokeWidth="2" opacity="0.7">
+            {/* Law school facade kept low and wide behind the dashboard cards. */}
+            <path d="M430 565 720 430l290 135H430zM465 578h510M480 815h480M448 840h544" />
+            <path d="M515 590v210m82-210v210m82-210v210m82-210v210m82-210v210m82-210v210" />
+            <path d="M500 800h440v-24H500z" />
+            {/* Open law books at the lower edges. */}
+            <path d="M78 666c92-28 165-23 236 6v141c-75-28-151-31-236-4zM314 672c69-29 145-35 236-6v143c-84-27-160-24-236 4zM314 672v143" />
+            <path d="M106 700c60-15 117-13 172 4m-172 30c60-15 117-13 172 4m-172 29c60-15 117-13 172 4" opacity="0.65" />
+            <g transform="translate(1440 0) scale(-1 1)">
+              <path d="M78 666c92-28 165-23 236 6v141c-75-28-151-31-236-4zM314 672c69-29 145-35 236-6v143c-84-27-160-24-236 4zM314 672v143" />
+              <path d="M106 700c60-15 117-13 172 4m-172 30c60-15 117-13 172 4m-172 29c60-15 117-13 172 4" opacity="0.65" />
+            </g>
+            {/* A restrained graduation-cap mark above the academic facade. */}
+            <path d="m678 325 42-20 42 20-42 20zM692 332v20c17 12 39 12 56 0v-20m14-1v27" stroke="#b99b69" />
+            <circle cx="762" cy="362" r="3" fill="#b99b69" stroke="none" />
+          </g>
+        )}
+
         {scene === "converters" && (
           <g fill="none" stroke={colors.stroke} strokeWidth="2">
             <g className="converter-book-float" style={{ animation: "converter-book-float 7s ease-in-out infinite" }} opacity="0.72">

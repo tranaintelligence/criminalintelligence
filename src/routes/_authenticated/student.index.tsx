@@ -15,6 +15,7 @@ import {
   PixelDefenseAvatar,
 } from "@/components/CourtroomPixelScene";
 import { STUDY_DOMAINS } from "@/lib/student-study-domains";
+import { StudentWorkspaceBackdrop } from "@/components/StudentWorkspaceBackdrop";
 
 export const Route = createFileRoute("/_authenticated/student/")({
   head: () => ({
@@ -95,13 +96,7 @@ function StudentOverviewPage() {
 
   return (
     <div className="space-y-10 md:space-y-12 max-w-7xl mx-auto pb-12">
-      {/* ══════════════════════════════════════════════════════════════════
-          AMBIENT LIGHTING & SUBTLE ROYAL PURPLE / GOLD GLOWS
-          ══════════════════════════════════════════════════════════════════ */}
-      <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none">
-        <div className="absolute top-10 left-1/4 w-[600px] h-[350px] bg-purple-900/[0.12] blur-[150px] rounded-full" />
-        <div className="absolute top-40 right-10 w-[500px] h-[300px] bg-amber-600/[0.08] blur-[160px] rounded-full" />
-      </div>
+      <StudentWorkspaceBackdrop scene="overview" />
 
       {/* Live Procedural Webinars & Mass Announcements */}
       <MassAnnouncementBanner currentDashboard="students" className="mb-4" />
