@@ -1,3 +1,11 @@
+## [2026-12-08] - Changed Student Draft Preview to White Paper
+
+### Changes
+- Restyled the student AI Drafter's synthesized output as a white paper preview with dark serif text for readable contrast.
+
+### Considerations
+- Keep the paper treatment limited to the generated document area so the existing dark workspace panels remain consistent with the TRANA theme.
+
 ## [2026-12-08] - Added Bilingual Draft Library Browsing to Both Drafters
 
 ### Changes

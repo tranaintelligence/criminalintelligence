@@ -311,7 +311,7 @@ Place: ${jurisdiction}`;
             </div>
 
             {outputDraft ? (
-              <pre className="mt-4 p-4 bg-[#0D0D0D] border border-[#222222] text-[#E0E0E0] font-mono text-xs leading-relaxed overflow-x-auto whitespace-pre-wrap max-h-[600px] overflow-y-auto">
+              <pre className="mt-4 p-5 bg-[#F5F5F0] border border-neutral-300 text-[#171717] font-serif text-sm leading-relaxed overflow-x-auto whitespace-pre-wrap max-h-[600px] overflow-y-auto">
                 {outputDraft}
               </pre>
             ) : (
