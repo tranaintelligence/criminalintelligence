@@ -1,106 +1,139 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Search, Sparkles, BookOpen, Clock, CheckCircle2, Landmark, GraduationCap } from "lucide-react";
-import { toast } from "sonner";
+import { useEffect, useMemo, useState } from "react";
+import { BookOpen, ExternalLink, FileSearch, LoaderCircle, Search, Scale } from "lucide-react";
 import { StudentWorkspaceBackdrop } from "@/components/StudentWorkspaceBackdrop";
+import {
+  fetchDomainStudyBundle,
+  STUDY_DOMAINS,
+  type DomainJudgmentExtended,
+  type LawDomainId,
+} from "@/lib/student-study-domains";
 
 export const Route = createFileRoute("/_authenticated/student/research")({
   head: () => ({
     meta: [
       { title: "Academic Case Research — TRANA Student" },
-      { name: "description", content: "AI-assisted legal research across Supreme Court and High Court jurisprudence for law scholars." },
+      { name: "description", content: "Search curated case summaries across TRANA's 16 legal study domains." },
       { property: "og:title", content: "Academic Case Research — TRANA Student" },
     ],
   }),
   component: StudentResearchPage,
 });
 
+type ResearchResult = DomainJudgmentExtended & { domainId: LawDomainId; domainTitle: string };
+
 function StudentResearchPage() {
   const [query, setQuery] = useState("");
-  const [joinedWaitlist, setJoinedWaitlist] = useState(false);
+  const [selectedDomain, setSelectedDomain] = useState<"all" | LawDomainId>("all");
+  const [results, setResults] = useState<ResearchResult[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  function handleWaitlist(e: React.FormEvent) {
-    e.preventDefault();
-    setJoinedWaitlist(true);
-    toast.success("Scholar early access registered for TRANA Case Research!");
-  }
+  useEffect(() => {
+    let active = true;
+    Promise.allSettled(
+      STUDY_DOMAINS.map(async (domain) => {
+        const bundle = await fetchDomainStudyBundle(domain.id);
+        const judgments = bundle.judgments?.length ? bundle.judgments : bundle.judgment ? [bundle.judgment] : [];
+        return judgments
+          .filter((judgment) => judgment.case_name?.trim() && judgment.citation?.trim() && judgment.citation !== "Landmark Authority")
+          .map((judgment) => ({ ...judgment, domainId: domain.id, domainTitle: domain.title }));
+      })
+    ).then((settled) => {
+      if (!active) return;
+      const loaded = settled.flatMap((item) => item.status === "fulfilled" ? item.value : []);
+      const unique = new Map<string, ResearchResult>();
+      loaded.forEach((item) => unique.set(`${item.case_name}|${item.citation}`, item));
+      setResults([...unique.values()]);
+      setLoading(false);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const filteredResults = useMemo(() => {
+    const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    return results.filter((item) => {
+      if (selectedDomain !== "all" && item.domainId !== selectedDomain) return false;
+      const searchable = [item.case_name, item.citation, item.bench, item.date, item.summary, item.legal_significance,
+        item.exam_application, item.domainTitle, ...(item.linked_sections || [])].join(" ").toLocaleLowerCase();
+      return terms.every((term) => searchable.includes(term));
+    });
+  }, [query, results, selectedDomain]);
 
   return (
-    <div className="relative isolate space-y-8 max-w-4xl">
+    <div className="relative isolate mx-auto max-w-5xl space-y-7">
       <StudentWorkspaceBackdrop scene="research" />
-      <div className="border-b border-[#222222] pb-6">
+      <header className="relative border-b border-[#292929] pb-6">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-3xl md:text-4xl font-medium text-white">
-            Academic Case Research
-          </h1>
-          <span className="border border-purple-500/40 bg-purple-950/20 px-3 py-1 text-xs uppercase tracking-[0.15em] text-purple-300 font-mono">
-            Research Preview
-          </span>
+          <h1 className="font-display text-3xl font-medium text-white md:text-4xl">Academic Case Research</h1>
+          <span className="border border-emerald-500/30 bg-emerald-950/30 px-3 py-1 font-mono text-[0.65rem] uppercase tracking-[0.15em] text-emerald-300">Available now</span>
         </div>
-        <p className="mt-2 text-xs md:text-sm text-[#999999]">
-          Semantic search across 70+ years of Supreme Court and High Court jurisprudence for moot court memorials and academic dissertations.
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#aaa]">
+          Find curated case summaries from the Study Centre across 16 legal fields. Search by case name, citation, topic, statute, or legal principle.
         </p>
-      </div>
+      </header>
 
-      <div className="bg-[#141414] border border-[#262626] p-6 md:p-10 space-y-8">
-        <div>
-          <span className="text-[0.65rem] uppercase tracking-[0.2em] text-[#888888] font-mono">
-            Academic Intelligence Engine
-          </span>
-          <h2 className="mt-2 font-display text-2xl md:text-3xl font-medium text-white">
-            Precedent Analysis & Ratio Decidendi Extraction
-          </h2>
-          <p className="mt-3 text-xs md:text-sm text-[#CCCCCC] leading-relaxed max-w-2xl font-light">
-            TRANA's research module is designed to query across the Supreme Court of India and all 25 High Courts, mapping statutory transitions between IPC and BNS with automated ratio extraction.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-[#101010] border border-[#242424] p-5">
-            <span className="text-xs uppercase tracking-[0.15em] text-amber-300 font-mono">Overruled Checker</span>
-            <h3 className="mt-2 text-sm font-medium text-white">Precedent Validity</h3>
-            <p className="mt-1 text-xs text-[#888888]">Instant detection if a cited ruling was distinguished or overruled by a larger bench.</p>
-          </div>
-
-          <div className="bg-[#101010] border border-[#242424] p-5">
-            <span className="text-xs uppercase tracking-[0.15em] text-emerald-400 font-mono">Transition Matrix</span>
-            <h3 className="mt-2 text-sm font-medium text-white">BNS & IPC Mappings</h3>
-            <p className="mt-1 text-xs text-[#888888]">Automated cross-application of 1860/1973 case law to the new 2023 criminal codes.</p>
-          </div>
-
-          <div className="bg-[#101010] border border-[#242424] p-5">
-            <span className="text-xs uppercase tracking-[0.15em] text-purple-400 font-mono">Moot Court Mode</span>
-            <h3 className="mt-2 text-sm font-medium text-white">Counter-Arguments</h3>
-            <p className="mt-1 text-xs text-[#888888]">Simulate appellant vs respondent authorities for moot court competitions.</p>
+      <section className="relative space-y-5 border border-[#292929] bg-[#111]/95 p-5 md:p-7">
+        <div className="flex items-start gap-3">
+          <FileSearch className="mt-1 h-5 w-5 shrink-0 text-amber-300" />
+          <div>
+            <h2 className="font-display text-xl text-white md:text-2xl">Search the curated case collection</h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#999]">Results use the case summaries already included in TRANA’s Study Centre.</p>
           </div>
         </div>
 
-        <div className="border-t border-[#262626] pt-6">
-          {joinedWaitlist ? (
-            <div className="bg-emerald-950/40 border border-emerald-500/40 p-4 flex items-center gap-3 text-xs text-emerald-300">
-              <CheckCircle2 className="h-4 w-4" />
-              <span>You have been registered for early academic access to the Case Research engine!</span>
-            </div>
-          ) : (
-            <form onSubmit={handleWaitlist} className="flex flex-col sm:flex-row gap-3">
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Suggest a legal topic, journal database, or research feature..."
-                className="flex-1 border border-[#333333] bg-[#0A0A0A] px-4 py-2.5 text-xs text-white focus:border-purple-400 focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="bg-white text-black px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.15em] hover:bg-neutral-200 transition-colors"
-              >
-                Join Scholar Beta
-              </button>
-            </form>
-          )}
+        <div className="grid gap-3 md:grid-cols-[1fr_16rem]">
+          <label className="relative block">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#777]" />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} type="search"
+              placeholder="Try “anticipatory bail”, “Article 21”, or a citation"
+              className="w-full border border-[#353535] bg-[#090909] py-3 pl-10 pr-3 text-sm text-white outline-none placeholder:text-[#777] focus:border-amber-300/70" />
+          </label>
+          <select value={selectedDomain} onChange={(event) => setSelectedDomain(event.target.value as "all" | LawDomainId)}
+            aria-label="Filter by legal field" className="border border-[#353535] bg-[#090909] px-3 py-3 text-sm text-white outline-none focus:border-amber-300/70">
+            <option value="all">All legal fields</option>
+            {STUDY_DOMAINS.map((domain) => <option key={domain.id} value={domain.id}>{domain.title}</option>)}
+          </select>
         </div>
-      </div>
+
+        <div className="flex items-center justify-between border-t border-[#292929] pt-4 text-xs text-[#999]">
+          <span>{loading ? "Loading case summaries…" : `${filteredResults.length} ${filteredResults.length === 1 ? "case" : "cases"} found`}</span>
+          {loading && <LoaderCircle className="h-4 w-4 animate-spin text-amber-300" aria-label="Loading" />}
+        </div>
+
+        {!loading && filteredResults.length === 0 && (
+          <div className="border border-dashed border-[#353535] px-5 py-8 text-center text-sm text-[#aaa]">
+            No matching case summaries. Try a broader topic or select all legal fields.
+          </div>
+        )}
+
+        <div className="space-y-3">
+          {filteredResults.map((item) => (
+            <article key={`${item.case_name}-${item.citation}`} className="border border-[#2b2b2b] bg-[#0c0c0c] p-4 md:p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3 className="font-display text-lg text-white">{item.case_name}</h3>
+                  <p className="mt-1 text-xs text-amber-200">{item.citation}{item.date ? ` · ${item.date}` : ""}</p>
+                </div>
+                <span className="border border-[#383838] px-2.5 py-1 text-[0.65rem] uppercase tracking-wider text-[#bbb]">{item.domainTitle}</span>
+              </div>
+              {item.bench && <p className="mt-3 flex items-center gap-2 text-xs text-[#999]"><Scale className="h-3.5 w-3.5" />{item.bench}</p>}
+              {item.summary && <p className="mt-3 text-sm leading-relaxed text-[#d0d0d0]">{item.summary}</p>}
+              {item.legal_significance && <p className="mt-3 border-l-2 border-amber-400/50 pl-3 text-sm leading-relaxed text-[#aaa]"><span className="text-amber-200">Legal significance: </span>{item.legal_significance}</p>}
+              {!!item.linked_sections?.length && <p className="mt-3 flex items-start gap-2 text-xs text-[#999]"><BookOpen className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{item.linked_sections.join(" · ")}</span></p>}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#242424] pt-3">
+                <span className="text-[0.7rem] text-[#777]">Study Centre curated summary · confirm the judgment text before citing</span>
+                {item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs text-amber-200 underline decoration-amber-200/30 underline-offset-4 hover:text-amber-100">
+                  {item.source_label || "Open source"}<ExternalLink className="h-3 w-3" />
+                </a>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <p className="relative border border-amber-500/20 bg-amber-950/20 p-4 text-xs leading-relaxed text-amber-100/80">
+        Coverage is limited to the curated materials currently available in TRANA’s Study Centre. This page does not provide a complete Supreme Court or High Court database, judgment-status checking, or automated ratio extraction. Verify the full judgment and its current treatment before relying on a result.
+      </p>
     </div>
   );
 }
-

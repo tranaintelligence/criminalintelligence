@@ -1657,3 +1657,15 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - The scenes are implemented as lightweight inline SVG, so no external image assets or network requests are required.
+## [2026-12-08] - Activated Academic Case Research
+
+### Changes
+- Replaced the non-persistent scholar beta form with searchable curated case summaries drawn from the existing Study Centre bundles.
+- Added keyword search across case names, citations, topics, summaries, legal significance, linked provisions, and a filter for all 16 legal fields.
+- Added case metadata, linked sections, source links when provided, loading and empty states, and a clear reminder to verify the full judgment.
+- Removed claims of complete Supreme Court and High Court coverage, automated ratio extraction, and overruled-case detection that the available data does not support.
+
+### Considerations
+- The research collection is limited to curated Study Centre materials; it is not a complete judgments database or a precedent-treatment service.
+- Judgment text and current treatment should be checked at the linked source before relying on a case.
+
