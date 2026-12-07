@@ -1,3 +1,15 @@
+## [2026-12-07] - Added Book Covers to Criminal Law and New Subject Volumes
+
+### Changes
+- Restyled the Criminal Law folder and its 13 Act cards as accessible book covers; the Criminal Law source content was left unchanged.
+- Added one focused source-backed volume to each of the 15 non-criminal books, covering federalism/emergency powers, limitation, administrative tribunals, precedent, legal services/Lok Adalats, the Special Marriage Act, registration, social security, copyright, IGST, FEMA, CERT-In directions, cinematograph law, organ/tissue transplantation, and the UN Charter.
+- Expanded the complete catalog to 40 volumes and 97 provision/topic notes, and synced the frontend offline snapshot with the backend catalog.
+- Preserved verified current India Code, CERT-In, Kerala SOTTO, and UN direct document links when loading catalog data.
+
+### Considerations
+- Keep `src/lib/student-library-domain-seeds.ts` synchronized with `legal_sources/study_enrichments.py` `LIBRARY_DOMAIN_FOLDERS`.
+- The Social Security Code module flags provision-specific commencement; the transplantation-law module flags State application and rules. Verify current notifications and local amendments when updating these topics.
+- All added modules are educational summaries with source documents; keep them dated and review links when authorities update consolidated Acts or directions.
 ## [2026-12-07] - Expanded and Restyled Student Legal Library Books
 
 ### Changes

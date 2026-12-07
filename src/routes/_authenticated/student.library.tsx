@@ -1417,12 +1417,15 @@ function StudentLibraryPage() {
                   : "from-[#23132a] via-[#160b1b] to-[#0d0710] border-purple-900/60";
 
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={act.id}
                     onClick={() => setSelectedAct(act)}
-                    className={`relative rounded-2xl bg-gradient-to-br ${leatherStyle} border-2 hover:border-amber-400/80 p-6 flex flex-col justify-between space-y-4 transition-all duration-300 cursor-pointer group shadow-[0_10px_25px_rgba(0,0,0,0.85)] hover:shadow-[0_15px_35px_rgba(245,158,11,0.2)] hover:-translate-y-1 overflow-hidden select-none`}
+                    aria-label={`Open ${act.short_name} act book`}
+                    className={`relative min-h-[300px] text-left rounded-r-2xl rounded-l-md bg-gradient-to-br ${leatherStyle} border hover:border-amber-400/80 p-6 pl-9 flex flex-col justify-between gap-4 transition-all duration-300 cursor-pointer group shadow-[0_10px_25px_rgba(0,0,0,0.85)] hover:shadow-[0_15px_35px_rgba(245,158,11,0.2)] hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 overflow-hidden select-none`}
                   >
-                    <div className="absolute left-0 top-0 bottom-0 w-3 bg-gradient-to-r from-amber-600 via-amber-400 to-amber-700 opacity-90 shadow-md" />
+                    <div className="absolute left-0 top-0 bottom-0 w-2.5 bg-gradient-to-b from-amber-600 via-amber-400 to-amber-800 opacity-95 shadow-md" />
+                    <div className="absolute left-3 top-2 bottom-2 w-px bg-white/20" />
                     <div className="absolute top-0 right-7 w-3.5 h-7 bg-red-600 shadow-md rounded-b" />
 
                     <div className="pl-3 space-y-3">
@@ -1457,7 +1460,7 @@ function StudentLibraryPage() {
                         <ChevronRight className="h-3.5 w-3.5" />
                       </span>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -1522,20 +1525,22 @@ function StudentLibraryPage() {
             {(() => {
               const crimStyle = FOLDER_ACCENT_STYLES["amber"]!;
               return (
-                <div
+                <button
+                  type="button"
                   onClick={() => setSelectedCriminalFolder(true)}
-                  className={`group rounded-3xl border-2 p-6 flex flex-col justify-between space-y-4 transition-all duration-300 cursor-pointer shadow-[0_12px_30px_rgba(0,0,0,0.8)] hover:-translate-y-1 relative overflow-hidden ${crimStyle.card}`}
+                  aria-label="Open Criminal Law book"
+                  className={`group relative min-h-[330px] rounded-r-2xl rounded-l-md border p-5 pl-8 text-left flex flex-col justify-between gap-5 transition-all duration-300 cursor-pointer shadow-[0_14px_32px_rgba(0,0,0,0.55)] hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 overflow-hidden ${crimStyle.card}`}
                 >
-                  <div
-                    className={`absolute top-0 left-0 right-0 h-1.5 opacity-85 group-hover:opacity-100 transition-opacity ${crimStyle.topBar}`}
-                  />
+                  <span className={`absolute inset-y-0 left-0 w-2.5 ${crimStyle.topBar}`} />
+                  <span className="absolute inset-y-2 left-3 w-px bg-white/25" />
+                  <span className="absolute right-0 top-0 h-20 w-20 rounded-bl-full border-b border-l border-white/10 bg-white/[0.025]" />
 
-                  <div className="space-y-3">
+                  <div className="relative flex flex-1 flex-col justify-between gap-5">
                     <div className="flex items-center justify-between gap-2">
                       <div
                         className={`h-11 w-11 rounded-xl border flex items-center justify-center group-hover:scale-110 transition-transform ${crimStyle.iconBox}`}
                       >
-                        <Folder className="h-5 w-5" />
+                        <BookOpen className="h-5 w-5" />
                       </div>
                       <span
                         className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${crimStyle.badge}`}
@@ -1568,12 +1573,12 @@ function StudentLibraryPage() {
                     <span className="text-[10px] text-emerald-300 truncate max-w-[165px]">
                       Gazette of India / India Code
                     </span>
-                    <span className={`font-bold flex items-center gap-1 shrink-0 ${crimStyle.cta}`}>
-                      <span>Open Folder</span>
+                    <span className={`font-bold flex items-center gap-1 shrink-0 uppercase tracking-wider ${crimStyle.cta}`}>
+                      <span>Read book</span>
                       <ChevronRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                     </span>
                   </div>
-                </div>
+                </button>
               );
             })()}
 

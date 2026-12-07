@@ -766,7 +766,11 @@ export async function fetchLibraryDomainFolders(): Promise<LibraryDomainFolder[]
                 folder.domain_id,
                 DOMAIN_SOURCES_FALLBACK[folder.domain_id]
               );
-              return { ...vol, official_url: resolved.url, source_label: resolved.label };
+              return {
+                ...vol,
+                official_url: hasSpecificLibrarySource(vol.official_url) ? vol.official_url : resolved.url,
+                source_label: vol.source_label || resolved.label,
+              };
             }),
           };
         });
@@ -783,7 +787,11 @@ export async function fetchLibraryDomainFolders(): Promise<LibraryDomainFolder[]
         folder.domain_id,
         DOMAIN_SOURCES_FALLBACK[folder.domain_id]
       );
-      return { ...vol, official_url: resolved.url, source_label: resolved.label };
+      return {
+        ...vol,
+        official_url: hasSpecificLibrarySource(vol.official_url) ? vol.official_url : resolved.url,
+        source_label: vol.source_label || resolved.label,
+      };
     }),
   }));
 }
@@ -910,6 +918,12 @@ export function resolveTopicSource(
       url: "https://www.indiacode.nic.in/handle/123456789/21808",
     }
   );
+}
+
+function hasSpecificLibrarySource(url?: string): url is string {
+  if (!url || isGenericRootUrl(url)) return false;
+
+  return /^(https:\/\/indiacode\.gov\.in\/server\/api\/core\/bitstreams\/|https:\/\/www\.cert-in\.org\.in\/PDF\/|https:\/\/cert-in\.org\.in\/PDF\/|https:\/\/ksotto\.kerala\.gov\.in\/|https:\/\/www\.un\.org\/en\/about-us\/un-charter\/full-text)/i.test(url);
 }
 
 function isGenericRootUrl(url?: string | null): boolean {

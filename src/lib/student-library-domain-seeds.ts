@@ -45,6 +45,32 @@ export const SEED_LIBRARY_DOMAIN_FOLDERS: LibraryDomainFolder[] = [
             "text": "Empowers the Supreme Court (Art. 32) and High Courts (Art. 226) to issue Habeas Corpus, Mandamus, Prohibition, Quo Warranto, and Certiorari writs."
           }
         ]
+      },
+      {
+        "id": "const-federalism-emergency",
+        "short_name": "Federalism & Emergency",
+        "full_name": "Legislative Relations, Federalism & Emergency Provisions",
+        "year": 1950,
+        "status": "Constitutional Framework",
+        "official_url": "https://legislative.gov.in/constitution-of-india/",
+        "summary": "A focused guide to Union–State legislative relations, the distribution of powers, and the Constitution’s separate national, State, and financial emergency frameworks. Check the consolidated Constitution and current judgments when studying their operation.",
+        "key_provisions": [
+          {
+            "ref": "Articles 245–254",
+            "title": "Legislative relations",
+            "text": "Articles 245–254 set out the territorial reach and distribution of legislative power, including the Union, State and Concurrent Lists and rules for repugnancy on concurrent subjects."
+          },
+          {
+            "ref": "Seventh Schedule",
+            "title": "Union, State and Concurrent Lists",
+            "text": "The Seventh Schedule groups legislative subjects into Union, State and Concurrent Lists; Article 246 allocates Parliament and State Legislature competence across those lists."
+          },
+          {
+            "ref": "Articles 352, 356 & 360",
+            "title": "Distinct emergency provisions",
+            "text": "The Constitution provides separate frameworks for a national emergency, failure of constitutional machinery in a State, and a financial emergency. Their grounds and procedures should be studied separately."
+          }
+        ]
       }
     ]
   },
@@ -128,6 +154,32 @@ export const SEED_LIBRARY_DOMAIN_FOLDERS: LibraryDomainFolder[] = [
             "text": "Prohibits granting civil injunctions in specified infrastructure project suits if doing so would impede or delay progress/completion of the project."
           }
         ]
+      },
+      {
+        "id": "limitation-act-1963",
+        "short_name": "Limitation Act 1963",
+        "full_name": "The Limitation Act, 1963",
+        "year": 1963,
+        "status": "In Force",
+        "official_url": "https://indiacode.gov.in/server/api/core/bitstreams/8c2f3bc0-5daf-4d11-971f-ad5f9b78b74b/content",
+        "summary": "A practical companion to the CPC covering prescribed periods, computation of time, exclusion of time, and the effect of limitation on suits, appeals, and applications.",
+        "key_provisions": [
+          {
+            "ref": "Section 3",
+            "title": "Bar of limitation",
+            "text": "Courts must dismiss suits, appeals, and applications filed after the prescribed limitation period, subject to provisions of the Act."
+          },
+          {
+            "ref": "Section 5",
+            "title": "Extension in certain cases",
+            "text": "Section 5 permits delay to be condoned for certain appeals and applications on sufficient cause; it does not extend the prescribed period for suits."
+          },
+          {
+            "ref": "Sections 12–14",
+            "title": "Computation and exclusion of time",
+            "text": "The Act provides rules for excluding specified periods, including time spent bona fide in proceedings before a court without jurisdiction."
+          }
+        ]
       }
     ]
   },
@@ -159,6 +211,32 @@ export const SEED_LIBRARY_DOMAIN_FOLDERS: LibraryDomainFolder[] = [
             "text": "Adjudicators and selection boards must be free from pecuniary, personal, or official bias tested via real likelihood of bias."
           }
         ]
+      },
+      {
+        "id": "administrative-tribunals-act-1985",
+        "short_name": "Administrative Tribunals Act",
+        "full_name": "Administrative Tribunals Act, 1985",
+        "year": 1985,
+        "status": "In Force",
+        "official_url": "https://indiacode.gov.in/server/api/core/bitstreams/bb38f33e-9219-47d2-b593-37ae4840cd0b/content",
+        "summary": "A forum-focused module on the establishment, jurisdiction, procedure, and review of administrative tribunals, using the Central Administrative Tribunal as the statutory example.",
+        "key_provisions": [
+          {
+            "ref": "Sections 4–5",
+            "title": "Establishment and benches",
+            "text": "The Act provides for establishing administrative tribunals and their benches, composition, and appointment framework."
+          },
+          {
+            "ref": "Section 14",
+            "title": "Central Administrative Tribunal jurisdiction",
+            "text": "Section 14 defines the Central Administrative Tribunal’s jurisdiction over specified service matters concerning covered public services and posts."
+          },
+          {
+            "ref": "Sections 19–22",
+            "title": "Applications and procedure",
+            "text": "The Act sets out how applications are made, relevant limitation and exhaustion rules, and the tribunal’s procedure and powers."
+          }
+        ]
       }
     ]
   },
@@ -188,6 +266,32 @@ export const SEED_LIBRARY_DOMAIN_FOLDERS: LibraryDomainFolder[] = [
             "ref": "Article 141",
             "title": "Binding Precedent (Stare Decisis)",
             "text": "The law declared by the Supreme Court (ratio decidendi) shall be binding on all courts within the territory of India (Bengal Immunity, 1955)."
+          }
+        ]
+      },
+      {
+        "id": "juris-interpretation-precedent",
+        "short_name": "Interpretation & Precedent",
+        "full_name": "Legal Interpretation and Judicial Precedent",
+        "year": 1950,
+        "status": "Academic Module",
+        "official_url": "https://legislative.gov.in/constitution-of-india/",
+        "summary": "A study module on reading legal texts, identifying a judgment’s binding rule, and tracing how precedent fits into India’s constitutional court structure.",
+        "key_provisions": [
+          {
+            "ref": "Article 141",
+            "title": "Binding precedent",
+            "text": "The law declared by the Supreme Court is binding on all courts within the territory of India."
+          },
+          {
+            "ref": "Ratio decidendi",
+            "title": "Identifying the rule of a case",
+            "text": "A case note should identify the legal rule necessary to the decision, the material facts, and how later courts have treated that rule."
+          },
+          {
+            "ref": "Interpretive methods",
+            "title": "Text, context and purpose",
+            "text": "Compare textual, contextual, and purposive readings of a provision; explain which words and statutory setting support the interpretation."
           }
         ]
       }
@@ -242,6 +346,32 @@ export const SEED_LIBRARY_DOMAIN_FOLDERS: LibraryDomainFolder[] = [
             "text": "Courts do NOT sit in appellate review over merits; awards may only be set aside on narrow statutory grounds such as incapacity, invalid agreement, natural justice violation, or patent illegality (domestic)."
           }
         ]
+      },
+      {
+        "id": "legal-services-lok-adalats-1987",
+        "short_name": "Legal Services & Lok Adalats",
+        "full_name": "Legal Services Authorities Act, 1987",
+        "year": 1987,
+        "status": "In Force",
+        "official_url": "https://indiacode.gov.in/server/api/core/bitstreams/b411dce1-4e3c-41ce-8d19-3fb1f2e735a3/content",
+        "summary": "A practical guide to the statutory legal-services authority network, eligibility for legal services, and the role and effect of Lok Adalat awards.",
+        "key_provisions": [
+          {
+            "ref": "Sections 3–11B",
+            "title": "Legal services authority network",
+            "text": "The Act establishes national, State, High Court, district, and taluk-level legal services authorities and committees with defined functions."
+          },
+          {
+            "ref": "Sections 12–13",
+            "title": "Criteria and entitlement",
+            "text": "These sections set out categories eligible for legal services and the authority’s decision on entitlement."
+          },
+          {
+            "ref": "Section 21",
+            "title": "Lok Adalat award",
+            "text": "The Act sets out the effect of an award made by a Lok Adalat and its treatment as a decree of a civil court."
+          }
+        ]
       }
     ]
   },
@@ -292,6 +422,32 @@ export const SEED_LIBRARY_DOMAIN_FOLDERS: LibraryDomainFolder[] = [
             "ref": "Section 14(1)",
             "title": "Property of a female Hindu to be her absolute property",
             "text": "Any property possessed by a female Hindu shall be held by her as full owner thereof and not as a limited owner."
+          }
+        ]
+      },
+      {
+        "id": "special-marriage-act-1954",
+        "short_name": "Special Marriage Act",
+        "full_name": "The Special Marriage Act, 1954",
+        "year": 1954,
+        "status": "In Force",
+        "official_url": "https://indiacode.gov.in/server/api/core/bitstreams/ec3f21c1-cdda-4c2f-a290-f877dab8b380/content",
+        "summary": "A separate volume on civil solemnization and registration of marriages under the Special Marriage Act, with a map of the statutory process and its consequences.",
+        "key_provisions": [
+          {
+            "ref": "Section 4",
+            "title": "Conditions for solemnization",
+            "text": "Section 4 lists the conditions for solemnizing a marriage under this Act; study each condition from the current consolidated text."
+          },
+          {
+            "ref": "Sections 5–8",
+            "title": "Notice and objections",
+            "text": "These sections cover notice of an intended marriage, the marriage notice book, objections, and the Marriage Officer’s inquiry process."
+          },
+          {
+            "ref": "Sections 13 & 21",
+            "title": "Certificate and succession",
+            "text": "Section 13 addresses the marriage certificate; Section 21 addresses succession to property, subject to the Act’s related provisions."
           }
         ]
       }
@@ -346,6 +502,32 @@ export const SEED_LIBRARY_DOMAIN_FOLDERS: LibraryDomainFolder[] = [
             "text": "Entitles allottees to full refund with prescribed interest OR monthly delay interest where promoters fail to complete possession by agreed timeline."
           }
         ]
+      },
+      {
+        "id": "registration-act-1908",
+        "short_name": "Registration Act 1908",
+        "full_name": "The Registration Act, 1908",
+        "year": 1908,
+        "status": "In Force",
+        "official_url": "https://indiacode.gov.in/server/api/core/bitstreams/68fce2b6-753d-4b78-8552-27a40a4336fe/content",
+        "summary": "A document-focused module covering the registration establishment, registrable documents, presentation periods, and place of registration; State amendments can affect local practice.",
+        "key_provisions": [
+          {
+            "ref": "Sections 17–18",
+            "title": "Compulsory and optional registration",
+            "text": "The Act distinguishes documents for which registration is compulsory from documents whose registration is optional, subject to the statutory text and other applicable laws."
+          },
+          {
+            "ref": "Sections 23–26",
+            "title": "Time for presentation",
+            "text": "These provisions address the time for presenting documents and certain situations involving delay or execution outside India."
+          },
+          {
+            "ref": "Sections 28–31",
+            "title": "Place of registration",
+            "text": "The Act sets rules for the proper registration office based on the document and the location of relevant property or parties."
+          }
+        ]
       }
     ]
   },
@@ -391,6 +573,32 @@ export const SEED_LIBRARY_DOMAIN_FOLDERS: LibraryDomainFolder[] = [
             "ref": "Section 4",
             "title": "Constitution of Internal Committee",
             "text": "Mandatory for every workplace employing 10 or more workers, chaired by a senior woman employee with an external NGO/legal expert."
+          }
+        ]
+      },
+      {
+        "id": "social-security-code-2020",
+        "short_name": "Social Security Code",
+        "full_name": "Code on Social Security, 2020",
+        "year": 2020,
+        "status": "Commencement varies by provision",
+        "official_url": "https://indiacode.gov.in/server/api/core/bitstreams/0d5654a4-6119-4ef2-98d5-2a2fecd979dc/content",
+        "summary": "A guided map of the Code’s social-security organisations and subject chapters, including provident fund, employees’ state insurance, gratuity, maternity benefits, and unorganised-worker provisions. Verify commencement notifications for the provision being studied.",
+        "key_provisions": [
+          {
+            "ref": "Section 1",
+            "title": "Commencement and application",
+            "text": "The Code provides for commencement by notification, and different provisions may commence on different dates; check the latest Gazette notification for operative status."
+          },
+          {
+            "ref": "Chapters III–IV",
+            "title": "Provident fund and employee insurance",
+            "text": "The Code contains separate chapters addressing provident-fund and employees’ state-insurance frameworks, including contributions and benefits."
+          },
+          {
+            "ref": "Chapter IX",
+            "title": "Unorganised, gig and platform workers",
+            "text": "The Code includes provisions concerning social security for unorganised workers and schemes for gig and platform workers."
           }
         ]
       }
@@ -445,6 +653,32 @@ export const SEED_LIBRARY_DOMAIN_FOLDERS: LibraryDomainFolder[] = [
             "text": "Permits criticism, review, reporting, and instructional reproduction (Rameshwari Photocopy, 2016)."
           }
         ]
+      },
+      {
+        "id": "copyright-act-1957",
+        "short_name": "Copyright Act 1957",
+        "full_name": "The Copyright Act, 1957",
+        "year": 1957,
+        "status": "In Force",
+        "official_url": "https://indiacode.gov.in/server/api/core/bitstreams/696240f0-b1ef-42f3-972d-9d03b1a6066f/content",
+        "summary": "A standalone guide to copyrightable works, the bundle of rights, ownership and assignment, duration, infringement, and statutory exceptions.",
+        "key_provisions": [
+          {
+            "ref": "Sections 13–16",
+            "title": "Works and copyright",
+            "text": "The Act identifies categories of works in which copyright may subsist and sets out the meaning of copyright and limits on its existence."
+          },
+          {
+            "ref": "Sections 17–21",
+            "title": "Ownership and assignment",
+            "text": "These provisions address first ownership, assignment, transmission, and an author’s ability to relinquish copyright."
+          },
+          {
+            "ref": "Section 52",
+            "title": "Acts not constituting infringement",
+            "text": "Section 52 lists specified uses that do not constitute copyright infringement; apply the exact statutory conditions to each example."
+          }
+        ]
       }
     ]
   },
@@ -485,6 +719,32 @@ export const SEED_LIBRARY_DOMAIN_FOLDERS: LibraryDomainFolder[] = [
             "ref": "Article 265 & 246A",
             "title": "Authority of Law & Simultaneous GST Competence",
             "text": "No tax without enacted statute (Art. 265); Union and States simultaneously legislate on GST (Mohit Minerals, 2022)."
+          }
+        ]
+      },
+      {
+        "id": "igst-act-2017",
+        "short_name": "IGST Act 2017",
+        "full_name": "Integrated Goods and Services Tax Act, 2017",
+        "year": 2017,
+        "status": "In Force",
+        "official_url": "https://indiacode.gov.in/server/api/core/bitstreams/c34dadd9-0609-4cd5-89c5-2f6750daa70b/content",
+        "summary": "A focused module on inter-State supplies, place-of-supply rules, zero-rated supplies, and the relationship between IGST and the CGST/SGST framework.",
+        "key_provisions": [
+          {
+            "ref": "Sections 5–7",
+            "title": "Levy and inter-State supply",
+            "text": "The Act provides for levy of integrated tax and identifies inter-State supply, read with the Act’s definitions and place-of-supply provisions."
+          },
+          {
+            "ref": "Sections 10–13",
+            "title": "Place of supply",
+            "text": "These sections provide place-of-supply rules for goods and services; classify the transaction before determining the applicable rule."
+          },
+          {
+            "ref": "Section 16",
+            "title": "Zero-rated supply",
+            "text": "Section 16 addresses zero-rated supplies, including exports and supplies to a Special Economic Zone, subject to statutory conditions."
           }
         ]
       }
@@ -539,6 +799,32 @@ export const SEED_LIBRARY_DOMAIN_FOLDERS: LibraryDomainFolder[] = [
             "text": "Demand notice within 30 days of return memo; 15 days cure period; complaint within 30 days thereafter."
           }
         ]
+      },
+      {
+        "id": "fema-1999",
+        "short_name": "FEMA 1999",
+        "full_name": "Foreign Exchange Management Act, 1999",
+        "year": 1999,
+        "status": "In Force",
+        "official_url": "https://indiacode.gov.in/server/api/core/bitstreams/8024e4a4-c5b7-4f53-9326-0f9591087b39/content",
+        "summary": "A separate volume on India’s foreign-exchange management framework, distinguishing current-account and capital-account transactions and the roles of authorised persons and the Reserve Bank.",
+        "key_provisions": [
+          {
+            "ref": "Sections 3–4",
+            "title": "Dealing in and holding foreign exchange",
+            "text": "The Act regulates dealings in and holding of foreign exchange except as permitted under the Act, rules, regulations, or general or special permission."
+          },
+          {
+            "ref": "Sections 5–6",
+            "title": "Current and capital account transactions",
+            "text": "The Act treats current-account and capital-account transactions separately and provides distinct regulatory frameworks for each."
+          },
+          {
+            "ref": "Sections 10–12",
+            "title": "Authorised persons and RBI powers",
+            "text": "These provisions address authorised persons and the Reserve Bank’s direction and inspection powers."
+          }
+        ]
       }
     ]
   },
@@ -586,6 +872,32 @@ export const SEED_LIBRARY_DOMAIN_FOLDERS: LibraryDomainFolder[] = [
             "text": "Intermediaries forfeit safe harbour only if failing to remove content after actual knowledge via Court order or reasoned Government notification (Shreya Singhal)."
           }
         ]
+      },
+      {
+        "id": "cert-in-directions-2022",
+        "short_name": "CERT-In Cyber Directions",
+        "full_name": "CERT-In Directions under IT Act section 70B(6)",
+        "year": 2022,
+        "status": "Directions dated 28 April 2022",
+        "official_url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf",
+        "summary": "A source-led module on the 2022 CERT-In directions, covering incident reporting, information security practices, and record-keeping requirements. Applicability and later extensions should be checked against current CERT-In notices.",
+        "key_provisions": [
+          {
+            "ref": "Section 70B(6)",
+            "title": "Direction-making authority",
+            "text": "The Information Technology Act authorizes CERT-In to call for information and issue directions to covered entities for carrying out its statutory cybersecurity functions."
+          },
+          {
+            "ref": "Incident reporting",
+            "title": "Reportable cybersecurity incidents",
+            "text": "The Directions require specified entities to report listed cyber incidents within the stated period; consult the current Directions and official FAQs for scope and deadlines."
+          },
+          {
+            "ref": "Logs and time synchronization",
+            "title": "Operational record-keeping",
+            "text": "The Directions include requirements concerning ICT system clock synchronization and maintenance of logs; check the primary text for the applicable details."
+          }
+        ]
       }
     ]
   },
@@ -617,6 +929,32 @@ export const SEED_LIBRARY_DOMAIN_FOLDERS: LibraryDomainFolder[] = [
             "text": "Replaces IPC 499-500, upholding Article 21 reputation balance (Subramanian Swamy) while adding community service as sentencing alternative."
           }
         ]
+      },
+      {
+        "id": "cinematograph-act-1952",
+        "short_name": "Cinematograph Act",
+        "full_name": "Cinematograph Act, 1952 (as amended in 2023)",
+        "year": 1952,
+        "status": "In Force",
+        "official_url": "https://indiacode.gov.in/server/api/core/bitstreams/8d434fe8-1b21-4a33-8acd-d85b76f32416/content",
+        "summary": "A separate film-law volume on certification, certification principles, and the recording and exhibition restrictions added to the Act; the consolidated text includes the 2023 amendment.",
+        "key_provisions": [
+          {
+            "ref": "Sections 4–5B",
+            "title": "Film certification",
+            "text": "The Act provides the process for applying for certification and principles relevant to certification and public exhibition."
+          },
+          {
+            "ref": "Sections 6AA–6AB",
+            "title": "Unauthorized recording and exhibition",
+            "text": "The 2023 amendment inserted prohibitions relating to unauthorized recording and exhibition of infringing copies of films; study the statutory definitions and exceptions with the text."
+          },
+          {
+            "ref": "Section 7",
+            "title": "Penalties",
+            "text": "Section 7 sets out penalties for contraventions specified by the Act."
+          }
+        ]
       }
     ]
   },
@@ -646,6 +984,32 @@ export const SEED_LIBRARY_DOMAIN_FOLDERS: LibraryDomainFolder[] = [
             "ref": "Mental Healthcare Sec. 115",
             "title": "Severe Stress Presumption",
             "text": "Presumes any person attempting suicide acted under severe stress, guaranteeing care/treatment rather than criminal trial."
+          }
+        ]
+      },
+      {
+        "id": "thota-1994",
+        "short_name": "Organ & Tissue Transplantation",
+        "full_name": "Transplantation of Human Organs and Tissues Act, 1994",
+        "year": 1994,
+        "status": "State application and rules matter",
+        "official_url": "https://ksotto.kerala.gov.in/wp-content/uploads/2024/09/THOTA_1994.pdf",
+        "summary": "A focused academic guide to the statutory framework for removal, storage, and transplantation of human organs and tissues and the prohibition of commercial dealings. Application and procedures can depend on State adoption and local rules.",
+        "key_provisions": [
+          {
+            "ref": "Sections 3–5",
+            "title": "Donation and removal",
+            "text": "The Act sets conditions for removal of organs and tissues from living persons and deceased persons for therapeutic purposes."
+          },
+          {
+            "ref": "Section 9",
+            "title": "Authorisation for certain transplants",
+            "text": "The Act provides an authorisation framework for specified transplantation cases; study the committee’s role and statutory safeguards from the current text and rules."
+          },
+          {
+            "ref": "Sections 18–19",
+            "title": "Offences and commercial dealings",
+            "text": "The Act provides penalties for unauthorized removal and commercial dealings in human organs or tissues."
           }
         ]
       }
@@ -682,6 +1046,32 @@ export const SEED_LIBRARY_DOMAIN_FOLDERS: LibraryDomainFolder[] = [
             "ref": "UNCLOS Arts. 3 & 57",
             "title": "Territorial Sea (12 nm) & EEZ (200 nm)",
             "text": "Defines coastal State sovereignty over 12nm Territorial Sea (subject to innocent passage) and sovereign resource exploration rights up to 200nm EEZ."
+          }
+        ]
+      },
+      {
+        "id": "un-charter-1945",
+        "short_name": "UN Charter",
+        "full_name": "Charter of the United Nations, 1945",
+        "year": 1945,
+        "status": "International Treaty",
+        "official_url": "https://www.un.org/en/about-us/un-charter/full-text",
+        "summary": "A foundational text for the purposes and principles of the United Nations, peaceful settlement of disputes, Security Council action, and the Charter’s collective-security framework.",
+        "key_provisions": [
+          {
+            "ref": "Articles 1–2",
+            "title": "Purposes and principles",
+            "text": "The Charter sets out the United Nations’ purposes and principles, including sovereign equality, good-faith performance of Charter obligations, peaceful settlement, and limits on the threat or use of force."
+          },
+          {
+            "ref": "Articles 25 & 33",
+            "title": "Security Council decisions and peaceful settlement",
+            "text": "Article 25 concerns Members’ agreement to accept and carry out Security Council decisions; Article 33 lists peaceful means for settling disputes likely to endanger peace and security."
+          },
+          {
+            "ref": "Article 51",
+            "title": "Self-defence",
+            "text": "The Charter preserves the inherent right of individual or collective self-defence if an armed attack occurs, subject to its terms and the Security Council framework."
           }
         ]
       }
