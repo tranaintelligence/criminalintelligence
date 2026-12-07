@@ -7,6 +7,7 @@ import {
 import { toast } from "sonner";
 import { useUserRole } from "@/lib/user-role";
 import { StudentWorkspaceBackdrop } from "@/components/StudentWorkspaceBackdrop";
+import { DraftLibraryPicker, type DraftLibraryEntry } from "@/components/DraftLibraryPicker";
 
 export const Route = createFileRoute("/_authenticated/student/drafter")({
   head: () => ({
@@ -52,6 +53,7 @@ function StudentDrafter() {
   const [facts, setFacts] = useState("");
   const [jurisdiction, setJurisdiction] = useState("High Court of Delhi / Sessions Court");
   const [additionalInstructions, setAdditionalInstructions] = useState("");
+  const [sourceTemplate, setSourceTemplate] = useState<DraftLibraryEntry | null>(null);
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [outputDraft, setOutputDraft] = useState<string | null>(null);
@@ -121,7 +123,9 @@ Scholar: ${studentName} • ${university}
 Dated: ${new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
 Place: ${jurisdiction}`;
 
-      setOutputDraft(generatedText);
+      setOutputDraft(sourceTemplate
+        ? `${generatedText}\n\nSOURCE LIBRARY TITLE REFERENCE\n${sourceTemplate.title}\nLanguage: ${sourceTemplate.language} • Topic: ${sourceTemplate.topic}`
+        : generatedText);
       toast.success("Academic draft generated successfully!");
     } catch {
       toast.error("Failed to generate draft. Please try again.");
@@ -187,6 +191,8 @@ Place: ${jurisdiction}`;
             <Sparkles className="h-4 w-4 text-purple-400" />
             <span>Draft Configuration</span>
           </h2>
+
+          <DraftLibraryPicker accent="purple" onSelect={setSourceTemplate} />
 
           <form onSubmit={handleGenerateDraft} className="space-y-4">
             <div>

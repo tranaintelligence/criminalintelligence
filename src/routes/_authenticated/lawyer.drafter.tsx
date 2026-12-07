@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useLawyerAuth } from "./lawyer";
+import { DraftLibraryPicker, type DraftLibraryEntry } from "@/components/DraftLibraryPicker";
 
 export const Route = createFileRoute("/_authenticated/lawyer/drafter")({
   head: () => ({
@@ -210,6 +211,7 @@ function LawyerDrafter() {
   const [facts, setFacts] = useState("");
   const [section, setSection] = useState(bnsSections[0].value);
   const [referenceFile, setReferenceFile] = useState<string | null>(null);
+  const [sourceTemplate, setSourceTemplate] = useState<DraftLibraryEntry | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [outputDraft, setOutputDraft] = useState<string>("");
   const [copied, setCopied] = useState(false);
@@ -222,13 +224,16 @@ function LawyerDrafter() {
     setSaved(false);
 
     setTimeout(() => {
-      const generated = generateLegalDraft(
+      const generatedBase = generateLegalDraft(
         docType,
         facts,
         section,
         lawyer?.full_name || "Advocate",
         lawyer?.courts || "Supreme Court of India & Delhi High Court"
       );
+      const generated = sourceTemplate
+        ? `${generatedBase}\n\nSOURCE LIBRARY TITLE REFERENCE\n${sourceTemplate.title}\nLanguage: ${sourceTemplate.language} • Topic: ${sourceTemplate.topic}`
+        : generatedBase;
       setOutputDraft(generated);
       setIsGenerating(false);
       toast.success("Draft generated successfully!");
@@ -349,6 +354,8 @@ function LawyerDrafter() {
               Load Sample Matter
             </button>
           </div>
+
+          <DraftLibraryPicker onSelect={setSourceTemplate} />
 
           <form onSubmit={handleGenerate} className="space-y-5">
             {/* Document Type Dropdown */}

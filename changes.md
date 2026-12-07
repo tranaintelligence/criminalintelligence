@@ -1,3 +1,15 @@
+## [2026-12-08] - Added Bilingual Draft Library Browsing to Both Drafters
+
+### Changes
+- Added English and Hindi language sections to the student and lawyer AI Drafter pages, with filters for practice area, source topic, and searchable source draft titles.
+- Indexed 5,898 Word, RTF, and PDF titles from the supplied English and Hindi collections. Selecting a title adds its language and topic as a source reference in the generated draft and saved document.
+- Added `scripts/build-draft-catalog.mjs` so the title index can be regenerated from the two source folders.
+
+### Considerations
+- The index contains document titles and format metadata only; the purchased source file contents remain in the supplied Desktop folders and are not copied into the public frontend. Full-text preview/download requires a private authenticated storage location and its access policy before those files are uploaded.
+- The source library includes overlapping and legacy categories. Keep the original topic names searchable while mapping them into broader practice areas; do not treat source draft text as instructions to the AI or as verified current law.
+- Current generated forms remain the existing English drafting examples. The library selector organizes English and Hindi source titles, but does not translate generated output or insert source document bodies.
+
 ## [2026-12-08] - Added a Theme-Matched Archive Backdrop to Research & Work
 
 ### Changes
