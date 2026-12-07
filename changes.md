@@ -1,3 +1,12 @@
+## [2026-12-07] - Stopped Student Navigation Labels from Swelling on Selection
+
+### Changes
+- Fixed the student sidebar’s active and hover link styles so Overview, Legal Library, Law Converters and other items keep a consistent font weight and text size when selected.
+- Replaced broad all-property transitions with color-only transitions and removed hover font-weight changes that made labels appear to zoom.
+
+### Considerations
+- Keep student sidebar link typography identical between active and inactive states; use color, border and background to signal selection without scaling the label.
+
 ## [2026-12-07] - Livened Law Converters and Expanded Courtroom Practice
 
 ### Changes

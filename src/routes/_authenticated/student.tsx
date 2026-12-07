@@ -703,10 +703,10 @@ function StudentLayout() {
                     key={item.to}
                     to={item.to}
                     onClick={() => setMobileOpen(false)}
-                    className={`flex items-center justify-between px-3.5 py-2 my-0.5 rounded-full text-xs font-sans transition-all relative cursor-pointer ${
+                    className={`flex items-center justify-between px-3.5 py-2 my-0.5 rounded-full text-xs font-sans font-medium transition-colors duration-150 relative cursor-pointer ${
                       isActive
-                        ? "text-white font-semibold border border-purple-500/30 bg-purple-500/10 shadow-[0_0_12px_rgba(168,85,247,0.15)]"
-                        : "text-neutral-300 hover:text-white hover:font-semibold hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.7)]"
+                        ? "text-white border border-purple-500/30 bg-purple-500/10 shadow-[0_0_12px_rgba(168,85,247,0.15)]"
+                        : "text-neutral-300 hover:text-white"
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -736,10 +736,10 @@ function StudentLayout() {
                       key={item.to}
                       to={item.to}
                       onClick={() => setMobileOpen(false)}
-                      className={`flex items-center justify-between px-3.5 py-2 my-0.5 rounded-full text-xs font-sans transition-all relative cursor-pointer ${
+                      className={`flex items-center justify-between px-3.5 py-2 my-0.5 rounded-full text-xs font-sans font-medium transition-colors duration-150 relative cursor-pointer ${
                         isActive
-                          ? "text-white font-semibold border border-purple-500/30 bg-purple-500/10 shadow-[0_0_12px_rgba(168,85,247,0.15)]"
-                          : "text-neutral-300 hover:text-white hover:font-semibold hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.7)]"
+                          ? "text-white border border-purple-500/30 bg-purple-500/10 shadow-[0_0_12px_rgba(168,85,247,0.15)]"
+                          : "text-neutral-300 hover:text-white"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
