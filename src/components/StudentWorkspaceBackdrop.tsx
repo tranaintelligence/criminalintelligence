@@ -1,9 +1,10 @@
-type BackdropScene = "converters" | "courtroom" | "study";
+type BackdropScene = "converters" | "courtroom" | "study" | "research";
 
 const sceneColors: Record<BackdropScene, { glow: string; stroke: string }> = {
   converters: { glow: "rgba(92, 55, 165, 0.16)", stroke: "#9a83d6" },
   courtroom: { glow: "rgba(142, 78, 22, 0.17)", stroke: "#c99a55" },
   study: { glow: "rgba(35, 105, 78, 0.16)", stroke: "#72b999" },
+  research: { glow: "rgba(110, 83, 163, 0.11)", stroke: "#9784c5" },
 };
 
 export function StudentWorkspaceBackdrop({ scene }: { scene: BackdropScene }) {
@@ -82,6 +83,24 @@ export function StudentWorkspaceBackdrop({ scene }: { scene: BackdropScene }) {
               <path d="M910 560h80v230h-80zM1000 535h62v255h-62zM1072 570h86v220h-86zM1168 545h66v245h-66zM1244 560h82v230h-82zM1336 535h66v255h-66z" />
             </g>
             <path d="M82 178v175m132-204v204m185-187v187m201-194v194m205-185v185m206-215v215m186-195v195M72 594v168m130-202v202m203-184v184m192-205v205m205-185v185m204-211v211m201-189v189" fill="none" opacity="0.55" />
+          </g>
+        )}
+
+        {scene === "research" && (
+          <g fill="none" stroke={colors.stroke} strokeWidth="2" opacity="0.58">
+            <path d="M0 284h1440v13H0zM0 590h1440v16H0zM0 866h1440v18H0z" fill="#78628f" fillOpacity="0.22" />
+            <g fill="#4d4267" fillOpacity="0.18">
+              <path d="M32 92h58v190H32zM98 126h76v156H98zM182 77h64v205h-64zM254 114h51v168h-51zM317 88h73v194h-73z" />
+              <path d="M1050 102h62v180h-62zM1120 74h79v208h-79zM1207 119h55v163h-55zM1270 88h72v194h-72zM1350 124h58v158h-58z" />
+              <path d="M32 420h66v170H32zM106 394h52v196h-52zM166 430h78v160h-78zM252 402h57v188h-57zM317 422h72v168h-72z" />
+              <path d="M1050 413h70v177h-70zM1128 387h54v203h-54zM1190 428h78v162h-78zM1276 400h58v190h-58zM1342 420h66v170h-66z" />
+            </g>
+            <path d="M61 106v150m78-122v122m75-166v166m90-138v138m48-161v161M1080 116v140m80-174v174m74-128v128m77-159v159m77-123v123M61 433v140m70-169v169m74-135v135m76-162v162m72-142v142M1085 426v144m74-171v171m70-134v134m76-164v164m71-141v141" opacity="0.7" />
+            <g stroke="#b59a70" strokeWidth="1.5" opacity="0.42">
+              <path d="M440 230h133l40 42h165M852 244h78l45-38h120M450 678h152l42-42h132M846 658h92l44 45h150" />
+              <circle cx="440" cy="230" r="4" fill="#b59a70" /><circle cx="613" cy="272" r="4" fill="#b59a70" /><circle cx="778" cy="314" r="4" fill="#b59a70" />
+              <circle cx="852" cy="244" r="4" fill="#b59a70" /><circle cx="975" cy="206" r="4" fill="#b59a70" /><circle cx="1095" cy="206" r="4" fill="#b59a70" />
+            </g>
           </g>
         )}
       </svg>

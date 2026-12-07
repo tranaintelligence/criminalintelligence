@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useUserRole } from "@/lib/user-role";
+import { StudentWorkspaceBackdrop } from "@/components/StudentWorkspaceBackdrop";
 
 export const Route = createFileRoute("/_authenticated/student/drafter")({
   head: () => ({
@@ -162,7 +163,8 @@ Place: ${jurisdiction}`;
   }
 
   return (
-    <div className="space-y-8">
+    <div className="relative isolate space-y-8">
+      <StudentWorkspaceBackdrop scene="research" />
       {/* Banner */}
       <div className="border-b border-[#222222] pb-6">
         <div className="flex flex-wrap items-center gap-3">

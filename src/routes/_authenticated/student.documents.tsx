@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { FolderOpen, Sparkles, Copy, Trash2, Check, FileText } from "lucide-react";
 import { toast } from "sonner";
+import { StudentWorkspaceBackdrop } from "@/components/StudentWorkspaceBackdrop";
 
 export const Route = createFileRoute("/_authenticated/student/documents")({
   head: () => ({
@@ -61,7 +62,8 @@ function StudentDocumentsPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="relative isolate space-y-8">
+      <StudentWorkspaceBackdrop scene="research" />
       <div className="border-b border-[#222222] pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl md:text-4xl font-medium text-white">

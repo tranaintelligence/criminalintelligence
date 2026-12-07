@@ -1,3 +1,14 @@
+## [2026-12-08] - Added a Theme-Matched Archive Backdrop to Research & Work
+
+### Changes
+- Added a new shared research backdrop with low-contrast archive shelves, subtle citation-link details, muted purple light, and a restrained brass accent.
+- Applied the background consistently to AI Drafter, Research & Achievements, Citation Finder, Case Research, and My Documents.
+- Kept the background decorative, non-interactive, and behind the page content.
+
+### Considerations
+- Keep the archive line art low contrast so it stays visible around the existing dark content panels without competing with legal text or controls.
+- If the Research & Work pages add new tools, reuse the `research` scene to maintain the shared visual identity.
+
 ## [2026-12-07] - Stopped Student Navigation Labels from Swelling on Selection
 
 ### Changes

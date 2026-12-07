@@ -6,6 +6,7 @@ import {
   Tag, Filter, ArrowUpRight, ShieldCheck, X, Upload
 } from "lucide-react";
 import { toast } from "sonner";
+import { StudentWorkspaceBackdrop } from "@/components/StudentWorkspaceBackdrop";
 import { useUserRole } from "@/lib/user-role";
 import { 
   StudentPublication, 
@@ -190,7 +191,8 @@ function StudentPublicationsPage() {
   }
 
   return (
-    <div className="space-y-8 md:space-y-10">
+    <div className="relative isolate space-y-8 md:space-y-10">
+      <StudentWorkspaceBackdrop scene="research" />
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/[0.08] pb-6">
         <div>
