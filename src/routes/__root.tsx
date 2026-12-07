@@ -43,9 +43,50 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }
   console.error(error);
   const router = useRouter();
+
+  const isModuleLoadError = /failed to fetch dynamically imported module|importing a module script failed|failed to load module script/i.test(
+    error instanceof Error ? error.message : String(error)
+  );
+
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
+
+  useEffect(() => {
+    if (!isModuleLoadError || typeof window === "undefined") return;
+
+    const recoveryKey = `trana_module_load_recovery:${window.location.pathname}`;
+    try {
+      if (window.sessionStorage.getItem(recoveryKey)) return;
+      window.sessionStorage.setItem(recoveryKey, "1");
+    } catch {
+      return;
+    }
+
+    void (async () => {
+      try {
+        const registrations = await navigator.serviceWorker?.getRegistrations();
+        await Promise.all(
+          (registrations || [])
+            .filter((registration) => new URL(registration.scope).pathname === "/")
+            .map((registration) => registration.unregister())
+        );
+
+        if ("caches" in window) {
+          const cacheNames = await window.caches.keys();
+          await Promise.all(
+            cacheNames
+              .filter((cacheName) => cacheName.startsWith("trana-pwa-"))
+              .map((cacheName) => window.caches.delete(cacheName))
+          );
+        }
+      } catch {
+        // Retry with a normal network reload even if cache cleanup is unavailable.
+      }
+
+      window.location.reload();
+    })();
+  }, [isModuleLoadError]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -205,9 +246,7 @@ function RootComponent() {
 
   useEffect(() => {
     if (typeof window !== "undefined" && "serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/sw.js").catch(() => {});
-      });
+      navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
     }
   }, []);
 

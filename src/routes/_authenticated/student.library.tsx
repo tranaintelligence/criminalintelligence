@@ -229,6 +229,11 @@ function StudentLibraryPage() {
   const [noteInput, setNoteInput] = useState("");
 
   useEffect(() => {
+    try {
+      window.sessionStorage.removeItem(`trana_module_load_recovery:${window.location.pathname}`);
+    } catch {
+      // Session storage can be unavailable in restricted browser contexts.
+    }
     setBookmarks(getStoredBookmarks());
     fetchLibraryDomainFolders().then((folders) => {
       if (folders.length > 0) setDomainFolders(folders);

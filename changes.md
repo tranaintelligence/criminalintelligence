@@ -1554,3 +1554,12 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - Visual styling is limited to the pending verification notice; other student workspace cards are unchanged.
+## [2026-12-07] - Recovered from Failed Route Module Imports
+
+### Changes
+- Added one automatic recovery for browser module-import errors: unregister the root TRANA service worker, clear only `trana-pwa-*` caches, and reload the current route.
+- Register the service worker immediately with cache updates disabled so deployed app changes are picked up without waiting for the window load event.
+- Reset the one-time recovery guard after the Legal Library route loads successfully.
+
+### Considerations
+- Recovery runs only once per route per tab to avoid reload loops; if a deployment asset is still unavailable, the existing error UI remains available.
