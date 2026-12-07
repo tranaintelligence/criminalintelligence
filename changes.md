@@ -1,3 +1,11 @@
+## [2026-12-07] - Prevented Stale India Code API Destinations
+
+### Changes
+- Added a final destination resolver to the student Legal Library source buttons. It sends legacy India Code and MHA-hosted API links to the current India Code portal, while keeping already-migrated current portal document URLs intact.
+- Applied the resolver to bare-act section sources, selected Act links, and legal library volume links so stale API responses cannot send students to the old MHA-hosted 404 route.
+
+### Considerations
+- API-provided legacy URLs do not include a verified current document identifier, so they fall back to the official portal home. Keep direct migrated document URLs when available.
 ## [2026-12-07] - Fixed India Code Links in Student Legal Library
 
 ### Changes

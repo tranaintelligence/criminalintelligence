@@ -82,6 +82,16 @@ export const Route = createFileRoute("/_authenticated/student/library")({
 type LibraryTab = "bare_act" | "explanation" | "ingredients" | "caselaw" | "related";
 type ReaderMode = "grid" | "reader";
 
+const INDIA_CODE_PORTAL_URL = "https://indiacode.gov.in/";
+
+function resolveIndiaCodeSourceUrl(url?: string) {
+  if (!url || /indiacode\.nic\.in|mha\.gov\.in/i.test(url)) {
+    return INDIA_CODE_PORTAL_URL;
+  }
+
+  return url;
+}
+
 const FOLDER_ACCENT_STYLES: Record<
   string,
   {
@@ -661,7 +671,7 @@ function StudentLibraryPage() {
                   </div>
                   {selectedSection.source_url && (
                     <a
-                      href={selectedSection.source_url.includes("indiacode.nic.in") ? "https://indiacode.gov.in/" : selectedSection.source_url}
+                      href={resolveIndiaCodeSourceUrl(selectedSection.source_url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-amber-400 hover:underline flex items-center gap-1 font-mono"
@@ -874,7 +884,7 @@ function StudentLibraryPage() {
 
               {selectedAct.official_url && (
                 <a
-                  href={selectedAct.official_url}
+                  href={resolveIndiaCodeSourceUrl(selectedAct.official_url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="apple-glass-pill px-4 py-2 text-xs text-amber-300 hover:text-white flex items-center gap-2 shrink-0 self-start md:self-auto border-amber-500/30 bg-black/60 shadow-lg"
@@ -1208,7 +1218,7 @@ function StudentLibraryPage() {
                   </h3>
                 </div>
                 <a
-                  href={selectedVolume.official_url}
+                  href={resolveIndiaCodeSourceUrl(selectedVolume.official_url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="apple-glass-pill px-3.5 py-1.5 text-xs text-amber-300 hover:text-white border-amber-500/30 flex items-center gap-1.5 self-start sm:self-auto"
