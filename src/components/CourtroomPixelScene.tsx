@@ -375,6 +375,7 @@ export interface DialogueTurn {
 
 interface CourtroomPixelSceneProps {
   courtTitle?: string;
+  opponentLabel?: string;
   isGavelStriking: boolean;
   onTriggerGavel?: () => void;
   latestTurn?: DialogueTurn | null;
@@ -389,6 +390,7 @@ interface CourtroomPixelSceneProps {
 
 export function CourtroomPixelScene({
   courtTitle = "COURT OF JUDICIAL MAGISTRATE FIRST CLASS",
+  opponentLabel = "Opposing Counsel",
   isGavelStriking,
   onTriggerGavel,
   latestTurn,
@@ -633,7 +635,7 @@ export function CourtroomPixelScene({
             )}
           </div>
 
-          {/* Right: Opposition Bar (Public Prosecutor / State Counsel) */}
+          {/* Right: opposing counsel bar */}
           <div className="flex flex-col items-center text-center">
             <div
               className={`mb-1 px-2.5 py-0.5 rounded-full border text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 shadow-md transition-colors ${
@@ -643,7 +645,7 @@ export function CourtroomPixelScene({
               }`}
             >
               <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
-              <span>Opposition (Public Prosecutor)</span>
+              <span>Opposition ({opponentLabel})</span>
             </div>
 
             <div

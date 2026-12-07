@@ -11,10 +11,29 @@ export function StudentWorkspaceBackdrop({ scene }: { scene: BackdropScene }) {
 
   return (
     <div aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden pointer-events-none select-none">
+      {scene === "converters" && (
+        <style>{`
+          @keyframes converter-book-float {
+            0%, 100% { transform: translateY(0); opacity: .68; }
+            50% { transform: translateY(-10px); opacity: .92; }
+          }
+          @keyframes converter-arrow-flow {
+            to { stroke-dashoffset: -34; }
+          }
+          @keyframes converter-ambient-glow {
+            0%, 100% { opacity: .55; }
+            50% { opacity: .95; }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .converter-book-float, .converter-arrow-flow, .converter-ambient-glow { animation: none !important; }
+          }
+        `}</style>
+      )}
       <div
-        className="absolute inset-0"
+        className={`absolute inset-0 ${scene === "converters" ? "converter-ambient-glow" : ""}`}
         style={{
           background: `radial-gradient(ellipse at 50% 5%, ${colors.glow}, transparent 55%), linear-gradient(180deg, rgba(8,8,11,0.15), rgba(8,8,11,0.55))`,
+          ...(scene === "converters" ? { animation: "converter-ambient-glow 8s ease-in-out infinite" } : {}),
         }}
       />
 
@@ -26,17 +45,17 @@ export function StudentWorkspaceBackdrop({ scene }: { scene: BackdropScene }) {
       >
         {scene === "converters" && (
           <g fill="none" stroke={colors.stroke} strokeWidth="2">
-            <g opacity="0.72">
+            <g className="converter-book-float" style={{ animation: "converter-book-float 7s ease-in-out infinite" }} opacity="0.72">
               <path d="M95 175h260v505H95zM115 198h220v460H115z" />
               <path d="M130 250h175M130 285h175M130 320h140M130 390h175M130 425h175M130 460h150M130 530h175M130 565h130" />
               <path d="M135 218h95M135 625h130" strokeWidth="5" />
             </g>
-            <g opacity="0.72">
+            <g className="converter-book-float" style={{ animation: "converter-book-float 8s ease-in-out -3s infinite" }} opacity="0.72">
               <path d="M1085 175h260v505h-260zM1105 198h220v460h-220z" />
               <path d="M1120 250h175M1120 285h175M1120 320h140M1120 390h175M1120 425h175M1120 460h150M1120 530h175M1120 565h130" />
               <path d="M1125 218h95M1125 625h130" strokeWidth="5" />
             </g>
-            <path d="M500 390h410m-55-55 55 55-55 55M940 490H530m55 55-55-55 55-55" opacity="0.45" />
+            <path className="converter-arrow-flow" d="M500 390h410m-55-55 55 55-55 55M940 490H530m55 55-55-55 55-55" strokeDasharray="10 12" style={{ animation: "converter-arrow-flow 5s linear infinite" }} opacity="0.55" />
           </g>
         )}
 

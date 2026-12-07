@@ -126,6 +126,10 @@ export interface SimulationTemplate {
   facts: string[];
   key_statutory_points: string[];
   evaluation_rubric: Record<string, number>;
+  legal_field?: string;
+  opening_prompt?: string;
+  judge_follow_up?: string;
+  opposing_position?: string;
 }
 
 // ══════════════════════════════════════════════════════════════════════════════

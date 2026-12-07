@@ -32,6 +32,7 @@ import {
   SimulationTemplate,
   fetchSimulationTemplates,
 } from "@/lib/student-legal-library";
+import { STUDENT_SIMULATION_CASES } from "@/lib/student-simulation-cases";
 import {
   CourtroomPixelScene,
   PixelJudgeAvatar,
@@ -74,6 +75,7 @@ const ADJOURNED_STORAGE_KEY = "trana_case_simulator_adjourned_session";
 function StudentSimulatorPage() {
   const [templates, setTemplates] = useState<SimulationTemplate[]>([]);
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>("all");
+  const [selectedField, setSelectedField] = useState<string>("all");
   const [activeTemplate, setActiveTemplate] = useState<SimulationTemplate | null>(null);
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [inputArgument, setInputArgument] = useState("");
@@ -91,7 +93,15 @@ function StudentSimulatorPage() {
   useEffect(() => {
     async function loadTemplates() {
       const data = await fetchSimulationTemplates();
-      setTemplates(data);
+      const merged = new Map<string, SimulationTemplate>();
+      STUDENT_SIMULATION_CASES.forEach((template) => merged.set(template.id, template));
+      data.forEach((template) => {
+        merged.set(template.id, {
+          ...template,
+          legal_field: template.legal_field || "Criminal Law",
+        });
+      });
+      setTemplates([...merged.values()]);
     }
     loadTemplates();
 
@@ -122,9 +132,9 @@ function StudentSimulatorPage() {
     setTurns([
       {
         sender: "judge",
-        name: "Hon'ble Presiding Magistrate",
+        name: "Presiding Judge",
         roleTitle: "Bench (Presiding Officer)",
-        text: `The Court is in session. Matter Item No. 04 called: "${template.title}". Counsel for the accused, what are your primary submissions before this Court?`,
+        text: `The Court is in session. Matter called: "${template.title}". ${template.opening_prompt || "Counsel for the accused, what are your primary submissions before this Court?"}`,
         timestamp: "10:30 AM",
         type: "question",
       },
@@ -199,7 +209,7 @@ function StudentSimulatorPage() {
       {
         sender: "advocate",
         name: "Advocate (You)",
-        roleTitle: "Defense Counsel",
+        roleTitle: activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "Defense Counsel" : "Counsel for the Applicant",
         text: userText,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         type: "submission",
@@ -214,14 +224,17 @@ function StudentSimulatorPage() {
       });
     }
 
-    // Dynamic simulated courtroom interactions (Judge and opposing Public Prosecutor)
+    // Dynamic simulated courtroom interactions for the selected field.
     setTimeout(() => {
       triggerGavel();
       const lower = userText.toLowerCase();
       let judgeReply = "";
       let prosReply = "";
 
-      if (lower.includes("479") || lower.includes("undertrial") || lower.includes("one-third")) {
+      if (activeTemplate.legal_field && activeTemplate.legal_field !== "Criminal Law") {
+        prosReply = activeTemplate.opposing_position || "Opposing counsel asks the Court to reject the submission on the present record.";
+        judgeReply = activeTemplate.judge_follow_up || "Counsel, identify the governing legal test and connect it to the evidence in this record.";
+      } else if (lower.includes("479") || lower.includes("undertrial") || lower.includes("one-third")) {
         prosReply =
           "State Counsel: The application is vehemently opposed. The accused was found in possession of stolen property in a public place. Release under 479 cannot be automatic.";
         judgeReply =
@@ -250,8 +263,8 @@ function StudentSimulatorPage() {
       if (prosReply) {
         additions.push({
           sender: "prosecutor",
-          name: "Adv. Alok Verma",
-          roleTitle: "Public Prosecutor (State)",
+          name: activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "Adv. Alok Verma" : "Opposing Counsel",
+          roleTitle: activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "Public Prosecutor (State)" : "Opposing Counsel",
           text: prosReply,
           timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
           type: "objection",
@@ -259,7 +272,7 @@ function StudentSimulatorPage() {
       }
       additions.push({
         sender: "judge",
-        name: "Hon'ble Presiding Magistrate",
+        name: "Presiding Judge",
         roleTitle: "Bench (Presiding Officer)",
         text: judgeReply,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
@@ -284,13 +297,12 @@ function StudentSimulatorPage() {
     setEvaluationResult({
       score,
       breakdown: {
-        "Statutory Law & Section Accuracy": 29,
-        "Supreme Court Precedent Application": 25,
-        "Rebuttal of State Prosecution": 23,
-        "Courtroom Decorum & Persuasiveness": 19,
+        "Issue identification": 25,
+        "Law and authority": 25,
+        "Application to the case record": 30,
+        "Clarity and courtroom conduct": 20,
       },
-      feedback:
-        "Commendable performance before the Bench. You effectively answered the prosecution's objections and grounded your submissions in Section 479/480 BNSS and binding Supreme Court jurisprudence. Your arguments were clear, structured, and respectful of courtroom decorum.",
+      feedback: `Commendable performance in this ${activeTemplate.legal_field || "Criminal Law"} hearing. You presented your position against the case record and engaged with the opposing argument. Review the listed provisions and strengthen any points the Bench asked you to address.`,
     });
     triggerGavel();
     toast.success("Courtroom hearing concluded! Bench evaluation generated.");
@@ -315,7 +327,7 @@ function StudentSimulatorPage() {
             </span>
           </div>
           <p className="text-xs text-neutral-300 mt-1 max-w-2xl">
-            Simulate realistic trial arguments, bail hearings, and cross-examinations before an interactive Bench with authentic courtroom desks, opposing Public Prosecutor, and witness stand.
+            Practice hearings across all 16 Legal Library fields, from criminal trials and constitutional review to property, tax, health and international law.
           </p>
         </div>
 
@@ -386,6 +398,7 @@ function StudentSimulatorPage() {
               ══════════════════════════════════════════════════════════════════ */}
           <CourtroomPixelScene
             courtTitle={activeTemplate.court}
+          opponentLabel={activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "Public Prosecutor" : "Opposing Counsel"}
             isGavelStriking={isGavelStriking}
             onTriggerGavel={triggerGavel}
             latestTurn={turns.length > 0 ? turns[turns.length - 1] : null}
@@ -409,11 +422,11 @@ function StudentSimulatorPage() {
                   <div className="flex items-center gap-2">
                     <Briefcase className="h-4 w-4 text-amber-400" />
                     <span className="text-xs font-mono font-bold text-amber-300 uppercase tracking-wider">
-                      Defense Counsel Bar (You)
+                    {activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "Defense Counsel Bar (You)" : "Counsel Table (You)"}
                     </span>
                   </div>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                    Advocate for Accused
+                    {activeTemplate.role || "Advocate for Accused"}
                   </span>
                 </div>
 
@@ -700,14 +713,14 @@ function StudentSimulatorPage() {
                 Step to the Bar: Argue, Object & Persuade the Court
               </h2>
               <p className="text-xs text-neutral-300 leading-relaxed font-sans">
-                Experience an interactive virtual courtroom featuring an animated <strong>Pixel Judge</strong> on the elevated Dais, sharp <strong>Opposing State Prosecutor</strong> contesting your grounds, and a live <strong>Courtroom Spectator Gallery</strong> following every statutory citation.
+                Experience an interactive courtroom with an animated <strong>Pixel Judge</strong>, opposing counsel responding to your arguments, and a live <strong>Courtroom Spectator Gallery</strong>.
               </p>
             </div>
 
             <div className="flex items-end gap-3 z-10 shrink-0 bg-black/60 p-3 px-5 rounded-2xl border border-amber-500/30 shadow-inner">
               <div className="text-center">
                 <PixelDefenseAvatar />
-                <span className="text-[9px] font-mono text-purple-300 block mt-1">Defense</span>
+                <span className="text-[9px] font-mono text-purple-300 block mt-1">Counsel</span>
               </div>
               <div className="text-center scale-125 mx-2">
                 <PixelJudgeAvatar />
@@ -715,12 +728,13 @@ function StudentSimulatorPage() {
               </div>
               <div className="text-center">
                 <PixelOppositionAvatar isObjecting={true} />
-                <span className="text-[9px] font-mono text-rose-300 block mt-1">Opposition</span>
+                <span className="text-[9px] font-mono text-rose-300 block mt-1">Other Side</span>
               </div>
             </div>
           </div>
 
-          {/* Difficulty Filter Tabs */}
+          {/* Difficulty and legal-field filters */}
+          <div className="space-y-3">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
             {["all", "Beginner", "Intermediate", "Advanced"].map((diff) => (
               <button
@@ -736,6 +750,22 @@ function StudentSimulatorPage() {
               </button>
             ))}
           </div>
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 text-xs" aria-label="Filter practice cases by legal field">
+            {["all", ...Array.from(new Set(templates.map((template) => template.legal_field || "Criminal Law"))).sort()].map((field) => (
+              <button
+                key={field}
+                onClick={() => setSelectedField(field)}
+                className={`shrink-0 px-3.5 py-2 rounded-full font-medium transition-all cursor-pointer ${
+                  selectedField === field
+                    ? "bg-violet-400 text-black font-bold shadow-[0_0_15px_rgba(167,139,250,0.3)]"
+                    : "apple-glass-pill text-neutral-300 hover:text-white border-violet-400/20 bg-black/60"
+                }`}
+              >
+                {field === "all" ? `All Fields (${templates.length})` : field}
+              </button>
+            ))}
+          </div>
+          </div>
 
           {/* Courtroom Templates Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -745,14 +775,18 @@ function StudentSimulatorPage() {
                   selectedDifficulty === "all" ||
                   t.difficulty.toLowerCase() === selectedDifficulty.toLowerCase()
               )
+              .filter((t) => selectedField === "all" || (t.legal_field || "Criminal Law") === selectedField)
               .map((template) => (
                 <div
                   key={template.id}
                   className="rounded-3xl bg-gradient-to-br from-[#24130b] via-[#150b06] to-[#0a0502] border-2 border-amber-500/40 hover:border-amber-400 p-6 flex flex-col justify-between space-y-4 transition-all duration-300 shadow-[0_10px_30px_rgba(0,0,0,0.85)] hover:shadow-[0_15px_35px_rgba(245,158,11,0.2)] hover:-translate-y-1"
                 >
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/40">
+                        {template.legal_field || "Criminal Law"}
+                      </span>
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
                         {template.category}
                       </span>
                       <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-black/60 text-neutral-300 border border-white/10">

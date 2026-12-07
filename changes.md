@@ -1,3 +1,16 @@
+## [2026-12-07] - Livened Law Converters and Expanded Courtroom Practice
+
+### Changes
+- Added a softly floating book and flowing conversion-arrow animation to the Law Converters background, with a reduced-motion fallback.
+- Added courtroom practice scenarios for all 16 Legal Library fields, including three offline criminal-law cases. The simulator merges these with live backend cases, letting current backend versions take precedence.
+- Added legal-field filters and field labels to the case cards, expanded the simulator introduction to describe its broader coverage, and provided case-specific openings, questions, and opposing arguments for non-criminal hearings.
+- Made the student role and evaluation language work across criminal and non-criminal practice.
+
+### Considerations
+- Keep `STUDENT_SIMULATION_CASES` in `src/lib/student-simulation-cases.ts` aligned with the 16 Legal Library fields. These are educational hypotheticals; validate provisions and local rules when revising them.
+- Backend templates without a `legal_field` are treated as Criminal Law for backward compatibility. Their IDs override matching offline cases so the live scenario remains authoritative.
+- Converter motion disables itself for users who request reduced motion.
+
 ## [2026-12-07] - Added Book Covers to Criminal Law and New Subject Volumes
 
 ### Changes
