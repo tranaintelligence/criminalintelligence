@@ -1524,3 +1524,11 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - The service worker still caches the app shell and static image/manifest assets for offline fallback; executable and stylesheet bundles require a network connection.
+## [2026-12-07] - Made Legal Library Shelves Visible
+
+### Changes
+- Isolated the Legal Library page stacking context so its bookshelf backdrop renders above the global page background and behind library content.
+- Increased only the bookshelf backdrop visibility.
+
+### Considerations
+- The backdrop remains decorative and non-interactive; page content and layout are unchanged.
