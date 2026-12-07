@@ -199,6 +199,9 @@ function LawyerOverview() {
   // Calculate real analytics metrics
   const totalReferralsCount = referrals.length;
   const newRequestsCount = referrals.filter((r) => r.status === "New Request").length;
+  const pendingReferrals = referrals
+    .filter((r) => r.status === "New Request")
+    .slice(0, 3);
   const completedConsultationsCount = referrals.filter((r) => r.status === "Completed").length;
   const phoneCallsCount = referrals.filter((r) => r.consultationType === "Call").length;
   const secureChatsCount = referrals.filter((r) => r.consultationType === "Chat").length;
@@ -280,24 +283,24 @@ function LawyerOverview() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:flex md:flex-wrap md:items-center md:gap-3">
           <Link
             to="/lawyer/cases"
-            className="apple-glass-pill px-4 py-2.5 text-xs uppercase tracking-[0.15em] text-emerald-300 hover:text-white transition-all flex items-center gap-2 font-mono shadow-sm"
+            className="apple-glass-pill flex min-h-11 items-center justify-center gap-2 px-4 py-2.5 text-xs uppercase tracking-[0.15em] text-emerald-300 hover:text-white transition-all font-mono md:justify-start"
           >
             <Calendar className="h-3.5 w-3.5" />
             <span>Case Tracker</span>
           </Link>
           <Link
             to="/lawyer/drafter"
-            className="bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.15em] text-black hover:bg-neutral-200 rounded-full transition-all flex items-center gap-2 shadow-md hover:shadow-[0_0_20px_rgba(255,255,255,0.25)]"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.15em] text-black hover:bg-neutral-200 transition-all shadow-md md:justify-start"
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span>New Draft</span>
           </Link>
           <Link
             to="/lawyer/profile"
-            className="apple-glass-pill px-4 py-2.5 text-xs uppercase tracking-[0.15em] text-neutral-300 hover:text-white transition-all shadow-sm"
+            className="apple-glass-pill flex min-h-11 items-center justify-center px-4 py-2.5 text-xs uppercase tracking-[0.15em] text-neutral-300 hover:text-white transition-all md:justify-start"
           >
             Edit Profile
           </Link>
@@ -307,11 +310,11 @@ function LawyerOverview() {
       {/* TOP STATS ROW (4 cards with Apple Frosted Glass) */}
       <section>
         <h2 className="text-xs uppercase tracking-[0.2em] text-neutral-400 font-mono mb-4">Practice Analytics</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {/* Stat 1 */}
-          <div className="apple-glass-card p-6 flex flex-col justify-between group">
+          <div className="apple-glass-card p-5 sm:p-6 flex flex-col justify-between group">
             <p className="text-xs uppercase tracking-[0.15em] text-neutral-400">
-              Referrals Received This Month
+              Referrals Received
             </p>
             <div className="mt-4 flex items-baseline justify-between">
               <span className="font-display text-4xl font-semibold text-white">
@@ -328,14 +331,14 @@ function LawyerOverview() {
               )}
             </div>
             <p className="mt-3 text-[0.7rem] text-neutral-400 border-t border-white/[0.06] pt-2">
-              {newRequestsCount > 0 
-                ? `${newRequestsCount} new incoming request${newRequestsCount === 1 ? "" : "s"} this week` 
-                : "No pending requests this week"}
+              {newRequestsCount > 0
+                ? `${newRequestsCount} request${newRequestsCount === 1 ? "" : "s"} waiting for review`
+                : "No requests waiting for review"}
             </p>
           </div>
 
           {/* Stat 2 */}
-          <div className="apple-glass-card p-6 flex flex-col justify-between group">
+          <div className="apple-glass-card p-5 sm:p-6 flex flex-col justify-between group">
             <p className="text-xs uppercase tracking-[0.15em] text-neutral-400">
               Consultations Completed
             </p>
@@ -344,7 +347,7 @@ function LawyerOverview() {
                 {completedConsultationsCount}
               </span>
               <span className={`text-xs font-mono ${completedConsultationsCount > 0 ? "text-emerald-400" : "text-neutral-400"}`}>
-                {completedConsultationsCount > 0 ? "100% verified" : "0% completed"}
+                {completedConsultationsCount > 0 ? "Completed" : "No completions"}
               </span>
             </div>
             <p className="mt-3 text-[0.7rem] text-neutral-400 border-t border-white/[0.06] pt-2">
@@ -357,7 +360,7 @@ function LawyerOverview() {
           </div>
 
           {/* Stat 3 */}
-          <div className="apple-glass-card p-6 flex flex-col justify-between group">
+          <div className="apple-glass-card p-5 sm:p-6 flex flex-col justify-between group">
             <p className="text-xs uppercase tracking-[0.15em] text-neutral-400">
               Documents Drafted
             </p>
@@ -377,7 +380,7 @@ function LawyerOverview() {
           </div>
 
           {/* Stat 4 */}
-          <div className="apple-glass-card p-6 flex flex-col justify-between group">
+          <div className="apple-glass-card p-5 sm:p-6 flex flex-col justify-between group">
             <p className="text-xs uppercase tracking-[0.15em] text-neutral-400">
               Profile Views
             </p>
@@ -398,20 +401,80 @@ function LawyerOverview() {
         </div>
       </section>
 
+      {/* PRIORITY REFERRAL INBOX */}
+      <section className="space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-xs uppercase tracking-[0.2em] text-neutral-400 font-mono">New requests</h2>
+              <span className="rounded-full border border-amber-300/20 bg-amber-300/10 px-2 py-0.5 text-[10px] font-mono text-amber-200">
+                {newRequestsCount} pending
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-neutral-500">Review incoming matters and choose the next step.</p>
+          </div>
+          <Link
+            to="/lawyer/referrals"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/10 px-3 py-2 text-xs text-neutral-300 transition-colors hover:border-white/25 hover:text-white sm:min-h-10"
+          >
+            View referral inbox <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        {pendingReferrals.length === 0 ? (
+          <div className="apple-glass-card p-5 sm:p-6 text-sm text-neutral-300">
+            <p className="font-medium text-white">You’re all caught up.</p>
+            <p className="mt-1 text-xs text-neutral-400">New consultation requests will appear here when they arrive.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {pendingReferrals.map((referral) => (
+              <article key={`pending-${referral.id}`} className="apple-glass-card flex min-w-0 flex-col p-4 sm:p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-sm text-white">
+                      {referral.client.charAt(0)}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="truncate text-sm font-semibold text-white">{referral.client}</h3>
+                      <p className="mt-0.5 truncate text-[10px] font-mono text-neutral-500">{referral.date}</p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-amber-300/25 bg-amber-300/10 px-2 py-1 text-[9px] font-mono uppercase tracking-wider text-amber-200">
+                    New
+                  </span>
+                </div>
+                <div className="mt-4 min-w-0 flex-1 border-t border-white/[0.08] pt-3">
+                  <p className="line-clamp-2 text-sm text-neutral-100">{referral.matterType}</p>
+                  <p className="mt-1 line-clamp-1 text-xs text-neutral-500">{referral.section}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedReferral(referral)}
+                  className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-black transition-colors hover:bg-neutral-200"
+                >
+                  Review matter <ArrowUpRight className="h-3.5 w-3.5" />
+                </button>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* QUICK ACTIONS (3 cards, Apple Frosted Glass) */}
       <section>
         <h2 className="text-xs uppercase tracking-[0.2em] text-neutral-400 font-mono mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5 md:gap-6">
           {/* Card 1 */}
-          <div className="apple-glass-card p-8 flex flex-col justify-between group">
+          <div className="apple-glass-card p-5 sm:p-7 md:p-8 flex flex-col justify-between group">
             <div>
               <div className="flex items-center justify-between">
                 <span className="apple-glass-pill px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-white">
-                  In Development
+                  AI Drafter
                 </span>
                 <Sparkles className="h-5 w-5 text-emerald-300 group-hover:scale-110 transition-transform" />
               </div>
-              <h3 className="mt-6 font-display text-3xl font-semibold text-white group-hover:text-emerald-300 transition-colors">
+              <h3 className="mt-4 sm:mt-6 font-display text-2xl sm:text-3xl font-semibold text-white group-hover:text-emerald-300 transition-colors">
                 Draft a Document
               </h3>
               <p className="mt-3 text-sm text-neutral-300 leading-relaxed font-light">
@@ -421,7 +484,7 @@ function LawyerOverview() {
             <div className="mt-8 pt-6 border-t border-white/[0.08]">
               <Link
                 to="/lawyer/drafter"
-                className="w-full bg-white text-black hover:bg-neutral-200 px-5 py-3 rounded-full text-xs font-semibold uppercase tracking-[0.15em] transition-all flex items-center justify-center gap-2 shadow-md"
+                className="w-full min-h-11 bg-white text-black hover:bg-neutral-200 px-5 py-3 rounded-full text-xs font-semibold uppercase tracking-[0.15em] transition-all flex items-center justify-center gap-2 shadow-md"
               >
                 <span>Open AI Drafter</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -430,15 +493,15 @@ function LawyerOverview() {
           </div>
 
           {/* Card 2 */}
-          <div className="apple-glass-card p-8 flex flex-col justify-between group">
+          <div className="apple-glass-card p-5 sm:p-7 md:p-8 flex flex-col justify-between group">
             <div>
               <div className="flex items-center justify-between">
                 <span className="apple-glass-pill px-2.5 py-1 text-[0.65rem] uppercase tracking-[0.2em] text-neutral-300">
-                  In Development
+                  Research Tools
                 </span>
                 <Search className="h-5 w-5 text-white/80 group-hover:scale-110 transition-transform" />
               </div>
-              <h3 className="mt-6 font-display text-3xl font-medium text-white group-hover:text-emerald-300 transition-colors">
+              <h3 className="mt-4 sm:mt-6 font-display text-2xl sm:text-3xl font-medium text-white group-hover:text-emerald-300 transition-colors">
                 Find Citations
               </h3>
               <p className="mt-3 text-sm text-neutral-300 leading-relaxed font-light">
@@ -448,7 +511,7 @@ function LawyerOverview() {
             <div className="mt-8 pt-6 border-t border-white/[0.08]">
               <Link
                 to="/lawyer/citations"
-                className="w-full apple-glass-pill text-white px-5 py-3 text-xs uppercase tracking-[0.15em] hover:bg-white hover:text-black transition-all flex items-center justify-center gap-2"
+                className="w-full min-h-11 apple-glass-pill text-white px-5 py-3 text-xs uppercase tracking-[0.15em] hover:bg-white hover:text-black transition-all flex items-center justify-center gap-2"
               >
                 <span>Open Citation Finder</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -457,7 +520,7 @@ function LawyerOverview() {
           </div>
 
           {/* Card 3 */}
-          <div className="apple-glass-card p-8 flex flex-col justify-between group">
+          <div className="apple-glass-card p-5 sm:p-7 md:p-8 flex flex-col justify-between group">
             <div>
               <div className="flex items-center justify-between">
                 <span className="apple-glass-pill px-2.5 py-1 text-[0.65rem] uppercase tracking-[0.2em] text-emerald-400 bg-emerald-500/10 border-emerald-500/30">
@@ -465,7 +528,7 @@ function LawyerOverview() {
                 </span>
                 <Users className="h-5 w-5 text-emerald-300 group-hover:scale-110 transition-transform" />
               </div>
-              <h3 className="mt-6 font-display text-3xl font-medium text-white group-hover:text-emerald-300 transition-colors">
+              <h3 className="mt-4 sm:mt-6 font-display text-2xl sm:text-3xl font-medium text-white group-hover:text-emerald-300 transition-colors">
                 Connect With Lawyers
               </h3>
               <p className="mt-3 text-sm text-neutral-300 leading-relaxed font-light">
@@ -475,7 +538,7 @@ function LawyerOverview() {
             <div className="mt-8 pt-6 border-t border-white/[0.08]">
               <Link
                 to="/lawyer/network"
-                className="w-full apple-glass-pill text-white px-5 py-3 text-xs uppercase tracking-[0.15em] hover:bg-white hover:text-black transition-all flex items-center justify-center gap-2"
+                className="w-full min-h-11 apple-glass-pill text-white px-5 py-3 text-xs uppercase tracking-[0.15em] hover:bg-white hover:text-black transition-all flex items-center justify-center gap-2"
               >
                 <span>View Network</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -491,7 +554,7 @@ function LawyerOverview() {
       </section>
 
       {/* RECENT REFERRALS TABLE */}
-      <section className="apple-glass-card p-6 md:p-8">
+      <section className="apple-glass-card p-4 sm:p-6 md:p-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-6">
           <div>
             <h2 className="font-display text-2xl font-medium text-white">Recent Referrals</h2>
@@ -501,14 +564,64 @@ function LawyerOverview() {
           </div>
           <Link
             to="/lawyer/referrals"
-            className="apple-glass-pill px-3 py-1.5 text-xs uppercase tracking-[0.15em] text-neutral-300 hover:text-white transition-all flex items-center gap-1.5"
+            className="apple-glass-pill inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-1.5 text-xs uppercase tracking-[0.15em] text-neutral-300 hover:text-white transition-all sm:min-h-10"
           >
             <span>View All Referrals</span>
             <ChevronRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
-        <div className="mt-6 overflow-x-auto">
+        <div className="mt-5 space-y-3 md:hidden">
+          {referrals.length === 0 ? (
+            <div className="rounded-xl border border-white/[0.08] bg-black/20 p-4 text-xs leading-relaxed text-neutral-400">
+              No consultation referrals received yet. New requests will appear here.
+            </div>
+          ) : referrals.map((r) => (
+            <article key={`mobile-${r.id}`} className="rounded-xl border border-white/[0.08] bg-black/20 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="truncate text-sm font-semibold text-white">{r.client}</h3>
+                    <span className={`rounded-full border px-2 py-0.5 text-[9px] uppercase tracking-wider ${r.status === "New Request" ? "border-amber-400/40 bg-amber-500/10 text-amber-300" : r.status === "Confirmed" ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-300" : r.status === "In Progress" ? "border-sky-400/40 bg-sky-500/10 text-sky-300" : r.status === "Denied" ? "border-red-500/40 bg-red-500/10 text-red-300" : "border-neutral-700 bg-neutral-900 text-neutral-400"}`}>
+                      {r.status}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[10px] font-mono text-neutral-500">{r.date}</p>
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-1.5 text-[10px] text-neutral-400">
+                  {r.consultationType === "Call" ? <Phone className="h-3 w-3 text-sky-400" /> : <MessageSquare className="h-3 w-3 text-purple-400" />}
+                  {r.consultationType}
+                </span>
+              </div>
+              <p className="mt-3 text-sm text-neutral-100">{r.matterType}</p>
+              <p className="mt-1 line-clamp-1 text-xs text-neutral-500">{r.section}</p>
+              <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-neutral-400">{r.summary}</p>
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveChat({
+                    consultationId: r.id,
+                    clientName: r.client,
+                    lawyerName: lawyer?.full_name || "Advocate Counsel",
+                    consultType: r.consultationType,
+                  })}
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-white/20 px-3 py-2 text-xs text-neutral-200 transition-colors hover:border-white/40 hover:text-white"
+                >
+                  <MessageSquare className="h-3.5 w-3.5" /> Chat
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedReferral(r)}
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-black transition-colors hover:bg-neutral-200"
+                >
+                  Review <ArrowUpRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-6 hidden overflow-x-auto md:block">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-[#2E2E2E] text-[0.7rem] uppercase tracking-[0.15em] text-[#888888]">
@@ -606,14 +719,14 @@ function LawyerOverview() {
 
       {/* Referral Review Modal */}
       {selectedReferral && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm transition-opacity duration-150">
-          <div className="w-full max-w-2xl bg-[#1A1A1A] border border-white/30 p-8 shadow-2xl transition-all">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 sm:p-4 backdrop-blur-sm transition-opacity duration-150">
+          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-2xl border border-white/20 bg-[#1A1A1A] p-4 shadow-2xl transition-all sm:p-8">
             <div className="flex items-start justify-between border-b border-[#2E2E2E] pb-4">
               <div>
                 <span className="text-xs uppercase tracking-[0.2em] text-[#888888] font-mono">
                   {selectedReferral.id} • {selectedReferral.date}
                 </span>
-                <h3 className="mt-1 font-display text-3xl font-medium text-white">
+                <h3 className="mt-1 font-display text-2xl sm:text-3xl font-medium text-white">
                   {selectedReferral.client}
                 </h3>
                 <p className="text-xs text-[#AAAAAA] mt-1">
@@ -621,8 +734,10 @@ function LawyerOverview() {
                 </p>
               </div>
               <button
+                type="button"
+                aria-label="Close matter review"
                 onClick={() => setSelectedReferral(null)}
-                className="p-1 border border-[#333333] text-white hover:bg-[#252525]"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#333333] text-white hover:bg-[#252525]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -658,7 +773,7 @@ function LawyerOverview() {
                     <button
                       key={st}
                       onClick={() => updateStatus(selectedReferral.id, st)}
-                      className={`px-3 py-1.5 text-xs uppercase tracking-[0.1em] border transition-colors ${
+                      className={`min-h-11 px-3 py-2 text-[10px] sm:text-xs uppercase tracking-[0.1em] border transition-colors ${
                         selectedReferral.status === st
                           ? st === "Confirmed"
                             ? "border-emerald-500 bg-emerald-500 text-black font-semibold"
@@ -675,8 +790,8 @@ function LawyerOverview() {
               </div>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-[#2E2E2E] flex flex-wrap justify-between items-center gap-3">
-              <div className="flex items-center gap-3">
+            <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-[#2E2E2E] flex flex-col sm:flex-row sm:flex-wrap sm:justify-between sm:items-center gap-3">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => {
@@ -689,20 +804,20 @@ function LawyerOverview() {
                       consultType: r.consultationType,
                     });
                   }}
-                  className="inline-flex items-center gap-1.5 border border-white/50 bg-[#161616] px-3 py-2 text-xs font-mono uppercase tracking-[0.1em] text-white hover:bg-white hover:text-black transition-colors"
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 border border-white/50 bg-[#161616] px-3 py-2 text-xs font-mono uppercase tracking-[0.1em] text-white hover:bg-white hover:text-black transition-colors"
                 >
                   <MessageSquare className="h-3.5 w-3.5 text-emerald-400" />
                   <span>Open Consultation Chat</span>
                 </button>
                 <Link
                   to="/lawyer/drafter"
-                  className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.15em] text-[#AAAAAA] hover:text-white"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-xs uppercase tracking-[0.15em] text-[#AAAAAA] hover:text-white"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>Draft Pleading</span>
                 </Link>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="grid grid-cols-2 items-center gap-2">
                 {selectedReferral.intakeBrief && (
                   <button
                     type="button"
@@ -710,7 +825,7 @@ function LawyerOverview() {
                       navigator.clipboard.writeText(selectedReferral.intakeBrief!);
                       toast.success("Intake brief copied to clipboard");
                     }}
-                    className="border border-[#333333] px-3 py-2 text-xs uppercase tracking-[0.1em] text-[#AAAAAA] hover:text-white hover:border-white transition-colors flex items-center gap-1.5"
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 border border-[#333333] px-3 py-2 text-xs uppercase tracking-[0.1em] text-[#AAAAAA] hover:text-white hover:border-white transition-colors"
                   >
                     <Copy className="h-3.5 w-3.5" />
                     <span>Copy Brief</span>
@@ -718,7 +833,7 @@ function LawyerOverview() {
                 )}
                 <button
                   onClick={() => setSelectedReferral(null)}
-                  className="bg-white px-5 py-2.5 text-xs uppercase tracking-[0.15em] text-black font-semibold hover:bg-neutral-200 transition-colors"
+                  className="min-h-11 bg-white px-5 py-2.5 text-xs uppercase tracking-[0.15em] text-black font-semibold hover:bg-neutral-200 transition-colors"
                 >
                   Close Brief
                 </button>

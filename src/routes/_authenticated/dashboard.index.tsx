@@ -186,10 +186,14 @@ function Home() {
     staleTime: 20000,
   });
 
+  const resumableActivity = [...activity]
+    .filter((item) => ["consultation", "analysis", "chat"].includes(item.category || ""))
+    .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())[0];
+
   return (
-    <div className="space-y-12">
+    <div className="space-y-8 sm:space-y-12">
       <div>
-        <h1 className="font-display text-4xl leading-tight md:text-5xl text-white">
+        <h1 className="font-display text-3xl leading-tight sm:text-4xl md:text-5xl text-white">
           {greeting()}, {profile?.name || "Citizen"}.<br />How can TRANA help you today?
         </h1>
         <p className="mt-4 max-w-2xl text-sm text-neutral-400">
@@ -197,10 +201,46 @@ function Home() {
         </p>
       </div>
 
+      {resumableActivity && (
+        <section className="rounded-2xl border border-emerald-300/20 bg-gradient-to-r from-emerald-950/50 via-[#111a19] to-[#14131b] p-4 sm:p-5">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-start gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-300/20 bg-emerald-300/10 text-emerald-200">
+                {resumableActivity.category === "consultation" ? (
+                  <Scale className="h-5 w-5" />
+                ) : resumableActivity.category === "chat" ? (
+                  <MessageSquare className="h-5 w-5" />
+                ) : (
+                  <FileText className="h-5 w-5" />
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-mono uppercase tracking-[0.16em] text-emerald-200/75">
+                  Pick up where you left off
+                </p>
+                <h2 className="mt-1 truncate text-base font-semibold text-white">
+                  {resumableActivity.title || resumableActivity.kind}
+                </h2>
+                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-neutral-300">
+                  {resumableActivity.text || "Continue your latest legal inquiry."}
+                </p>
+              </div>
+            </div>
+            <Link
+              to={resumableActivity.link || "/dashboard/chat"}
+              className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 py-2 text-xs font-semibold text-[#08110f] transition-colors hover:bg-emerald-200 sm:w-auto"
+            >
+              Continue
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </section>
+      )}
+
       {/* Feature Navigation Cards (3 Columns) */}
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid gap-4 sm:gap-5 md:grid-cols-3">
         {cards.map((c) => (
-          <div key={c.title} className="apple-glass-card p-7 flex flex-col justify-between group">
+          <div key={c.title} className="apple-glass-card p-5 sm:p-7 flex flex-col justify-between group">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display text-2xl text-white group-hover:text-emerald-300 transition-colors">{c.title}</h2>
@@ -212,7 +252,7 @@ function Home() {
             </div>
             <Link
               to={c.to}
-              className="mt-8 self-start bg-white text-black hover:bg-neutral-200 px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-all shadow-md flex items-center gap-2 group-hover:shadow-[0_0_20px_rgba(255,255,255,0.2)]"
+              className="mt-8 min-h-11 self-start bg-white text-black hover:bg-neutral-200 px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-all shadow-md flex items-center gap-2 group-hover:shadow-[0_0_20px_rgba(255,255,255,0.2)]"
             >
               <span>{c.cta}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -222,7 +262,7 @@ function Home() {
       </div>
 
       {/* Consent to Share Details with Lawyers with Clear Note */}
-      <section className="apple-glass-card p-6 sm:p-7 relative overflow-hidden space-y-5 border border-white/10">
+      <section className="apple-glass-card p-4 sm:p-6 md:p-7 relative overflow-hidden space-y-4 sm:space-y-5 border border-white/10">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3.5">
             <div className={`h-10 w-10 rounded-2xl flex items-center justify-center shrink-0 border transition-colors ${
@@ -261,15 +301,16 @@ function Home() {
               role="switch"
               aria-checked={lawyerShareConsent}
               onClick={() => handleToggleConsent(!lawyerShareConsent)}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-black ${
-                lawyerShareConsent ? "bg-emerald-500" : "bg-neutral-700"
-              }`}
+              className="relative inline-flex h-11 w-14 shrink-0 items-center justify-center rounded-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-black"
               title="Toggle lawyer details sharing consent"
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                  lawyerShareConsent ? "translate-x-6" : "translate-x-1"
-                }`}
+                aria-hidden="true"
+                className={`absolute h-6 w-11 rounded-full transition-colors ${lawyerShareConsent ? "bg-emerald-500" : "bg-neutral-700"}`}
+              />
+              <span
+                aria-hidden="true"
+                className={`relative inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${lawyerShareConsent ? "translate-x-3" : "-translate-x-3"}`}
               />
             </button>
           </div>
@@ -281,20 +322,25 @@ function Home() {
             <div className="flex items-center gap-2 text-amber-300">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span className="font-mono text-xs font-semibold uppercase tracking-wider">
-                Clear Statutory &amp; Privacy Note
+                Privacy and sharing details
               </span>
             </div>
             <button
               type="button"
               onClick={() => setShowFullConsentNote(!showFullConsentNote)}
-              className="text-[11px] font-mono text-neutral-400 hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
+              aria-expanded={showFullConsentNote}
+              className="min-h-10 px-2 text-[11px] font-mono text-neutral-400 hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
             >
-              <span>{showFullConsentNote ? "Collapse Note" : "Read Full Policy & BCI Terms"}</span>
+              <span>{showFullConsentNote ? "Hide details" : "View details"}</span>
               {showFullConsentNote ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             </button>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3 text-xs text-neutral-300 leading-relaxed pt-1">
+          <p className="text-xs text-neutral-300 leading-relaxed">
+            You control whether your inquiry details may be shared with verified lawyers. You can change this setting at any time.
+          </p>
+
+          {showFullConsentNote && <div className="grid gap-3 md:grid-cols-3 text-xs text-neutral-300 leading-relaxed pt-1">
             <div className="space-y-1">
               <div className="flex items-center gap-1.5 text-white font-medium">
                 <Scale className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
@@ -324,7 +370,7 @@ function Home() {
                 Safeguarded under Section 126 of BSA 2023 / Indian Evidence Act privilege and the DPDP Act, 2023. You can withdraw or toggle consent anytime.
               </p>
             </div>
-          </div>
+          </div>}
 
           {/* Expandable Extended Legal Notice */}
           {showFullConsentNote && (
@@ -397,7 +443,7 @@ function Home() {
                   <li key={a.id} className="group hover:bg-white/[0.04] transition-colors">
                     <Link
                       to={a.link || "/dashboard/chat"}
-                      className="flex items-start justify-between gap-4 p-5"
+                      className="flex flex-col gap-2.5 p-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4 sm:p-5"
                     >
                       <div className="flex items-start gap-3.5 min-w-0">
                         <div className="mt-0.5 rounded-xl border border-white/20 bg-white/[0.08] p-2 text-neutral-300 group-hover:text-white group-hover:border-white/40 transition-colors shrink-0 shadow-sm">
@@ -424,7 +470,7 @@ function Home() {
                           )}
                         </div>
                       </div>
-                      <div className="flex items-center gap-3 shrink-0 pt-0.5">
+                      <div className="flex items-center justify-between gap-3 pl-[2.65rem] pt-0.5 sm:shrink-0 sm:justify-start sm:pl-0">
                         <span className="text-xs font-mono text-neutral-400">
                           {formatActivityTime(a.at)}
                         </span>

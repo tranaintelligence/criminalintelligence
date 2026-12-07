@@ -1,5 +1,18 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-07] - Improved Citizen and Lawyer Dashboard Workflows
+
+### Changes
+- Added a citizen “Pick up where you left off” card linking to the latest consultation, analysis, or chat; made the privacy details expandable so the consent control stays clear without dominating the page.
+- Increased mobile touch targets, tightened citizen spacing, and made recent activity rows stack cleanly on narrow screens.
+- Added a pending-referral preview queue to the lawyer overview, plus a mobile card layout for all recent referrals while retaining the desktop table.
+- Corrected lawyer overview labels so referral totals and pending requests are described accurately; replaced “In Development” labels on active tools.
+- Made the matter review modal scroll within the viewport on phones and improved touch targets for its actions.
+
+### Considerations
+- The citizen resume card uses the latest available consultation, analysis, or chat activity; it does not add persisted data.
+- The lawyer overview preview shows up to three new requests; the full referral list remains available from the referral inbox.
+
 ## [2026-12-07] - Refined Student Study Centre for Desktop and Mobile
 
 ### Changes
