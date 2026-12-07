@@ -661,7 +661,7 @@ function StudentLibraryPage() {
                   </div>
                   {selectedSection.source_url && (
                     <a
-                      href={selectedSection.source_url}
+                      href={selectedSection.source_url.includes("indiacode.nic.in") ? "https://indiacode.gov.in/" : selectedSection.source_url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-amber-400 hover:underline flex items-center gap-1 font-mono"
@@ -1280,7 +1280,7 @@ function StudentLibraryPage() {
 
               <div className="flex flex-wrap items-center gap-2.5">
                 <a
-                  href="https://www.indiacode.nic.in/handle/123456789/21808"
+                  href="https://indiacode.gov.in/server/api/core/bitstreams/8007a80e-259b-429d-9ca4-1a2f474b5000/content"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="apple-glass-pill px-3.5 py-1.5 text-xs text-emerald-300 hover:text-white border-emerald-500/30 flex items-center gap-1.5"

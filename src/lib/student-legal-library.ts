@@ -143,7 +143,7 @@ export const SEED_ACTS: Act[] = [
     status: "active",
     commencement_date: "1 July 2024",
     description: "The substantive criminal code of India, repealing and replacing the Indian Penal Code, 1860. Contains 358 sections organized into 20 chapters.",
-    official_url: "https://www.indiacode.nic.in/handle/123456789/21808",
+    official_url: "https://indiacode.gov.in/server/api/core/bitstreams/8007a80e-259b-429d-9ca4-1a2f474b5000/content",
     sections_in_registry: 358,
     chapters: [
       { number: "I", title: "Preliminary", range: "1 - 3" },
@@ -912,7 +912,7 @@ export async function fetchSectionDetail(actCode: string, sectionNum: string): P
   const matchedAct = SEED_ACTS.find((a) => a.code.toUpperCase() === upperCode);
   const fallbackSourceUrl =
     matchedAct?.official_url ||
-    "https://www.indiacode.nic.in/handle/123456789/21808";
+    "https://indiacode.gov.in/server/api/core/bitstreams/8007a80e-259b-429d-9ca4-1a2f474b5000/content";
 
   try {
     const res = await fetch(`${API_URL}/api/legal/sections/${encodeURIComponent(actCode)}/${encodeURIComponent(sectionNum)}`);

@@ -634,7 +634,7 @@ const CLIENT_DOMAIN_BUNDLES: Partial<Record<LawDomainId, Omit<DomainStudyBundle,
 
 export const DOMAIN_SOURCES_FALLBACK: Record<LawDomainId, DomainSourceRef[]> = {
   "criminal-law": [
-    { label: "India Code — Bharatiya Nyaya Sanhita (BNS), 2023", url: "https://www.indiacode.nic.in/handle/123456789/21808" },
+    { label: "India Code — Bharatiya Nyaya Sanhita (BNS), 2023", url: "https://indiacode.gov.in/server/api/core/bitstreams/8007a80e-259b-429d-9ca4-1a2f474b5000/content" },
     { label: "India Code — Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023", url: "https://www.indiacode.nic.in/handle/123456789/21809" },
     { label: "India Code — Bharatiya Sakshya Adhiniyam (BSA), 2023", url: "https://www.indiacode.nic.in/handle/123456789/21810" },
     { label: "Arnesh Kumar v. State of Bihar ((2014) 8 SCC 273) — SC Arrest Safeguards", url: "https://indiankanoon.org/doc/2982624/" },
@@ -1174,7 +1174,7 @@ const TOPIC_SOURCE_RULES: Array<[string, string, string]> = [
   ["bharatiya nagarik", "India Code — Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023", "https://www.indiacode.nic.in/handle/123456789/21809"],
   ["bsa", "India Code — Bharatiya Sakshya Adhiniyam (BSA), 2023", "https://www.indiacode.nic.in/handle/123456789/21810"],
   ["bharatiya sakshya", "India Code — Bharatiya Sakshya Adhiniyam (BSA), 2023", "https://www.indiacode.nic.in/handle/123456789/21810"],
-  ["bns", "India Code — Bharatiya Nyaya Sanhita (BNS), 2023", "https://www.indiacode.nic.in/handle/123456789/21808"],
+  ["bns", "India Code — Bharatiya Nyaya Sanhita (BNS), 2023", "https://indiacode.gov.in/server/api/core/bitstreams/8007a80e-259b-429d-9ca4-1a2f474b5000/content"],
   ["bharatiya nyaya", "India Code — Bharatiya Nyaya Sanhita (BNS), 2023", "https://www.indiacode.nic.in/handle/123456789/21808"],
   ["ipc", "India Code — Indian Penal Code, 1860", "https://www.indiacode.nic.in/handle/123456789/2263"],
   ["crpc", "India Code — Code of Criminal Procedure, 1973", "https://www.indiacode.nic.in/handle/123456789/1611"],

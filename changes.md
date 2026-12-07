@@ -1,3 +1,12 @@
+## [2026-12-07] - Fixed India Code Links in Student Legal Library
+
+### Changes
+- Replaced the student workspace BNS source link with the official document URL on the current India Code portal.
+- Routed legacy section source URLs from the retired `indiacode.nic.in` host to the current India Code portal homepage to avoid the retired page-not-found destination.
+- Updated BNS fallback and enrichment URLs in the frontend and backend source maps.
+
+### Considerations
+- The BNS link opens the official act document directly. Legacy source URLs without a migrated document identifier safely open India Code’s portal homepage; when adding acts, prefer verified direct document URLs from the current portal.
 # Changelog & Architecture Notes for Future Agents
 
 ## [2026-12-07] - Improved Citizen and Lawyer Dashboard Workflows

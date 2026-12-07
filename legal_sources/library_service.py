@@ -32,7 +32,7 @@ ACTS_CATALOG: List[Dict[str, Any]] = [
         "status": "active",
         "commencement_date": "1 July 2024",
         "description": "The substantive criminal code of India, repealing and replacing the Indian Penal Code, 1860. Contains 358 sections organized into 20 chapters.",
-        "official_url": "https://www.indiacode.nic.in/handle/123456789/21808",
+        "official_url": "https://indiacode.gov.in/server/api/core/bitstreams/8007a80e-259b-429d-9ca4-1a2f474b5000/content",
         "chapters": [
             {"number": "I", "title": "Preliminary", "range": "1 - 3"},
             {"number": "II", "title": "Of Punishments", "range": "4 - 13"},
@@ -870,7 +870,7 @@ def get_section_detail(act_code: str, section_number: str) -> Optional[Dict[str,
     default_act_url = (
         act_meta["official_url"]
         if act_meta and act_meta.get("official_url")
-        else "https://www.indiacode.nic.in/handle/123456789/21808"
+        else "https://indiacode.gov.in/server/api/core/bitstreams/8007a80e-259b-429d-9ca4-1a2f474b5000/content"
     )
 
     return {
@@ -1080,8 +1080,8 @@ _TOPIC_SOURCE_RULES: List[tuple] = [
     ("bharatiya nagarik", "India Code — Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023", "https://www.indiacode.nic.in/handle/123456789/21809"),
     ("bsa", "India Code — Bharatiya Sakshya Adhiniyam (BSA), 2023", "https://www.indiacode.nic.in/handle/123456789/21810"),
     ("bharatiya sakshya", "India Code — Bharatiya Sakshya Adhiniyam (BSA), 2023", "https://www.indiacode.nic.in/handle/123456789/21810"),
-    ("bns", "India Code — Bharatiya Nyaya Sanhita (BNS), 2023", "https://www.indiacode.nic.in/handle/123456789/21808"),
-    ("bharatiya nyaya", "India Code — Bharatiya Nyaya Sanhita (BNS), 2023", "https://www.indiacode.nic.in/handle/123456789/21808"),
+    ("bns", "India Code — Bharatiya Nyaya Sanhita (BNS), 2023", "https://indiacode.gov.in/server/api/core/bitstreams/8007a80e-259b-429d-9ca4-1a2f474b5000/content"),
+    ("bharatiya nyaya", "India Code — Bharatiya Nyaya Sanhita (BNS), 2023", "https://indiacode.gov.in/server/api/core/bitstreams/8007a80e-259b-429d-9ca4-1a2f474b5000/content"),
     ("ipc", "India Code — Indian Penal Code, 1860", "https://www.indiacode.nic.in/handle/123456789/2263"),
     ("crpc", "India Code — Code of Criminal Procedure, 1973", "https://www.indiacode.nic.in/handle/123456789/1611"),
     ("pocso", "India Code — POCSO Act, 2012", "https://www.indiacode.nic.in/handle/123456789/2079"),
@@ -1161,7 +1161,7 @@ def get_daily_question(domain: Optional[str] = None) -> Dict[str, Any]:
     sources = DOMAIN_SOURCES_MAP.get(domain or "criminal-law", [])
     fallback_source = {
         "label": "India Code — Bharatiya Nyaya Sanhita (BNS), 2023",
-        "url": "https://www.indiacode.nic.in/handle/123456789/21808",
+        "url": "https://indiacode.gov.in/server/api/core/bitstreams/8007a80e-259b-429d-9ca4-1a2f474b5000/content",
     }
     if domain and domain != "criminal-law":
         from legal_sources.study_catalog import DOMAIN_DAILY_PROBLEMS
@@ -1207,7 +1207,7 @@ def get_study_mcqs(
     sources = DOMAIN_SOURCES_MAP.get(did, [])
     fallback_source = {
         "label": "India Code — Bharatiya Nyaya Sanhita (BNS), 2023",
-        "url": "https://www.indiacode.nic.in/handle/123456789/21808",
+        "url": "https://indiacode.gov.in/server/api/core/bitstreams/8007a80e-259b-429d-9ca4-1a2f474b5000/content",
     }
 
     if did != "criminal-law":
@@ -1268,7 +1268,7 @@ def get_study_domain_bundle(domain_id: str) -> Optional[Dict[str, Any]]:
     meta_with_sources = {**meta, "sources": sources}
     primary_source = sources[0] if sources else {
         "label": "India Code — Bharatiya Nyaya Sanhita (BNS), 2023",
-        "url": "https://www.indiacode.nic.in/handle/123456789/21808",
+        "url": "https://indiacode.gov.in/server/api/core/bitstreams/8007a80e-259b-429d-9ca4-1a2f474b5000/content",
     }
 
     if domain_id == "criminal-law":
@@ -1385,7 +1385,7 @@ def get_study_concept_detail(domain_id: str, concept_key: str) -> Optional[Dict[
     sources = DOMAIN_SOURCES_MAP.get(domain_id, [])
     primary_source = sources[0] if sources else {
         "label": "India Code — Bharatiya Nyaya Sanhita (BNS), 2023",
-        "url": "https://www.indiacode.nic.in/handle/123456789/21808",
+        "url": "https://indiacode.gov.in/server/api/core/bitstreams/8007a80e-259b-429d-9ca4-1a2f474b5000/content",
     }
     concepts = DOMAIN_CONCEPTS.get(domain_id, [])
     norm = concept_key.lower().strip()

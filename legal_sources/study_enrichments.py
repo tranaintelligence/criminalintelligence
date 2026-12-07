@@ -14,7 +14,7 @@ from typing import Any, Dict, List
 
 DOMAIN_SOURCES_MAP: Dict[str, List[Dict[str, str]]] = {
     "criminal-law": [
-        {"label": "India Code — Bharatiya Nyaya Sanhita (BNS), 2023", "url": "https://www.indiacode.nic.in/handle/123456789/21808"},
+        {"label": "India Code — Bharatiya Nyaya Sanhita (BNS), 2023", "url": "https://indiacode.gov.in/server/api/core/bitstreams/8007a80e-259b-429d-9ca4-1a2f474b5000/content"},
         {"label": "India Code — Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023", "url": "https://www.indiacode.nic.in/handle/123456789/21809"},
         {"label": "India Code — Bharatiya Sakshya Adhiniyam (BSA), 2023", "url": "https://www.indiacode.nic.in/handle/123456789/21810"},
         {"label": "Arnesh Kumar v. State of Bihar ((2014) 8 SCC 273) — SC Arrest Safeguards", "url": "https://indiankanoon.org/doc/2982624/"},
@@ -576,7 +576,7 @@ DOMAIN_SECOND_PROBLEMS: Dict[str, Dict[str, Any]] = {
         "applicable_section": "BNS Section 303(2) Proviso",
         "related_act": "BNS 2023",
         "source_label": "India Code • Bharatiya Nyaya Sanhita, 2023",
-        "source_url": "https://www.indiacode.nic.in/handle/123456789/21808",
+        "source_url": "https://indiacode.gov.in/server/api/core/bitstreams/8007a80e-259b-429d-9ca4-1a2f474b5000/content",
     },
     "constitutional-law": {
         "id": "dlq-const-2",
