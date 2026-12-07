@@ -856,20 +856,20 @@ function StudentLayout() {
             !["VERIFIED", "REJECTED"].includes(
               String(studentProfile?.verificationStatus ?? "").trim().toUpperCase()
             ) && (
-            <div className="apple-glass-card border-amber-500/30 bg-amber-500/[0.04] p-3 px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div className="rounded-xl border-2 border-amber-400/80 bg-[#241707] p-3 px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs shadow-[0_10px_28px_rgba(0,0,0,0.55)] ring-1 ring-amber-300/20">
               <div className="flex items-center gap-2.5">
                 <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0" />
                 <div>
-                  <span className="font-semibold text-amber-300 font-mono uppercase text-[10px] tracking-wider block sm:inline sm:mr-2">
+                  <span className="font-semibold text-amber-200 font-mono uppercase text-[10px] tracking-wider block sm:inline sm:mr-2">
                     ID Verification Pending
                   </span>
-                  <span className="text-neutral-300">
+                  <span className="text-neutral-100">
                     Your College ID card is being reviewed by TRANA founders. You have provisional access to student drafting and research tools.
                   </span>
                 </div>
               </div>
-              <div className="text-[10px] font-mono text-neutral-400 shrink-0">
-                File: {studentProfile.collegeIdFileName || "college_id.jpg"}
+              <div className="text-[10px] font-mono text-neutral-200 shrink-0">
+                File: {studentProfile?.collegeIdFileName || "college_id.jpg"}
               </div>
             </div>
           )}

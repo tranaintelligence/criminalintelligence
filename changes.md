@@ -1546,3 +1546,11 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - The notice continues to reflect student verification status; verified and rejected students do not receive the pending notice.
+## [2026-12-07] - Improved Pending Verification Box Visibility
+
+### Changes
+- Replaced the translucent glass styling on the student ID pending notice with an opaque dark amber panel, a stronger border, and higher contrast text.
+- Made the filename display safe when a legacy student profile has no loaded file name.
+
+### Considerations
+- Visual styling is limited to the pending verification notice; other student workspace cards are unchanged.
