@@ -1,5 +1,5 @@
 // TRANA PWA Service Worker (Network-First with offline capability)
-const CACHE_NAME = 'trana-pwa-v1';
+const CACHE_NAME = 'trana-pwa-v2';
 const PRECACHE_ASSETS = [
   '/',
   '/favicon.png',
@@ -30,6 +30,17 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+
+  // Let the browser and deployment CDN handle executable bundles directly.
+  // Stale cached lazy-loaded chunks can make a route fail with
+  // "Failed to fetch dynamically imported module" after a deployment.
+  if (
+    event.request.destination === 'script' ||
+    event.request.destination === 'style' ||
+    url.pathname.startsWith('/assets/')
+  ) {
+    return;
+  }
 
   // Bypass service worker cache for external APIs and Supabase realtime
   if (

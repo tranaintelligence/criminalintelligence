@@ -1516,3 +1516,11 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - Criminal Law still presents its 13 statutes and existing source details; only the folder card presentation changed.
+## [2026-12-07] - Prevented Stale Cached Route Modules
+
+### Changes
+- Excluded JavaScript and CSS bundles from the service worker cache so lazy-loaded route chunks are fetched from the current deployment.
+- Bumped the PWA cache version so activation removes the old bundle cache associated with module import failures.
+
+### Considerations
+- The service worker still caches the app shell and static image/manifest assets for offline fallback; executable and stylesheet bundles require a network connection.
