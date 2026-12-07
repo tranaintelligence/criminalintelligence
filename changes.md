@@ -1501,3 +1501,11 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 ### Considerations
 - Non-criminal book bookmark IDs use the `library:<volume-id>:<provision-index>` namespace; keep IDs stable if volumes are reorganized so saved links continue to resolve.
 - Criminal Law content and its existing bookmark behavior were not changed.
+## [2026-12-07] - Refined Legal Library Book Covers
+
+### Changes
+- Added leather-book details to the legal subject folder covers, including a colored bookmark ribbon and inset cover border to echo the BNS Act book card.
+- Increased the Criminal Law folder title and description sizes to match the other subject folders.
+
+### Considerations
+- Folder cover colors continue to come from `FOLDER_ACCENT_STYLES`; the ribbon follows each folder's accent automatically.

@@ -1627,6 +1627,12 @@ function StudentLibraryPage() {
                   <span className={`absolute inset-y-0 left-0 w-2.5 ${crimStyle.topBar}`} />
                   <span className="absolute inset-y-2 left-3 w-px bg-white/25" />
                   <span className="absolute right-0 top-0 h-20 w-20 rounded-bl-full border-b border-l border-white/10 bg-white/[0.025]" />
+                    <span
+                      aria-hidden="true"
+                      className="absolute right-7 top-0 h-14 w-4 bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 shadow-md"
+                      style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%)" }}
+                    />
+                    <span aria-hidden="true" className="absolute inset-2 rounded-r-xl rounded-l border border-white/[0.08] pointer-events-none" />
 
                   <div className="relative flex flex-1 flex-col justify-between gap-5">
                     <div className="flex items-center justify-between gap-2">
@@ -1642,11 +1648,11 @@ function StudentLibraryPage() {
                       </span>
                     </div>
 
-                    <h3 className="font-serif text-lg md:text-xl font-bold text-white transition-colors">
+                    <h3 className="font-serif text-xl md:text-2xl font-bold text-white transition-colors">
                       Criminal Law
                     </h3>
 
-                    <p className="text-xs text-neutral-300 leading-relaxed font-light line-clamp-2">
+                    <p className="text-sm md:text-base text-neutral-200 leading-relaxed font-light line-clamp-3">
                       Core Criminal Codes (BNS 2023, BNSS 2023, BSA 2023, IPC, CrPC, IEA) and Special Acts (POCSO, NDPS, SC/ST, JJ, IT, PMLA, Arms).
                     </p>
 
@@ -1694,6 +1700,12 @@ function StudentLibraryPage() {
                   <span className={`absolute inset-y-0 left-0 w-2.5 ${fStyle.topBar}`} />
                   <span className="absolute inset-y-2 left-3 w-px bg-white/25" />
                   <span className="absolute right-0 top-0 h-20 w-20 rounded-bl-full border-b border-l border-white/10 bg-white/[0.025]" />
+                    <span
+                      aria-hidden="true"
+                      className={`absolute right-7 top-0 h-14 w-4 ${fStyle.topBar} shadow-md`}
+                      style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%)" }}
+                    />
+                    <span aria-hidden="true" className="absolute inset-2 rounded-r-xl rounded-l border border-white/[0.08] pointer-events-none" />
 
                   <div className="relative flex flex-1 flex-col justify-between gap-5">
                     <div className="flex items-center justify-between gap-2">
