@@ -1678,3 +1678,11 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 ### Considerations
 - The photos are displayed with the existing founder portrait crop and styling.
 
+## [2026-12-08] - Clarified Soumil and Aditya's Titles
+
+### Changes
+- Updated Soumil Krishn Sharma and Aditya Amist's About page titles to “Co-Founder and Managing Partner.”
+
+### Considerations
+- Swastik Mishra's title was left unchanged.
+

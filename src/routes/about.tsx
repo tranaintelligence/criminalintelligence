@@ -80,7 +80,7 @@ const FOUNDERS: Founder[] = [
   },
   {
     name: "Soumil Krishn Sharma",
-    role: "Founder & Managing Partner",
+    role: "Co-Founder and Managing Partner",
     domain: "Finance, Compliance & Operational Backbone",
     location: "Faridabad",
     initials: "SS",
@@ -102,7 +102,7 @@ const FOUNDERS: Founder[] = [
   },
   {
     name: "Aditya Amist",
-    role: "Founder & Managing Partner",
+    role: "Co-Founder and Managing Partner",
     domain: "Brand Voice, Public Relations & Platform Outreach",
     location: "Noida",
     initials: "AA",
