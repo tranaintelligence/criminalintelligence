@@ -852,7 +852,10 @@ function StudentLayout() {
       {/* Main Content Area */}
       <main className="md:ml-[280px] min-h-screen text-[#F0F0F0] p-4 md:p-6 lg:p-8 relative">
         <div className="max-w-7xl mx-auto space-y-6">
-          {studentProfile?.verificationStatus === "PENDING_VERIFICATION" && (
+          {isStudent &&
+            !["VERIFIED", "REJECTED"].includes(
+              String(studentProfile?.verificationStatus ?? "").trim().toUpperCase()
+            ) && (
             <div className="apple-glass-card border-amber-500/30 bg-amber-500/[0.04] p-3 px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2.5">
                 <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0" />

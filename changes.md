@@ -1539,3 +1539,10 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - This changes only the decorative background layer; library content and layout remain unchanged.
+## [2026-12-07] - Restored Student ID Verification Pending Notice
+
+### Changes
+- Show the pending ID verification notice for student-role accounts unless the profile is explicitly verified or rejected, including legacy profiles without a status value.
+
+### Considerations
+- The notice continues to reflect student verification status; verified and rejected students do not receive the pending notice.
