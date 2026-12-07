@@ -7,7 +7,7 @@ import {
 import { toast } from "sonner";
 import { useUserRole } from "@/lib/user-role";
 import { StudentWorkspaceBackdrop } from "@/components/StudentWorkspaceBackdrop";
-import { DraftLibraryPicker, type DraftLibraryEntry } from "@/components/DraftLibraryPicker";
+import { DraftLibraryPicker, type OpenedDraftTemplate } from "@/components/DraftLibraryPicker";
 
 export const Route = createFileRoute("/_authenticated/student/drafter")({
   head: () => ({
@@ -53,7 +53,9 @@ function StudentDrafter() {
   const [facts, setFacts] = useState("");
   const [jurisdiction, setJurisdiction] = useState("High Court of Delhi / Sessions Court");
   const [additionalInstructions, setAdditionalInstructions] = useState("");
-  const [sourceTemplate, setSourceTemplate] = useState<DraftLibraryEntry | null>(null);
+  const [draftLanguage, setDraftLanguage] = useState<"English" | "Hindi">("English");
+  const [practiceArea, setPracticeArea] = useState("");
+  const [sourceTemplate, setSourceTemplate] = useState<OpenedDraftTemplate | null>(null);
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [outputDraft, setOutputDraft] = useState<string | null>(null);
@@ -62,6 +64,7 @@ function StudentDrafter() {
 
   const studentName = user?.name || user?.email?.split("@")[0] || "Law Student";
   const university = studentProfile?.university || "National Law University";
+  const isCriminalPracticeArea = practiceArea === "Criminal Law" || practiceArea === "आपराधिक विधि";
 
   async function handleGenerateDraft(e: React.FormEvent) {
     e.preventDefault();
@@ -123,9 +126,7 @@ Scholar: ${studentName} • ${university}
 Dated: ${new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
 Place: ${jurisdiction}`;
 
-      setOutputDraft(sourceTemplate
-        ? `${generatedText}\n\nSOURCE LIBRARY TITLE REFERENCE\n${sourceTemplate.title}\nLanguage: ${sourceTemplate.language} • Topic: ${sourceTemplate.topic}`
-        : generatedText);
+      setOutputDraft(generatedText);
       toast.success("Academic draft generated successfully!");
     } catch {
       toast.error("Failed to generate draft. Please try again.");
@@ -146,7 +147,7 @@ Place: ${jurisdiction}`;
     if (!outputDraft) return;
     const newDoc = {
       id: `DOC-STU-${Date.now()}`,
-      title: `${docType} - ${section}`,
+      title: sourceTemplate?.entry.title || `${docType} - ${section}`,
       type: docType,
       section: section,
       content: outputDraft,
@@ -192,9 +193,17 @@ Place: ${jurisdiction}`;
             <span>Draft Configuration</span>
           </h2>
 
-          <DraftLibraryPicker accent="purple" onSelect={setSourceTemplate} />
+          <DraftLibraryPicker
+            accent="purple"
+            onSelect={(selection) => {
+              setSourceTemplate(selection);
+              setOutputDraft(selection?.text || null);
+            }}
+            onPracticeAreaChange={setPracticeArea}
+            onLanguageChange={setDraftLanguage}
+          />
 
-          <form onSubmit={handleGenerateDraft} className="space-y-4">
+          {!sourceTemplate && isCriminalPracticeArea && draftLanguage === "English" ? <form onSubmit={handleGenerateDraft} className="space-y-4">
             <div>
               <label className="block text-[0.7rem] uppercase tracking-wider text-[#888888] font-mono mb-1.5">
                 Draft Category
@@ -272,7 +281,13 @@ Place: ${jurisdiction}`;
                 </>
               )}
             </button>
-          </form>
+          </form> : null}
+          {!sourceTemplate && practiceArea && (!isCriminalPracticeArea || draftLanguage === "Hindi") ? (
+            <p className="border border-[#333333] bg-[#101010] p-4 text-xs leading-relaxed text-[#AAAAAA]">Choose a title above to open the complete source document. Criminal drafting fields are available only in the English Criminal Law workspace.</p>
+          ) : null}
+          {!sourceTemplate && !practiceArea ? (
+            <p className="border border-[#333333] bg-[#101010] p-4 text-xs leading-relaxed text-[#AAAAAA]">Choose a language and practice area to browse its draft topics.</p>
+          ) : null}
         </div>
 
         {/* OUTPUT PREVIEW */}
@@ -284,7 +299,7 @@ Place: ${jurisdiction}`;
                   Synthesized Output
                 </span>
                 <h3 className="font-display text-lg text-white font-medium">
-                  {docType} Preview
+                  {sourceTemplate ? sourceTemplate.entry.title : `${docType} Preview`}
                 </h3>
               </div>
 
@@ -310,15 +325,25 @@ Place: ${jurisdiction}`;
               )}
             </div>
 
-            {outputDraft ? (
+            {sourceTemplate ? (
+              sourceTemplate.text ? (
+                <pre className="mt-4 max-h-[700px] overflow-y-auto whitespace-pre-wrap break-words border border-neutral-300 bg-[#F5F5F0] p-5 font-serif text-sm leading-relaxed text-[#171717]">{sourceTemplate.text}</pre>
+              ) : sourceTemplate.entry.format === "PDF" ? (
+                <iframe title={`Full source: ${sourceTemplate.entry.title}`} src={sourceTemplate.signedUrl} className="mt-4 h-[75vh] min-h-[520px] w-full border border-neutral-300 bg-white" />
+              ) : (
+                <div className="mt-4 border border-neutral-300 bg-[#F5F5F0] p-5 text-sm leading-relaxed text-[#171717]">
+                  <p>This original file is available to open or download from the source controls.</p>
+                </div>
+              )
+            ) : outputDraft ? (
               <pre className="mt-4 p-5 bg-[#F5F5F0] border border-neutral-300 text-[#171717] font-serif text-sm leading-relaxed overflow-x-auto whitespace-pre-wrap max-h-[600px] overflow-y-auto">
                 {outputDraft}
               </pre>
             ) : (
               <div className="py-24 text-center text-[#666666] font-mono text-xs space-y-2">
                 <FileText className="h-8 w-8 mx-auto text-[#444444]" />
-                <p>Configure draft parameters and click "Generate AI Pleading".</p>
-                <p className="text-[0.7rem] text-[#555555]">Your synthesized court pleading will appear here.</p>
+                <p>{practiceArea && (!isCriminalPracticeArea || draftLanguage === "Hindi") ? "Select a title to open the full source document." : "Configure criminal draft parameters and click \"Generate AI Pleading\"."}</p>
+                <p className="text-[0.7rem] text-[#555555]">The selected source file opens here in full.</p>
               </div>
             )}
           </div>

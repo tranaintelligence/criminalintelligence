@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useLawyerAuth } from "./lawyer";
-import { DraftLibraryPicker, type DraftLibraryEntry } from "@/components/DraftLibraryPicker";
+import { DraftLibraryPicker, type OpenedDraftTemplate } from "@/components/DraftLibraryPicker";
 
 export const Route = createFileRoute("/_authenticated/lawyer/drafter")({
   head: () => ({
@@ -211,11 +211,14 @@ function LawyerDrafter() {
   const [facts, setFacts] = useState("");
   const [section, setSection] = useState(bnsSections[0].value);
   const [referenceFile, setReferenceFile] = useState<string | null>(null);
-  const [sourceTemplate, setSourceTemplate] = useState<DraftLibraryEntry | null>(null);
+  const [draftLanguage, setDraftLanguage] = useState<"English" | "Hindi">("English");
+  const [practiceArea, setPracticeArea] = useState("");
+  const [sourceTemplate, setSourceTemplate] = useState<OpenedDraftTemplate | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [outputDraft, setOutputDraft] = useState<string>("");
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
+  const isCriminalPracticeArea = practiceArea === "Criminal Law" || practiceArea === "आपराधिक विधि";
 
   function handleGenerate(e: React.FormEvent) {
     e.preventDefault();
@@ -231,10 +234,7 @@ function LawyerDrafter() {
         lawyer?.full_name || "Advocate",
         lawyer?.courts || "Supreme Court of India & Delhi High Court"
       );
-      const generated = sourceTemplate
-        ? `${generatedBase}\n\nSOURCE LIBRARY TITLE REFERENCE\n${sourceTemplate.title}\nLanguage: ${sourceTemplate.language} • Topic: ${sourceTemplate.topic}`
-        : generatedBase;
-      setOutputDraft(generated);
+      setOutputDraft(generatedBase);
       setIsGenerating(false);
       toast.success("Draft generated successfully!");
     }, 600);
@@ -290,7 +290,7 @@ function LawyerDrafter() {
     if (!outputDraft) return;
     const newDoc = {
       id: `DOC-${Date.now()}`,
-      title: `${docType} - ${section}`,
+      title: sourceTemplate?.entry.title || `${docType} - ${section}`,
       type: docType,
       section: section,
       content: outputDraft,
@@ -346,18 +346,27 @@ function LawyerDrafter() {
         <div className="lg:col-span-5 bg-[#1A1A1A] border border-[#2E2E2E] p-6 space-y-6">
           <div className="flex items-center justify-between border-b border-[#2A2A2A] pb-3">
             <h2 className="font-display text-xl font-medium text-white">Drafting Parameters</h2>
-            <button
-              type="button"
-              onClick={loadSampleFacts}
-              className="text-[0.7rem] uppercase tracking-[0.15em] text-[#AAAAAA] hover:text-white underline"
-            >
-              Load Sample Matter
-            </button>
+            {isCriminalPracticeArea && draftLanguage === "English" ? (
+              <button
+                type="button"
+                onClick={loadSampleFacts}
+                className="text-[0.7rem] uppercase tracking-[0.15em] text-[#AAAAAA] hover:text-white underline"
+              >
+                Load Sample Matter
+              </button>
+            ) : null}
           </div>
 
-          <DraftLibraryPicker onSelect={setSourceTemplate} />
+          <DraftLibraryPicker
+            onSelect={(selection) => {
+              setSourceTemplate(selection);
+              setOutputDraft(selection?.text || "");
+            }}
+            onPracticeAreaChange={setPracticeArea}
+            onLanguageChange={setDraftLanguage}
+          />
 
-          <form onSubmit={handleGenerate} className="space-y-5">
+          {!sourceTemplate && isCriminalPracticeArea && draftLanguage === "English" ? <form onSubmit={handleGenerate} className="space-y-5">
             {/* Document Type Dropdown */}
             <div>
               <label className="block text-xs uppercase tracking-[0.15em] text-[#888888] mb-1.5">
@@ -458,14 +467,20 @@ function LawyerDrafter() {
                 </>
               )}
             </button>
-          </form>
+          </form> : null}
+          {!sourceTemplate && practiceArea && (!isCriminalPracticeArea || draftLanguage === "Hindi") ? (
+            <p className="border border-[#333333] bg-[#101010] p-4 text-xs leading-relaxed text-[#AAAAAA]">Choose a title above to open the complete source document. Criminal drafting fields are available only in the English Criminal Law workspace.</p>
+          ) : null}
+          {!sourceTemplate && !practiceArea ? (
+            <p className="border border-[#333333] bg-[#101010] p-4 text-xs leading-relaxed text-[#AAAAAA]">Choose a language and practice area to browse its draft topics.</p>
+          ) : null}
         </div>
 
         {/* OUTPUT AREA (7 cols) */}
         <div className="lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs uppercase tracking-[0.2em] text-[#888888]">
-              Document Preview
+              <span className="text-xs uppercase tracking-[0.2em] text-[#888888]">
+              {sourceTemplate ? "Full Source Document" : "Document Preview"}
             </span>
             {outputDraft && (
               <span className="text-xs font-mono text-emerald-400">
@@ -474,12 +489,25 @@ function LawyerDrafter() {
             )}
           </div>
 
-          {outputDraft ? (
+          {sourceTemplate ? (
+            <div className="space-y-4">
+              {sourceTemplate.text ? (
+                <div className="bg-[#F5F5F0] text-black border border-neutral-300 p-6 md:p-8 shadow-2xl rounded-sm font-serif">
+                  <div className="border-b border-neutral-300 pb-4 mb-6 text-xs font-sans text-neutral-500 uppercase tracking-widest">{sourceTemplate.entry.title}</div>
+                  <pre className="whitespace-pre-wrap break-words leading-relaxed text-[0.95rem] font-serif text-neutral-900 select-text">{sourceTemplate.text}</pre>
+                </div>
+              ) : sourceTemplate.entry.format === "PDF" ? (
+                <iframe title={`Full source: ${sourceTemplate.entry.title}`} src={sourceTemplate.signedUrl} className="h-[75vh] min-h-[520px] w-full border border-neutral-300 bg-white" />
+              ) : (
+                <div className="bg-[#F5F5F0] text-black border border-neutral-300 p-8 font-serif">Use Open file or Download above to read this original document.</div>
+              )}
+            </div>
+          ) : outputDraft ? (
             <div className="space-y-4">
               {/* Clean White Card for Generated Document */}
               <div className="bg-[#F5F5F0] text-black border border-neutral-300 p-8 md:p-10 shadow-2xl rounded-sm font-serif">
                 <div className="flex items-center justify-between border-b border-neutral-300 pb-4 mb-6 text-xs font-sans text-neutral-500 uppercase tracking-widest">
-                  <span>{docType}</span>
+                  <span>{sourceTemplate?.entry.title || docType}</span>
                   <span>TRANA AI Engine • {new Date().toLocaleDateString("en-IN")}</span>
                 </div>
 
@@ -531,18 +559,22 @@ function LawyerDrafter() {
                 <FileText className="h-6 w-6" />
               </div>
               <h3 className="font-display text-2xl font-medium text-white">
-                No Draft Generated Yet
+                {practiceArea && (!isCriminalPracticeArea || draftLanguage === "Hindi") ? "Choose a Source Draft" : "No Draft Generated Yet"}
               </h3>
               <p className="mt-2 text-sm text-[#888888] max-w-md leading-relaxed">
-                Fill in the document parameters and case facts on the left, then click <strong>"Generate Draft"</strong> to produce court-ready legal pleadings.
+                {practiceArea && (!isCriminalPracticeArea || draftLanguage === "Hindi")
+                  ? "Select a title from the library to open that entire source document here."
+                  : <>Fill in the criminal draft parameters and case facts on the left, then click <strong>"Generate Draft"</strong> to produce court pleadings.</>}
               </p>
-              <button
-                type="button"
-                onClick={loadSampleFacts}
-                className="mt-6 border border-white/30 px-5 py-2 text-xs uppercase tracking-[0.15em] text-white hover:border-white transition-colors"
-              >
-                Load Sample Anticipatory Bail Matter
-              </button>
+              {(!practiceArea || (isCriminalPracticeArea && draftLanguage === "English")) ? (
+                <button
+                  type="button"
+                  onClick={loadSampleFacts}
+                  className="mt-6 border border-white/30 px-5 py-2 text-xs uppercase tracking-[0.15em] text-white hover:border-white transition-colors"
+                >
+                  Load Sample Anticipatory Bail Matter
+                </button>
+              ) : null}
             </div>
           )}
         </div>

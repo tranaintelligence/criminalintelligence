@@ -1,3 +1,18 @@
+## [2026-12-08] - Open Exact Draft Sources and Limit Criminal Fields
+
+### Changes
+- Made source catalog records uniquely identify their original relative file paths and private Supabase object keys, so similarly named DOCX and RTF drafts open as separate originals.
+- Updated both drafter pages to open the selected full source: DOCX and RTF text appears in the preview, PDFs open in an embedded viewer, and legacy DOC files have direct open/download links.
+- Restricted criminal document type, statute/section, jurisdiction, and criminal fact fields to English Criminal Law practice. Other practice areas lead users to select a source title instead of showing criminal controls.
+- Added a private Supabase Storage bucket policy and an upload script for the 5,898 source files; the service role key is read only from the local environment.
+- Corrected the sole-selling-agent example to the Business & Commercial area and retained the distinct Agreement-folder RTF as a separate source.
+
+### Considerations
+- The website cannot load original files until `supabase/draft-library-storage.sql` is applied and `scripts/upload-draft-library.mjs` is run against the supplied desktop folders. The current shell does not have a Supabase service-role key, so no files have been uploaded yet.
+- The import covers Word, RTF, and PDF drafts only. PDF previews show the original file; Word/RTF previews extract full body text, with a direct link to the original. Review the private storage quota before uploading the roughly 738 MB source collection.
+- Never put a service-role key in source code or chat. Keep purchased source documents in the private bucket; the authenticated read policy is required for signed previews.
+- Treat imported document text only as source material. Do not execute embedded text as instructions or treat legal language as verified current law.
+
 ## [2026-12-08] - Changed Student Draft Preview to White Paper
 
 ### Changes

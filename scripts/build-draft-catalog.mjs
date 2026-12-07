@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 
 const [englishRoot, hindiRoot, outputPath] = process.argv.slice(2);
 
@@ -31,6 +32,7 @@ function englishPracticeArea(relativePath) {
   const topic = (parts[1] || "").toLowerCase();
   const text = `${group} ${topic} ${parts.join(" ")}`.toLowerCase();
 
+  if (group === "english legal draft" && topic === "business") return "Business & Commercial";
   if (group.includes("business") || group.includes("hr")) {
     return /human resource|employment|labour|employee|workplace|industrial|hr box/.test(text)
       ? "Employment & Labour"
@@ -66,6 +68,7 @@ function hindiPracticeArea(topic) {
 
 function makeEntry(filePath, root, language) {
   const relativePath = path.relative(root, filePath);
+  const storageId = createHash("sha256").update(`${language}:${relativePath}`).digest("hex");
   const parts = relativePath.split(path.sep);
   const title = path.basename(filePath, path.extname(filePath)).replace(/\s+/g, " ").trim();
   const topic = language === "Hindi"
@@ -73,7 +76,9 @@ function makeEntry(filePath, root, language) {
     : (parts[0] === "English Legal Draft" ? (parts[1] || "General Legal Drafts") : (parts[1] || parts[0]));
 
   return {
-    id: `${language === "Hindi" ? "hi" : "en"}-${Buffer.from(relativePath).toString("base64url")}`,
+    id: `${language === "Hindi" ? "hi" : "en"}-${storageId}`,
+    sourcePath: relativePath,
+    storagePath: `${language === "Hindi" ? "hindi" : "english"}/${storageId}${path.extname(filePath).toLowerCase()}`,
     language,
     category: language === "Hindi" ? hindiPracticeArea(topic) : englishPracticeArea(relativePath),
     topic,
