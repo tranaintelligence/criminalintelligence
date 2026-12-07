@@ -1669,3 +1669,12 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 - The research collection is limited to curated Study Centre materials; it is not a complete judgments database or a precedent-treatment service.
 - Judgment text and current treatment should be checked at the linked source before relying on a case.
 
+## [2026-12-08] - Added Soumil and Aditya Founder Photos
+
+### Changes
+- Added the supplied Soumil Krishn Sharma and Aditya Amist portraits to the About page founder profiles, including the spotlight and thumbnail cards.
+- Stored both photos as local public assets under `public/founders/`.
+
+### Considerations
+- The photos are displayed with the existing founder portrait crop and styling.
+

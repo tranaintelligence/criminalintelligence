@@ -85,6 +85,7 @@ const FOUNDERS: Founder[] = [
     location: "Faridabad",
     initials: "SS",
     badge: "Managing Partner",
+    image: "/founders/soumil-krishn-sharma.jpg",
     summary:
       "Realizing the massive operational scope of democratizing Indian law, Swastik was soon joined by Soumil. Soumil stepped in to engineer the financial, structural, and operational backbone of the venture. He ensures that TRANA runs as a sustainable, compliant, and highly efficient organization. While his domain is finance and structure, his deep legal acumen heavily influences the platform's strategic development.",
     beyondBoardroom: {
@@ -106,6 +107,7 @@ const FOUNDERS: Founder[] = [
     location: "Noida",
     initials: "AA",
     badge: "Managing Partner",
+    image: "/founders/aditya-amist.jpg",
     summary:
       "The core leadership trio was completed when Aditya came on board to ensure TRANA’s tools actually reach the people who need them. Spearheading marketing, public relations, and platform outreach, Aditya is the voice of TRANA. He is responsible for translating the platform's complex capabilities into a brand that everyday Indian citizens can trust, understand, and turn to in times of crisis.",
     beyondBoardroom: {
