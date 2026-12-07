@@ -204,6 +204,7 @@ function StudentLibraryPage() {
   const [domainFolders, setDomainFolders] = useState<LibraryDomainFolder[]>(SEED_LIBRARY_DOMAIN_FOLDERS);
   const [selectedDomainFolder, setSelectedDomainFolder] = useState<LibraryDomainFolder | null>(null);
   const [selectedVolume, setSelectedVolume] = useState<LibraryVolume | null>(null);
+  const [pendingLibraryBookmarkAnchor, setPendingLibraryBookmarkAnchor] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<any[]>([]);
@@ -234,6 +235,24 @@ function StudentLibraryPage() {
     });
   }, []);
 
+  useEffect(() => {
+    if (selectedDomainFolder || selectedCriminalFolder || selectedAct) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [selectedDomainFolder?.domain_id, selectedCriminalFolder, selectedAct?.id]);
+
+  useEffect(() => {
+    if (!pendingLibraryBookmarkAnchor || !selectedVolume) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(pendingLibraryBookmarkAnchor)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+      setPendingLibraryBookmarkAnchor(null);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [pendingLibraryBookmarkAnchor, selectedVolume?.id]);
+
   // Open specific domain folder if ?folder=<domain_id> is passed
   useEffect(() => {
     if (queryFolder === "criminal-law") {
@@ -246,7 +265,7 @@ function StudentLibraryPage() {
       if (matched) {
         setSelectedCriminalFolder(false);
         setSelectedDomainFolder(matched);
-        setSelectedVolume(matched.volumes[0] || null);
+        setSelectedVolume(null);
         setSelectedAct(null);
         setSelectedSection(null);
       }
@@ -399,6 +418,49 @@ function StudentLibraryPage() {
     }
   }
 
+  function handleToggleLibraryBookmark(volume: LibraryVolume, provisionIndex: number) {
+    const provision = volume.key_provisions[provisionIndex];
+    if (!provision) return;
+    const sectionId = `library:${volume.id}:${provisionIndex}`;
+    const existing = bookmarks.find((bookmark) => bookmark.section_id === sectionId);
+    if (existing) {
+      removeLocalBookmark(sectionId);
+      toast.success("Bookmark removed.");
+    } else {
+      saveLocalBookmark({
+        section_id: sectionId,
+        act_short_name: `LIBRARY: ${volume.short_name}`,
+        section_number: provision.ref,
+        section_title: provision.title,
+      });
+      toast.success("Provision bookmarked.");
+    }
+    setBookmarks(getStoredBookmarks());
+  }
+
+  function handleOpenSavedBookmark(bookmark: StudentBookmark) {
+    if (bookmark.section_id.startsWith("library:")) {
+      const [, volumeId, provisionIndex] = bookmark.section_id.split(":");
+      const folder = domainFolders.find((entry) => entry.volumes.some((volume) => volume.id === volumeId));
+      const volume = folder?.volumes.find((entry) => entry.id === volumeId);
+      if (folder && volume && provisionIndex !== undefined) {
+        setSelectedCriminalFolder(false);
+        setSelectedAct(null);
+        setSelectedSection(null);
+        setSelectedDomainFolder(folder);
+        setSelectedVolume(volume);
+        setPendingLibraryBookmarkAnchor(`volume-${volume.id}-provision-${provisionIndex}`);
+      }
+    } else {
+      setSelectedCriminalFolder(false);
+      setSelectedDomainFolder(null);
+      setSelectedVolume(null);
+      setSelectedAct(null);
+      handleOpenSection(bookmark.act_short_name, bookmark.section_number);
+    }
+    setShowBookmarksDrawer(false);
+  }
+
   const isCurrentBookmarked = Boolean(
     selectedSection &&
       bookmarks.some(
@@ -540,17 +602,14 @@ function StudentLibraryPage() {
           </div>
           {bookmarks.length === 0 ? (
             <p className="text-xs text-neutral-400 py-4 text-center">
-              No saved sections yet. Click "Bookmark Provision" on any section page to save provisions and personal study notes.
+              No saved items yet. Bookmark a Criminal Law section or any provision inside a legal book to save it here.
             </p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-72 overflow-y-auto">
               {bookmarks.map((bm) => (
                 <div
                   key={bm.id}
-                  onClick={() => {
-                    handleOpenSection(bm.act_short_name, bm.section_number);
-                    setShowBookmarksDrawer(false);
-                  }}
+                  onClick={() => handleOpenSavedBookmark(bm)}
                   className="p-3 rounded-xl bg-white/[0.04] border border-white/10 hover:border-amber-400/50 cursor-pointer transition-all space-y-1.5"
                 >
                   <div className="flex items-center justify-between">
@@ -1168,14 +1227,19 @@ function StudentLibraryPage() {
             </div>
 
             {/* Volume Selector Cards Inside Folder */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 pt-2">
+            <div id="volume-shelf" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 pt-2">
               {selectedDomainFolder.volumes.map((vol) => {
                 const isSelected = selectedVolume?.id === vol.id;
                 return (
                   <button
                     key={vol.id}
                     type="button"
-                    onClick={() => setSelectedVolume(vol)}
+                    onClick={() => {
+                      setSelectedVolume(vol);
+                      window.requestAnimationFrame(() => {
+                        document.getElementById("selected-volume-reader")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      });
+                    }}
                     className={`text-left relative min-h-[240px] rounded-r-2xl rounded-l-md border p-5 pl-8 transition-all cursor-pointer overflow-hidden shadow-[0_12px_26px_rgba(0,0,0,0.45)] hover:-translate-y-1 ${
                       isSelected
                         ? "bg-gradient-to-br from-[#35231a] via-[#21150f] to-[#130d0a] border-amber-300 shadow-[0_10px_28px_rgba(245,158,11,0.2)]"
@@ -1204,13 +1268,33 @@ function StudentLibraryPage() {
                 );
               })}
             </div>
+            {!selectedVolume && (
+              <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-amber-500/25 bg-black/20 px-5 py-8 text-center">
+                <BookOpen className="h-5 w-5 text-amber-300" />
+                <p className="text-sm font-serif text-white">Choose a volume to open the book</p>
+                <p className="text-xs text-neutral-400">Your volume shelf is ready above.</p>
+              </div>
+            )}
           </div>
 
           {/* Selected Volume Provisions Reader */}
           {selectedVolume && (
-            <div className="apple-glass-card border-amber-500/30 bg-black/80 p-6 md:p-8 space-y-5 shadow-2xl">
+            <div id="selected-volume-reader" className="scroll-mt-5 apple-glass-card border-amber-500/30 bg-black/80 p-6 md:p-8 space-y-5 shadow-2xl">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
                 <div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedVolume(null);
+                      window.requestAnimationFrame(() => {
+                        document.getElementById("volume-shelf")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      });
+                    }}
+                    className="mb-2 flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-amber-300 hover:text-white"
+                  >
+                    <ArrowLeft className="h-3 w-3" />
+                    <span>Back to volumes</span>
+                  </button>
                   <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-amber-300 font-bold">
                     TRANA Legal Library · {selectedVolume.short_name} · {selectedVolume.year}
                   </span>
@@ -1277,6 +1361,15 @@ function StudentLibraryPage() {
                       >
                         <Copy className="h-3 w-3" />
                         <span>Copy</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={bookmarks.some((bookmark) => bookmark.section_id === `library:${selectedVolume.id}:${pIdx}`)}
+                        onClick={() => handleToggleLibraryBookmark(selectedVolume, pIdx)}
+                        className="apple-glass-pill px-2.5 py-1 text-[11px] text-amber-700 hover:text-amber-900 flex items-center gap-1 cursor-pointer border-[#d2c2a4] bg-[#eee4d2]"
+                      >
+                        <Bookmark className="h-3 w-3" />
+                        <span>{bookmarks.some((bookmark) => bookmark.section_id === `library:${selectedVolume.id}:${pIdx}`) ? "Saved" : "Bookmark"}</span>
                       </button>
                     </div>
                     <p
@@ -1593,7 +1686,7 @@ function StudentLibraryPage() {
                   key={folder.domain_id}
                   onClick={() => {
                     setSelectedDomainFolder(folder);
-                    setSelectedVolume(folder.volumes[0] || null);
+                    setSelectedVolume(null);
                   }}
                   aria-label={`Open ${folder.folder_title} book`}
                   className={`group relative min-h-[330px] rounded-r-2xl rounded-l-md border p-5 pl-8 text-left flex flex-col justify-between gap-5 transition-all duration-300 cursor-pointer shadow-[0_14px_32px_rgba(0,0,0,0.55)] hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 overflow-hidden ${fStyle.card}`}

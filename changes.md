@@ -1491,3 +1491,13 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
   - Cleaned all conflict markers and verified working tree integrity.
 
 
+## [2026-12-07] - Opened Legal Books at Their Contents and Added Bookmarks
+
+### Changes
+- Opening a non-criminal legal book now starts on its volume shelf instead of opening the first volume automatically; opening a volume scrolls to the reader beginning, where its preface and contents are visible.
+- Added a “Back to volumes” action and ensured folder/view transitions reset the page to the top.
+- Added bookmarks for each provision in non-criminal legal books. Saved Provisions can reopen the relevant volume and scroll to the saved provision; bookmarks use the existing local storage system.
+
+### Considerations
+- Non-criminal book bookmark IDs use the `library:<volume-id>:<provision-index>` namespace; keep IDs stable if volumes are reorganized so saved links continue to resolve.
+- Criminal Law content and its existing bookmark behavior were not changed.
