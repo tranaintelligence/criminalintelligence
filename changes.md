@@ -1563,3 +1563,11 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - Recovery runs only once per route per tab to avoid reload loops; if a deployment asset is still unavailable, the existing error UI remains available.
+## [2026-12-07] - Added Distinct Student Workspace Backdrops
+
+### Changes
+- Added a paired statute-folio and transition motif to Law Converters, a courthouse silhouette to the Case Simulator, and full-width book shelves to the Study Centre.
+- Kept all three backgrounds decorative, low contrast, and behind existing page content.
+
+### Considerations
+- The scenes are implemented as lightweight inline SVG, so no external image assets or network requests are required.

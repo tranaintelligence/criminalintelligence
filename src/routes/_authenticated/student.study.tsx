@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { StudentWorkspaceBackdrop } from "@/components/StudentWorkspaceBackdrop";
 import { useState, useEffect, useMemo, useRef } from "react";
 import {
   GraduationCap,
@@ -720,11 +721,8 @@ function StudentStudyPage() {
       : undefined;
 
     return (
-      <div className="space-y-6 md:space-y-8 max-w-7xl mx-auto pb-12 md:pb-16">
-        <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none">
-          <div className="absolute top-12 left-1/4 w-[520px] h-[300px] bg-emerald-900/[0.08] blur-[150px] rounded-full" />
-          <div className="absolute top-36 right-12 w-[480px] h-[280px] bg-purple-900/[0.12] blur-[150px] rounded-full" />
-        </div>
+      <div className="relative isolate space-y-6 md:space-y-8 max-w-7xl mx-auto pb-12 md:pb-16">
+        <StudentWorkspaceBackdrop scene="study" />
 
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 md:gap-5 border-b border-white/10 pb-5 md:pb-6">

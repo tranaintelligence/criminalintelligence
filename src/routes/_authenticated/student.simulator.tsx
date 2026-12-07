@@ -27,6 +27,7 @@ import {
   Clock,
 } from "lucide-react";
 import { toast } from "sonner";
+import { StudentWorkspaceBackdrop } from "@/components/StudentWorkspaceBackdrop";
 import {
   SimulationTemplate,
   fetchSimulationTemplates,
@@ -296,23 +297,8 @@ function StudentSimulatorPage() {
   }
 
   return (
-    <div className="relative min-h-screen space-y-6 max-w-7xl mx-auto pb-16">
-      {/* ══════════════════════════════════════════════════════════════════
-          COURTROOM AMBIANCE & MAHOGANY WOOD PANELLING BACKDROP
-          ══════════════════════════════════════════════════════════════════ */}
-      <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none">
-        {/* Warm courtroom chandelier spotlights */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[450px] bg-amber-600/[0.10] blur-[160px] rounded-full" />
-        <div className="absolute bottom-0 left-10 w-[500px] h-[400px] bg-[#3a0d17]/[0.15] blur-[150px] rounded-full" />
-
-        {/* Polished wood panelling texture */}
-        <div
-          className="absolute inset-0 opacity-20 mix-blend-screen bg-repeat"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23190e09'/%3E%3Cpath d='M0 0h120v120H0z' fill='none' stroke='%232b170c' stroke-width='1.5'/%3E%3Cpath d='M60 0v120M0 60h120' stroke='%23381e0f' stroke-width='1'/%3E%3C/svg%3E")`,
-          }}
-        />
-      </div>
+    <div className="relative isolate min-h-screen space-y-6 max-w-7xl mx-auto pb-16">
+      <StudentWorkspaceBackdrop scene="courtroom" />
 
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-500/30 pb-5 backdrop-blur-md bg-black/60 p-4 rounded-2xl shadow-xl">

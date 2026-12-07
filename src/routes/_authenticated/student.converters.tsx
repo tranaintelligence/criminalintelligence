@@ -23,6 +23,7 @@ import {
   compareSectionNumbers,
 } from "@/lib/student-legal-library";
 import { ConverterPixelExplainer } from "@/components/ConverterPixelExplainer";
+import { StudentWorkspaceBackdrop } from "@/components/StudentWorkspaceBackdrop";
 
 export const Route = createFileRoute("/_authenticated/student/converters")({
   head: () => ({
@@ -214,7 +215,8 @@ function StudentConvertersPage() {
   }
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto pb-16">
+    <div className="relative isolate space-y-8 max-w-7xl mx-auto pb-16">
+      <StudentWorkspaceBackdrop scene="converters" />
       {/* Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
         <div>
