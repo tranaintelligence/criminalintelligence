@@ -1,3 +1,13 @@
+## [2026-12-07] - Expanded and Restyled Student Legal Library Books
+
+### Changes
+- Replaced the sparse frontend offline folder data with a typed snapshot of the existing backend catalog: all 15 non-criminal folders, 25 topic volumes, and 52 key provision entries are now available even when the API is offline.
+- Redesigned non-criminal folder cards as accessible, responsive book covers with colored spines, volume labels, source details, and a direct read action.
+- Restyled volume selectors as book covers and the reader as a book page, adding a preface, clickable contents list, section anchors, and warm paper-style provision pages.
+
+### Considerations
+- `src/lib/student-library-domain-seeds.ts` mirrors `legal_sources/study_enrichments.py` `LIBRARY_DOMAIN_FOLDERS`; keep both synchronized when updating the folder catalog.
+- The book contents use the existing curated backend material and source references; no new legal interpretations were added in this change.
 ## [2026-12-07] - Prevented Stale India Code API Destinations
 
 ### Changes

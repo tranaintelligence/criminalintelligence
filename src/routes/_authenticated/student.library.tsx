@@ -1130,7 +1130,7 @@ function StudentLibraryPage() {
 
               <div className="flex flex-wrap items-center gap-2.5">
                 <a
-                  href={selectedDomainFolder.source_url}
+                  href={resolveIndiaCodeSourceUrl(selectedDomainFolder.source_url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="apple-glass-pill px-3.5 py-1.5 text-xs text-emerald-300 hover:text-white border-emerald-500/30 flex items-center gap-1.5"
@@ -1168,7 +1168,7 @@ function StudentLibraryPage() {
             </div>
 
             {/* Volume Selector Cards Inside Folder */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 pt-2">
               {selectedDomainFolder.volumes.map((vol) => {
                 const isSelected = selectedVolume?.id === vol.id;
                 return (
@@ -1176,28 +1176,29 @@ function StudentLibraryPage() {
                     key={vol.id}
                     type="button"
                     onClick={() => setSelectedVolume(vol)}
-                    className={`text-left relative rounded-2xl border-2 p-5 transition-all cursor-pointer overflow-hidden space-y-2.5 ${
+                    className={`text-left relative min-h-[240px] rounded-r-2xl rounded-l-md border p-5 pl-8 transition-all cursor-pointer overflow-hidden shadow-[0_12px_26px_rgba(0,0,0,0.45)] hover:-translate-y-1 ${
                       isSelected
-                        ? "bg-gradient-to-br from-[#2b1442] via-[#190a29] to-[#0d0517] border-amber-400 shadow-[0_10px_28px_rgba(245,158,11,0.2)]"
-                        : "bg-black/60 hover:bg-black/80 border-white/15 hover:border-purple-400/60"
+                        ? "bg-gradient-to-br from-[#35231a] via-[#21150f] to-[#130d0a] border-amber-300 shadow-[0_10px_28px_rgba(245,158,11,0.2)]"
+                        : "bg-gradient-to-br from-[#24202a] via-[#17151d] to-[#0d0c11] border-white/15 hover:border-purple-400/60"
                     }`}
                   >
-                    <div className="absolute left-0 top-0 bottom-0 w-2.5 bg-gradient-to-b from-amber-500 via-amber-400 to-amber-700" />
-                    <div className="pl-2.5 space-y-1.5">
+                    <span className={`absolute inset-y-0 left-0 w-2.5 ${fStyle.topBar}`} />
+                    <span className="absolute inset-y-2 left-3 w-px bg-white/20" />
+                    <div className="flex h-full flex-col justify-between gap-4">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                          {vol.short_name}
-                        </span>
-                        <span className="text-[10px] font-mono text-emerald-300">
-                          {vol.status}
-                        </span>
+                        <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-amber-200/80">Volume {String(selectedDomainFolder.volumes.indexOf(vol) + 1).padStart(2, "0")}</span>
+                        <span className="text-[10px] font-mono text-emerald-300">{vol.status}</span>
                       </div>
-                      <h3 className="font-serif text-sm md:text-base font-bold text-white">
-                        {vol.full_name}
-                      </h3>
-                      <p className="text-[11px] text-neutral-300 line-clamp-2 leading-relaxed">
-                        {vol.summary}
-                      </p>
+                      <div className="space-y-2">
+                        <BookOpen className={`h-5 w-5 ${fStyle.cta}`} />
+                        <span className="block text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300">{vol.short_name}</span>
+                        <h3 className="font-serif text-base md:text-lg font-bold leading-snug text-white">{vol.full_name}</h3>
+                        <p className="text-xs text-neutral-300 line-clamp-3 leading-relaxed">{vol.summary}</p>
+                      </div>
+                      <span className="flex items-center gap-1.5 border-t border-white/10 pt-3 text-[10px] font-mono font-bold uppercase tracking-wider text-amber-200">
+                        {isSelected ? "Reading this volume" : "Open volume"}
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </span>
                     </div>
                   </button>
                 );
@@ -1210,8 +1211,8 @@ function StudentLibraryPage() {
             <div className="apple-glass-card border-amber-500/30 bg-black/80 p-6 md:p-8 space-y-5 shadow-2xl">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
                 <div>
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-bold">
-                    Key Statutory / Constitutional Provisions • {selectedVolume.short_name} ({selectedVolume.year})
+                  <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-amber-300 font-bold">
+                    TRANA Legal Library · {selectedVolume.short_name} · {selectedVolume.year}
                   </span>
                   <h3 className="font-serif text-xl font-bold text-white mt-1">
                     {selectedVolume.full_name}
@@ -1228,18 +1229,39 @@ function StudentLibraryPage() {
                 </a>
               </div>
 
+              <section className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+                <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/[0.09] to-transparent p-5">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-amber-300">Reader’s preface</span>
+                  <p className="mt-2 text-sm leading-7 text-neutral-200">{selectedVolume.summary}</p>
+                </div>
+                <nav aria-label={`${selectedVolume.short_name} contents`} className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-amber-300">Contents</span>
+                  <ol className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+                    {selectedVolume.key_provisions.map((prov, index) => (
+                      <li key={`${prov.ref}-${index}`}>
+                        <a href={`#volume-${selectedVolume.id}-provision-${index}`} className="flex items-start gap-2 rounded-lg px-2 py-1.5 text-xs text-neutral-300 hover:bg-white/[0.05] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                          <span className="font-mono text-amber-300">{String(index + 1).padStart(2, "0")}</span>
+                          <span>{prov.title}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              </section>
+
               <div className="space-y-4">
                 {selectedVolume.key_provisions.map((prov, pIdx) => (
                   <div
-                    key={pIdx}
-                    className="p-5 rounded-2xl bg-[#09080c] border border-amber-500/25 space-y-2.5 shadow-inner"
+                    id={`volume-${selectedVolume.id}-provision-${pIdx}`}
+                    key={`${prov.ref}-${pIdx}`}
+                    className="scroll-mt-24 p-5 md:p-6 rounded-r-2xl rounded-l-md bg-[#f5f0e6] border border-[#d6c9b2] border-l-[5px] border-l-amber-700/70 space-y-3 shadow-[0_8px_22px_rgba(0,0,0,0.28)]"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                        <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded bg-[#e8deca] text-[#70430e] border border-[#d2c2a4]">
                           {prov.ref}
                         </span>
-                        <h4 className="text-sm font-bold text-white">
+                        <h4 className="text-sm md:text-base font-bold text-[#2a2118]">
                           {prov.title}
                         </h4>
                       </div>
@@ -1258,7 +1280,7 @@ function StudentLibraryPage() {
                       </button>
                     </div>
                     <p
-                      className="text-xs md:text-base text-amber-50 leading-relaxed font-['Times_New_Roman',_Times,_serif]"
+                      className="text-sm md:text-base text-[#493c2d] leading-7 font-['Times_New_Roman',_Times,_serif]"
                       style={{ fontFamily: "'Times New Roman', Times, serif" }}
                     >
                       {prov.text}
@@ -1561,63 +1583,64 @@ function StudentLibraryPage() {
                 FOLDER_ACCENT_STYLES[folder.accent] ||
                 FOLDER_ACCENT_STYLES["purple"]!;
               return (
-                <div
+                <button
+                  type="button"
                   key={folder.domain_id}
                   onClick={() => {
                     setSelectedDomainFolder(folder);
                     setSelectedVolume(folder.volumes[0] || null);
                   }}
-                  className={`group rounded-3xl border-2 p-6 flex flex-col justify-between space-y-4 transition-all duration-300 cursor-pointer shadow-[0_12px_30px_rgba(0,0,0,0.8)] hover:-translate-y-1 relative overflow-hidden ${fStyle.card}`}
+                  aria-label={`Open ${folder.folder_title} book`}
+                  className={`group relative min-h-[330px] rounded-r-2xl rounded-l-md border p-5 pl-8 text-left flex flex-col justify-between gap-5 transition-all duration-300 cursor-pointer shadow-[0_14px_32px_rgba(0,0,0,0.55)] hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 overflow-hidden ${fStyle.card}`}
                 >
-                  <div
-                    className={`absolute top-0 left-0 right-0 h-1.5 opacity-85 group-hover:opacity-100 transition-opacity ${fStyle.topBar}`}
-                  />
+                  <span className={`absolute inset-y-0 left-0 w-2.5 ${fStyle.topBar}`} />
+                  <span className="absolute inset-y-2 left-3 w-px bg-white/25" />
+                  <span className="absolute right-0 top-0 h-20 w-20 rounded-bl-full border-b border-l border-white/10 bg-white/[0.025]" />
 
-                  <div className="space-y-3">
+                  <div className="relative flex flex-1 flex-col justify-between gap-5">
                     <div className="flex items-center justify-between gap-2">
-                      <div
-                        className={`h-11 w-11 rounded-xl border flex items-center justify-center group-hover:scale-110 transition-transform ${fStyle.iconBox}`}
-                      >
-                        <Folder className="h-5 w-5" />
-                      </div>
+                      <span className="text-[9px] font-mono uppercase tracking-[0.22em] text-neutral-300">Trana · Law Library</span>
                       <span
                         className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${fStyle.badge}`}
                       >
-                        {folder.volumes.length}{" "}
-                        {folder.volumes.length === 1 ? "Volume" : "Volumes"}
+                        {folder.volumes.length} {folder.volumes.length === 1 ? "Volume" : "Volumes"}
                       </span>
                     </div>
 
-                    <h3 className="font-serif text-lg md:text-xl font-bold text-white transition-colors">
-                      {folder.folder_title}
-                    </h3>
-
-                    <p className="text-xs text-neutral-300 leading-relaxed font-light line-clamp-2">
-                      {folder.description}
-                    </p>
-
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {folder.volumes.map((v) => (
-                        <span
-                          key={v.id}
-                          className={`text-[10px] font-mono px-2 py-0.5 rounded border ${fStyle.chip}`}
-                        >
-                          {v.short_name}
-                        </span>
-                      ))}
+                    <div className="space-y-3">
+                      <div className={`h-11 w-11 rounded-xl border flex items-center justify-center group-hover:scale-105 transition-transform ${fStyle.iconBox}`}>
+                        <BookOpen className="h-5 w-5" />
+                      </div>
+                      <h3 className="max-w-[18rem] font-serif text-xl md:text-2xl font-bold leading-tight text-white transition-colors">
+                        {folder.folder_title}
+                      </h3>
+                      <p className="text-xs md:text-sm text-neutral-200 leading-relaxed font-light line-clamp-3">
+                        {folder.description}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {folder.volumes.slice(0, 3).map((v) => (
+                          <span key={v.id} className={`text-[10px] font-mono px-2 py-0.5 rounded border ${fStyle.chip}`}>
+                            {v.short_name}
+                          </span>
+                        ))}
+                        {folder.volumes.length > 3 && <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${fStyle.chip}`}>+{folder.volumes.length - 3}</span>}
+                      </div>
+                      <span className="block text-[10px] font-mono uppercase tracking-wider text-neutral-400">
+                        {folder.volumes.reduce((count, volume) => count + volume.key_provisions.length, 0)} reading notes
+                      </span>
                     </div>
-                  </div>
 
-                  <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs font-mono">
-                    <span className="text-[10px] text-emerald-300 truncate max-w-[165px]">
+                    <div className="pt-3 border-t border-white/15 flex items-center justify-between gap-2 text-xs font-mono">
+                    <span className="text-[10px] text-emerald-200 truncate max-w-[165px]">
                       {folder.source_label}
                     </span>
-                    <span className={`font-bold flex items-center gap-1 shrink-0 ${fStyle.cta}`}>
-                      <span>Open Folder</span>
+                    <span className={`font-bold flex items-center gap-1 shrink-0 uppercase tracking-wider ${fStyle.cta}`}>
+                      <span>Read book</span>
                       <ChevronRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                     </span>
+                    </div>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
