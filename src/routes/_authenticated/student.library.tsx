@@ -1636,11 +1636,7 @@ function StudentLibraryPage() {
 
                   <div className="relative flex flex-1 flex-col justify-between gap-5">
                     <div className="flex items-center justify-between gap-2">
-                      <div
-                        className={`h-11 w-11 rounded-xl border flex items-center justify-center group-hover:scale-110 transition-transform ${crimStyle.iconBox}`}
-                      >
-                        <BookOpen className="h-5 w-5" />
-                      </div>
+                      <span className="text-[9px] font-mono uppercase tracking-[0.22em] text-neutral-300">Trana · Law Library</span>
                       <span
                         className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${crimStyle.badge}`}
                       >
@@ -1648,23 +1644,23 @@ function StudentLibraryPage() {
                       </span>
                     </div>
 
-                    <h3 className="font-serif text-xl md:text-2xl font-bold text-white transition-colors">
-                      Criminal Law
-                    </h3>
-
-                    <p className="text-sm md:text-base text-neutral-200 leading-relaxed font-light line-clamp-3">
-                      Core Criminal Codes (BNS 2023, BNSS 2023, BSA 2023, IPC, CrPC, IEA) and Special Acts (POCSO, NDPS, SC/ST, JJ, IT, PMLA, Arms).
-                    </p>
-
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {["BNS 2023", "BNSS 2023", "BSA 2023", "+10 Acts"].map((chip, idx) => (
-                        <span
-                          key={idx}
-                          className={`text-[10px] font-mono px-2 py-0.5 rounded border ${crimStyle.chip}`}
-                        >
-                          {chip}
-                        </span>
-                      ))}
+                    <div className="space-y-3">
+                      <div className={`h-11 w-11 rounded-xl border flex items-center justify-center group-hover:scale-105 transition-transform ${crimStyle.iconBox}`}>
+                        <BookOpen className="h-5 w-5" />
+                      </div>
+                      <h3 className="max-w-[18rem] font-serif text-xl md:text-2xl font-bold leading-tight text-white transition-colors">
+                        Criminal Law
+                      </h3>
+                      <p className="text-xs md:text-sm text-neutral-200 leading-relaxed font-light line-clamp-3">
+                        Core Criminal Codes (BNS 2023, BNSS 2023, BSA 2023, IPC, CrPC, IEA) and Special Acts (POCSO, NDPS, SC/ST, JJ, IT, PMLA, Arms).
+                      </p>
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {["BNS 2023", "BNSS 2023", "BSA 2023", "+10 Acts"].map((chip, idx) => (
+                          <span key={idx} className={`text-[10px] font-mono px-2 py-0.5 rounded border ${crimStyle.chip}`}>
+                            {chip}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </div>
 

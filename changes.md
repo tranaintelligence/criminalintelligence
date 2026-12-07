@@ -1509,3 +1509,10 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - Folder cover colors continue to come from `FOLDER_ACCENT_STYLES`; the ribbon follows each folder's accent automatically.
+## [2026-12-07] - Matched Criminal Law Folder Typography
+
+### Changes
+- Matched the Criminal Law folder card title, description typography, and content layout to the other Law Library folder cards.
+
+### Considerations
+- Criminal Law still presents its 13 statutes and existing source details; only the folder card presentation changed.
