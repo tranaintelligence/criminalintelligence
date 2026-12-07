@@ -1,3 +1,12 @@
+## [2026-12-08] - Extended Law Student Background to Network and Profile
+
+### Changes
+- Applied the law-school overview backdrop to the student Professional Network and Student Scholar Profile pages.
+- Kept the backdrop inside an isolated layer behind each page's existing content.
+
+### Considerations
+- This uses the shared `overview` scene; keep the lawyer network and other profile pages unchanged unless they are explicitly requested.
+
 ## [2026-12-08] - Added a Law Student Overview Backdrop
 
 ### Changes

@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useUserRole, StudentProfile } from "@/lib/user-role";
+import { StudentWorkspaceBackdrop } from "@/components/StudentWorkspaceBackdrop";
 
 export const Route = createFileRoute("/_authenticated/student/profile")({
   head: () => ({
@@ -159,7 +160,9 @@ function StudentProfilePage() {
   }
 
   return (
-    <div className="space-y-8 max-w-4xl mx-auto">
+    <div className="relative isolate min-h-screen">
+      <StudentWorkspaceBackdrop scene="overview" />
+      <div className="relative z-10 space-y-8 max-w-4xl mx-auto">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-6">
         <div>
@@ -589,6 +592,7 @@ function StudentProfilePage() {
             </p>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

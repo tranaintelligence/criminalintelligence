@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useUserRole } from "@/lib/user-role";
 import { ProfessionalNetworkView } from "@/components/ProfessionalNetworkView";
+import { StudentWorkspaceBackdrop } from "@/components/StudentWorkspaceBackdrop";
 
 export const Route = createFileRoute("/_authenticated/student/network")({
   head: () => ({
@@ -27,6 +28,13 @@ function StudentNetworkPage() {
     city: studentProfile?.city || "New Delhi",
   };
 
-  return <ProfessionalNetworkView currentUser={currentUser} baseRoute="/student" />;
+  return (
+    <div className="relative isolate min-h-screen">
+      <StudentWorkspaceBackdrop scene="overview" />
+      <div className="relative z-10">
+        <ProfessionalNetworkView currentUser={currentUser} baseRoute="/student" />
+      </div>
+    </div>
+  );
 }
 
