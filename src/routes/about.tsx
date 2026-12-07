@@ -59,14 +59,14 @@ interface Founder {
 const FOUNDERS: Founder[] = [
   {
     name: "Swastik Mishra",
-    role: "Founder & Chief Executive Officer (CEO)",
+    role: "Founder & Managing Partner",
     domain: "Strategy, Product Architecture & Technology",
     location: "New Delhi",
     initials: "SM",
-    badge: "Architect & CEO",
+    badge: "Managing Partner",
     image: "/founders/swastik-mishra.jpg",
     summary:
-      "Swastik is the original architect of TRANA. Recognizing that the law needed a technological bridge to truly serve the people, he conceptualized the platform and built its core vision. As CEO, Swastik leads the overarching strategy, product architecture, and technological direction of the company.",
+      "Swastik is the original architect of TRANA. Recognizing that the law needed a technological bridge to truly serve the people, he conceptualized the platform and built its core vision. As Managing Partner, Swastik leads the overarching strategy, product architecture, and technological direction of the company.",
     beyondBoardroom: {
       description:
         "Hailing from Delhi, Swastik grew up watching his father practice as an advocate, which instilled a deep passion for the law and a lifelong drive to help people. Outside the legal tech world, he is a multifaceted achiever. An avid cricketer and a Taekwondo black belt, he brings a highly disciplined and competitive energy to TRANA. A fitness enthusiast with a love for cars, music, and travel, Swastik approaches both life and business with relentless momentum.",
@@ -80,11 +80,11 @@ const FOUNDERS: Founder[] = [
   },
   {
     name: "Soumil Krishn Sharma",
-    role: "Cofounder (Finance & Operations)",
+    role: "Founder & Managing Partner",
     domain: "Finance, Compliance & Operational Backbone",
     location: "Faridabad",
     initials: "SS",
-    badge: "Finance & Operations",
+    badge: "Managing Partner",
     summary:
       "Realizing the massive operational scope of democratizing Indian law, Swastik was soon joined by Soumil. Soumil stepped in to engineer the financial, structural, and operational backbone of the venture. He ensures that TRANA runs as a sustainable, compliant, and highly efficient organization. While his domain is finance and structure, his deep legal acumen heavily influences the platform's strategic development.",
     beyondBoardroom: {
@@ -101,11 +101,11 @@ const FOUNDERS: Founder[] = [
   },
   {
     name: "Aditya Amist",
-    role: "Cofounder (Marketing & Public Relations)",
+    role: "Founder & Managing Partner",
     domain: "Brand Voice, Public Relations & Platform Outreach",
     location: "Noida",
     initials: "AA",
-    badge: "Marketing & PR",
+    badge: "Managing Partner",
     summary:
       "The core leadership trio was completed when Aditya came on board to ensure TRANA’s tools actually reach the people who need them. Spearheading marketing, public relations, and platform outreach, Aditya is the voice of TRANA. He is responsible for translating the platform's complex capabilities into a brand that everyday Indian citizens can trust, understand, and turn to in times of crisis.",
     beyondBoardroom: {

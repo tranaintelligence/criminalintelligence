@@ -1,5 +1,14 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-07] - Standardized Founder Titles on the About Page
+
+### Changes
+- Updated all three founder cards in `src/routes/about.tsx` to use the title **Founder & Managing Partner** and the **Managing Partner** badge.
+- Removed the CEO title from Swastik's profile and updated his summary to say Managing Partner.
+
+### Considerations
+- Keep the managing partner title consistent across all three founders if the About page profiles are edited later.
+
 ## [2026-12-05] - Per-Topic Act Resolution Across AI Chat, Study MCQs/Concepts, and API Fallback Sanitizers
 
 ### Changes
