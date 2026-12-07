@@ -1532,3 +1532,10 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - The backdrop remains decorative and non-interactive; page content and layout are unchanged.
+## [2026-12-07] - Strengthened Full-Screen Library Backdrop
+
+### Changes
+- Increased the visibility of the full-screen bookshelf background so the wood shelves and book spines read clearly across the page.
+
+### Considerations
+- This changes only the decorative background layer; library content and layout remain unchanged.
