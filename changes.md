@@ -1,5 +1,17 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-07] - Refined Student Study Centre for Desktop and Mobile
+
+### Changes
+- Added a prominent continue-studying card that resumes the most recently practiced domain, or guides a new student into the first subject.
+- Simplified the subject directory cards with quieter surfaces, tighter spacing, readable mobile chips, visible quiz progress, and consistent focus states.
+- Improved small-screen layout with larger touch targets, stacked actions, horizontally scrollable filters and compact study navigation labels.
+- Collapsed the source authority list behind a labeled, accessible disclosure control to keep study content in view on phones.
+
+### Considerations
+- Continue-study destination is derived from the existing per-domain quiz progress timestamp; it does not create additional user data.
+- Preserve the short mobile labels if study tabs are renamed, and keep the horizontal controls keyboard accessible.
+
 ## [2026-12-07] - Corrected Student Workspace Source Destinations
 
 ### Changes

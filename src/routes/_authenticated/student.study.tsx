@@ -269,6 +269,7 @@ function StudentStudyPage() {
   const [selectedGroupFilter, setSelectedGroupFilter] = useState<
     "all" | LawDomainGroup
   >("all");
+  const [sourcesExpanded, setSourcesExpanded] = useState(false);
   const [domainProgress, setDomainProgress] = useState<
     Record<string, DomainProgressEntry>
   >({});
@@ -705,22 +706,34 @@ function StudentStudyPage() {
   // ══════════════════════════════════════════════════════════════════════════
   if (!activeDomainId || !activeDomainMeta) {
     const practicedCount = Object.keys(domainProgress).length;
+    const lastPracticedDomain = Object.entries(domainProgress)
+      .sort(
+        ([, a], [, b]) =>
+          new Date(b.lastPracticedAt).getTime() -
+          new Date(a.lastPracticedAt).getTime()
+      )
+      .map(([domainId]) => domains.find((domain) => domain.id === domainId))
+      .find((domain): domain is LawDomainMeta => Boolean(domain));
+    const continueDomain = lastPracticedDomain || domains[0];
+    const continueProgress = continueDomain
+      ? domainProgress[continueDomain.id]
+      : undefined;
 
     return (
-      <div className="space-y-8 max-w-7xl mx-auto pb-16">
+      <div className="space-y-6 md:space-y-8 max-w-7xl mx-auto pb-12 md:pb-16">
         <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none">
           <div className="absolute top-12 left-1/4 w-[520px] h-[300px] bg-emerald-900/[0.08] blur-[150px] rounded-full" />
           <div className="absolute top-36 right-12 w-[480px] h-[280px] bg-purple-900/[0.12] blur-[150px] rounded-full" />
         </div>
 
         {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-white/10 pb-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 md:gap-5 border-b border-white/10 pb-5 md:pb-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="h-9 w-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.25)]">
                 <GraduationCap className="h-5 w-5" />
               </div>
-              <h1 className="font-display text-2xl md:text-4xl font-semibold text-white tracking-wide">
+              <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-semibold text-white tracking-wide">
                 Study Centre
               </h1>
               <span className="text-[10px] font-mono px-3 py-1 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/40 uppercase tracking-wider font-bold">
@@ -732,22 +745,22 @@ function StudentStudyPage() {
                 </span>
               )}
             </div>
-            <p className="text-xs md:text-sm text-neutral-300 max-w-3xl leading-relaxed font-light">
+            <p className="text-xs sm:text-sm text-neutral-300 max-w-3xl leading-relaxed font-light">
               Select any legal discipline below to practice interactive MCQ quizzes, check statutory element checklists, solve multi-scenario moot problems, explore expanded Supreme Court precedents, and review active-recall revision guides with official statutory sources.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex items-stretch sm:items-center gap-2.5 shrink-0">
             <Link
               to="/student/library"
-              className="apple-glass-pill px-4 py-2 text-xs text-amber-200 hover:text-white border-amber-500/30 flex items-center gap-2 shadow-lg"
+              className="apple-glass-pill min-h-11 px-3.5 sm:px-4 py-2 text-xs text-amber-200 hover:text-white border-amber-500/30 flex items-center justify-center sm:justify-start gap-2"
             >
               <BookOpen className="h-3.5 w-3.5 text-amber-400" />
               <span>Multi-Domain Law Library</span>
             </Link>
             <Link
               to="/student/simulator"
-              className="apple-glass-pill px-4 py-2 text-xs text-purple-200 hover:text-white border-purple-500/30 flex items-center gap-2 shadow-lg"
+              className="apple-glass-pill min-h-11 px-3.5 sm:px-4 py-2 text-xs text-purple-200 hover:text-white border-purple-500/30 flex items-center justify-center sm:justify-start gap-2"
             >
               <Gavel className="h-3.5 w-3.5 text-purple-400" />
               <span>Courtroom Simulator</span>
@@ -755,8 +768,41 @@ function StudentStudyPage() {
           </div>
         </div>
 
+        {continueDomain && (
+          <button
+            type="button"
+            onClick={() => openDomain(continueDomain.id)}
+            className="group w-full rounded-2xl border border-emerald-300/20 bg-gradient-to-r from-emerald-950/55 via-[#111a19] to-[#14131b] p-4 sm:p-5 text-left transition-colors hover:border-emerald-300/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70"
+          >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-3.5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-300/20 bg-emerald-300/10 text-emerald-200">
+                  <BookOpen className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-mono uppercase tracking-[0.16em] text-emerald-200/75">
+                    {lastPracticedDomain ? "Continue studying" : "Start your first session"}
+                  </p>
+                  <h2 className="mt-1 truncate text-base sm:text-lg font-semibold text-white">
+                    {continueDomain.title}
+                  </h2>
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-neutral-300">
+                    {continueProgress
+                      ? `Best score ${continueProgress.bestScore} of ${continueProgress.totalQuestions}. Jump back into this subject.`
+                      : continueDomain.tagline}
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 py-2 text-xs font-semibold text-[#08110f] transition-colors group-hover:bg-emerald-200 sm:w-auto">
+                {lastPracticedDomain ? "Continue" : "Start studying"}
+                <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </div>
+          </button>
+        )}
+
         {/* Search & Group Filter Toolbar */}
-        <div className="apple-glass-card p-4 md:p-5 rounded-3xl border-white/10 space-y-4">
+        <div className="apple-glass-card p-3.5 sm:p-4 md:p-5 rounded-2xl sm:rounded-3xl border-white/10 space-y-3.5 md:space-y-4">
           <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
             <div className="relative flex-1">
               <Search className="h-4 w-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -765,7 +811,7 @@ function StudentStudyPage() {
                 value={directorySearch}
                 onChange={(e) => setDirectorySearch(e.target.value)}
                 placeholder="Search across all 16 law domains, statutes, or doctrines (e.g. Constitution, DPDP, RERA, IBC, GST, Tribunals)..."
-                className="w-full apple-glass-input pl-10 pr-4 py-2.5 text-xs md:text-sm text-white placeholder-neutral-500 rounded-2xl border-white/15"
+                className="w-full min-h-11 apple-glass-input pl-10 pr-4 py-2.5 text-xs sm:text-sm text-white placeholder-neutral-500 rounded-xl sm:rounded-2xl border-white/15"
               />
             </div>
             {directorySearch && (
@@ -779,7 +825,7 @@ function StudentStudyPage() {
             )}
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+          <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {[
               { id: "all", label: `All ${domains.length} Domains` },
               ...DOMAIN_GROUP_META.map((g) => ({ id: g.id, label: g.label })),
@@ -792,8 +838,8 @@ function StudentStudyPage() {
                   onClick={() =>
                     setSelectedGroupFilter(pill.id as "all" | LawDomainGroup)
                   }
-                  className={`px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap transition-all cursor-pointer ${active
-                    ? "bg-purple-600/40 text-purple-100 border border-purple-400/60 shadow-[0_0_14px_rgba(168,85,247,0.25)]"
+                  className={`min-h-10 px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap transition-colors cursor-pointer ${active
+                    ? "bg-purple-500/20 text-purple-100 border border-purple-300/40"
                     : "text-neutral-400 hover:text-white bg-white/[0.03] hover:bg-white/[0.07] border border-white/10"
                     }`}
                 >
@@ -804,7 +850,7 @@ function StudentStudyPage() {
           </div>
 
           {/* Interactive Subject Story & Active Recall Callout Strip */}
-          <div className="rounded-2xl bg-gradient-to-r from-purple-950/55 via-fuchsia-950/35 to-indigo-950/55 border border-purple-400/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="rounded-2xl bg-purple-950/25 border border-purple-300/20 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start sm:items-center gap-3">
               <div className="h-9 w-9 rounded-xl bg-fuchsia-500/20 border border-fuchsia-400/40 flex items-center justify-center text-fuchsia-300 shrink-0">
                 <Clapperboard className="h-4 w-4" />
@@ -829,7 +875,7 @@ function StudentStudyPage() {
                   search: { domain: "criminal-law", tab: "stories" },
                 })
               }
-              className="rounded-full bg-white text-black hover:bg-neutral-200 px-4 py-2 text-xs font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer self-start sm:self-auto"
+              className="min-h-11 rounded-xl bg-white text-black hover:bg-neutral-200 px-4 py-2 text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer w-full sm:w-auto self-stretch sm:self-auto"
             >
               <Brain className="h-3.5 w-3.5" />
               <span>Start Story Mode</span>
@@ -840,7 +886,7 @@ function StudentStudyPage() {
 
         {/* Grouped Domain Grid */}
         {filteredGroups.length > 0 ? (
-          <div className="space-y-10">
+          <div className="space-y-8 md:space-y-10">
             {filteredGroups.map((group) => (
               <section key={group.id} className="space-y-4">
                 <div className="border-b border-white/[0.08] pb-2.5 flex flex-col sm:flex-row sm:items-end justify-between gap-1">
@@ -858,7 +904,7 @@ function StudentStudyPage() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5">
                   {group.items.map((dom) => {
                     const style =
                       ACCENT_STYLES[dom.accent] || ACCENT_STYLES.purple;
@@ -870,57 +916,78 @@ function StudentStudyPage() {
                         key={dom.id}
                         type="button"
                         onClick={() => openDomain(dom.id)}
-                        className={`text-left group rounded-3xl border p-6 flex flex-col justify-between transition-all duration-300 shadow-[0_12px_30px_rgba(0,0,0,0.75)] hover:-translate-y-1 relative overflow-hidden cursor-pointer ${style.card}`}
+                        className="text-left group min-h-[17rem] rounded-2xl border border-white/10 bg-[#111218]/95 p-4 sm:p-5 flex flex-col justify-between transition-all duration-200 shadow-[0_8px_24px_rgba(0,0,0,0.35)] hover:border-white/20 hover:bg-[#151720] hover:-translate-y-0.5 relative overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300/70"
                       >
                         <div
-                          className={`absolute top-0 left-0 right-0 h-1 opacity-75 group-hover:opacity-100 transition-opacity ${style.topBar}`}
+                          className={`absolute top-0 left-0 right-0 h-0.5 opacity-65 group-hover:opacity-100 transition-opacity ${style.topBar}`}
                         />
 
                         <div className="space-y-3.5 w-full">
                           <div className="flex items-center justify-between gap-2">
                             <div
-                              className={`h-11 w-11 rounded-2xl border flex items-center justify-center group-hover:scale-110 transition-transform ${style.iconBox}`}
+                              className={`h-10 w-10 rounded-xl border flex items-center justify-center ${style.iconBox}`}
                             >
                               <Icon className="h-5 w-5" />
                             </div>
-                            <div className="flex items-center gap-1.5">
-                              {prog && (
-                                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 font-bold">
-                                  Best {prog.bestScore}/{prog.totalQuestions}
-                                </span>
-                              )}
+                            <div className="flex min-w-0 items-center gap-1.5">
                               <span
-                                className={`text-[10px] font-mono px-2.5 py-1 rounded-full border font-bold tracking-wider ${style.badge}`}
+                                className={`text-[9px] sm:text-[10px] font-mono px-2 py-1 rounded-full border font-bold tracking-wide ${style.badge}`}
                               >
-                                {dom.mcq_count || 3}+ MCQs • 3+ Cases
+                                {dom.mcq_count || 3}+ MCQs · 3+ Cases
                               </span>
                             </div>
                           </div>
 
-                          <h3 className="font-serif text-lg md:text-xl font-bold text-white leading-snug">
+                          <h3 className="font-serif text-lg md:text-xl font-bold text-white leading-snug mt-3">
                             {dom.title}
                           </h3>
 
-                          <p className="text-xs text-neutral-300 leading-relaxed font-light">
+                          <p className="text-xs text-neutral-300 leading-relaxed font-light mt-2 line-clamp-3">
                             {dom.tagline}
                           </p>
 
-                          <div className="flex flex-wrap gap-1.5 pt-1">
-                            {dom.statutes.slice(0, 4).map((st, idx) => (
+                          <div className="flex flex-wrap gap-1.5 pt-3">
+                            {dom.statutes.slice(0, 3).map((st, idx) => (
                               <span
                                 key={idx}
-                                className={`text-[10px] font-mono px-2 py-0.5 rounded-md border ${style.chip}`}
+                                className={`text-[9px] sm:text-[10px] font-mono px-2 py-1 rounded-lg border ${style.chip}`}
                               >
                                 {st}
                               </span>
                             ))}
                           </div>
+
+                          {prog && (
+                            <div className="pt-2">
+                              <div className="mb-1.5 flex items-center justify-between gap-2 text-[10px] font-mono text-neutral-400">
+                                <span>Best quiz score</span>
+                                <span className="text-emerald-200">
+                                  {prog.bestScore}/{prog.totalQuestions}
+                                </span>
+                              </div>
+                              <div
+                                role="progressbar"
+                                aria-label={`${dom.title} best quiz score`}
+                                aria-valuemin={0}
+                                aria-valuemax={prog.totalQuestions}
+                                aria-valuenow={prog.bestScore}
+                                className="h-1.5 overflow-hidden rounded-full bg-white/10"
+                              >
+                                <div
+                                  className="h-full rounded-full bg-emerald-400/80"
+                                  style={{
+                                    width: `${prog.totalQuestions > 0 ? Math.min(100, (prog.bestScore / prog.totalQuestions) * 100) : 0}%`,
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          )}
                         </div>
 
                         <div
-                          className={`mt-5 pt-3.5 border-t border-white/10 flex items-center justify-between text-xs font-mono font-bold w-full ${style.actionText}`}
+                          className={`mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-mono font-bold w-full ${style.actionText}`}
                         >
-                          <span>Enter {dom.short_label} Study</span>
+                          <span className="truncate">Open {dom.short_label}</span>
                           <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                         </div>
                       </button>
@@ -1033,40 +1100,55 @@ function StudentStudyPage() {
 
         {/* Authoritative Sources Attribution Strip */}
         {domainSources.length > 0 && (
-          <div className="rounded-2xl bg-black/45 border border-white/10 p-3 px-4 flex flex-wrap items-center gap-2.5 text-xs">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-300 font-bold flex items-center gap-1.5 shrink-0">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-              <span>Authoritative Sources Indexed:</span>
-            </span>
-            <div className="flex flex-wrap items-center gap-2">
-              {domainSources.map((src, sIdx) => (
-                <a
-                  key={sIdx}
-                  href={src.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-emerald-950/40 border border-white/15 hover:border-emerald-400/50 text-[11px] font-mono text-neutral-200 hover:text-emerald-200 transition-colors"
-                >
-                  <span>{src.label}</span>
-                  <ExternalLink className="h-2.5 w-2.5 text-emerald-400" />
-                </a>
-              ))}
-            </div>
+          <div className="rounded-2xl bg-black/30 border border-white/10 p-2.5 sm:p-3 text-xs">
+            <button
+              type="button"
+              onClick={() => setSourcesExpanded((expanded) => !expanded)}
+              aria-expanded={sourcesExpanded}
+              className="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl px-2 text-left hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60"
+            >
+              <span className="min-w-0 flex items-center gap-2 text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-wider text-emerald-200">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
+                <span className="truncate">Sources and authorities</span>
+                <span className="shrink-0 rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] text-neutral-300">
+                  {domainSources.length}
+                </span>
+              </span>
+              <ChevronDown className={`h-4 w-4 shrink-0 text-neutral-400 transition-transform ${sourcesExpanded ? "rotate-180" : ""}`} />
+            </button>
+            {sourcesExpanded && (
+              <div className="flex flex-wrap gap-2 px-2 pb-2 pt-2">
+                {domainSources.map((src, sIdx) => (
+                  <a
+                    key={sIdx}
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[10px] sm:text-[11px] font-mono text-neutral-200 transition-colors hover:border-emerald-400/40 hover:bg-emerald-950/30 hover:text-emerald-100 sm:max-w-sm"
+                  >
+                    <span className="min-w-0 truncate">{src.label}</span>
+                    <ExternalLink className="h-3 w-3 shrink-0 text-emerald-400" />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
 
       {/* 5 Interactive Tab Navigation */}
-      <div className="flex items-center gap-2 border-b border-white/10 overflow-x-auto pb-1 text-xs">
+      <div role="group" aria-label={`${activeDomainMeta.title} study sections`} className="-mx-4 grid grid-cols-2 gap-1.5 border-b border-white/10 px-4 pb-2 text-xs sm:mx-0 sm:flex sm:items-center sm:gap-2 sm:overflow-x-auto sm:px-0 sm:[scrollbar-width:none] sm:[&::-webkit-scrollbar]:hidden">
         {[
           {
             id: "stories",
             label: "Animated Story & Recall (4 Ch.)",
+            compactLabel: "Stories",
             icon: Clapperboard,
           },
           {
             id: "mcq",
             label: `MCQ Practice Quiz (${allMcqs.length})`,
+            compactLabel: `Quiz (${allMcqs.length})`,
             icon: CheckCircle2,
           },
           {
@@ -1074,16 +1156,19 @@ function StudentStudyPage() {
             label: isCriminal
               ? "Bare Act Explainer"
               : "Provision & Doctrine Explainer",
+            compactLabel: "Explainer",
             icon: Sparkles,
           },
           {
             id: "daily_question",
             label: `Practice Factum Problem (${dailyQuestions.length || 1})`,
+            compactLabel: "Practice",
             icon: Clock,
           },
           {
             id: "judgment_of_day",
             label: `Landmark Judgments (${judgmentsList.length || 1})`,
+            compactLabel: "Cases",
             icon: Landmark,
           },
           {
@@ -1092,6 +1177,7 @@ function StudentStudyPage() {
               activeDomainId === "law-structures"
                 ? "Law Structures & Guides"
                 : "Exam Revision Guides",
+            compactLabel: "Revision",
             icon: Layers,
           },
         ].map((tab) => {
@@ -1102,16 +1188,18 @@ function StudentStudyPage() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as StudyTab)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-2xl font-medium transition-all whitespace-nowrap cursor-pointer ${active
-                ? "text-purple-100 border-b-2 border-purple-400 bg-purple-950/30 font-semibold shadow-[0_0_18px_rgba(168,85,247,0.2)]"
-                : "text-neutral-400 hover:text-white hover:bg-white/[0.04]"
+              aria-pressed={active}
+              className={`flex min-h-11 w-full items-center justify-start gap-2 rounded-xl border px-3 sm:w-auto sm:shrink-0 sm:justify-center sm:px-4 py-2 font-medium transition-colors whitespace-nowrap cursor-pointer ${active
+                ? "text-purple-100 border-purple-300/40 bg-purple-500/15 font-semibold"
+                : "text-neutral-400 border-transparent hover:text-white hover:bg-white/[0.04]"
                 }`}
             >
               <Icon
                 className={`h-3.5 w-3.5 ${active ? "text-purple-300" : "text-neutral-400"
                   }`}
               />
-              <span>{tab.label}</span>
+              <span className="sm:hidden">{tab.compactLabel}</span>
+              <span className="hidden sm:inline">{tab.label}</span>
             </button>
           );
         })}
