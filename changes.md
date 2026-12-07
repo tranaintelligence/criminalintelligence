@@ -5,7 +5,7 @@
 - Kept the existing dark workspace, purple and gold colors, and foreground dashboard cards intact.
 
 ### Considerations
-- Keep overview artwork below the dashboard content and faint enough to support text contrast. The shared `study`, `research`, and other backdrop scenes remain unchanged.
+- The overview root now isolates the negative-z background so it stays visible above the app shell, and the overview line art uses stronger opacity than the shared workspace scenes. Keep content cards above it for readable contrast.
 
 ## [2026-12-08] - Open Exact Draft Sources and Limit Criminal Fields
 

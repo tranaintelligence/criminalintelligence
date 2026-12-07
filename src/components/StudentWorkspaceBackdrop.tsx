@@ -43,10 +43,10 @@ export function StudentWorkspaceBackdrop({ scene }: { scene: BackdropScene }) {
         viewBox="0 0 1440 900"
         preserveAspectRatio="xMidYMid slice"
         className="absolute inset-0 h-full w-full"
-        style={{ opacity: scene === "overview" ? 0.16 : 0.2 }}
+        style={{ opacity: scene === "overview" ? 0.34 : 0.2 }}
       >
         {scene === "overview" && (
-          <g fill="none" stroke={colors.stroke} strokeWidth="2" opacity="0.7">
+          <g fill="none" stroke={colors.stroke} strokeWidth="2.5" opacity="0.82">
             {/* Law school facade kept low and wide behind the dashboard cards. */}
             <path d="M430 565 720 430l290 135H430zM465 578h510M480 815h480M448 840h544" />
             <path d="M515 590v210m82-210v210m82-210v210m82-210v210m82-210v210m82-210v210" />

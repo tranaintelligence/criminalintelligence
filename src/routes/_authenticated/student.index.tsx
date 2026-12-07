@@ -95,7 +95,7 @@ function StudentOverviewPage() {
   const city = studentProfile?.city;
 
   return (
-    <div className="space-y-10 md:space-y-12 max-w-7xl mx-auto pb-12">
+    <div className="relative isolate space-y-10 md:space-y-12 max-w-7xl mx-auto pb-12">
       <StudentWorkspaceBackdrop scene="overview" />
 
       {/* Live Procedural Webinars & Mass Announcements */}
