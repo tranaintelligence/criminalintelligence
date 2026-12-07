@@ -1,5 +1,15 @@
 # Changelog & Architecture Notes for Future Agents
 
+## [2026-12-07] - Corrected Student Workspace Source Destinations
+
+### Changes
+- Updated `src/lib/student-study-domains.ts` so API-provided source URLs are no longer accepted for study-domain attributions, MCQs, concepts, practice questions, and revision guides just because they are non-generic. The displayed link and label now resolve from the item’s Act/topic and the curated client map.
+- Re-resolved Legal Library volume links from each volume’s full and short title in both API and offline paths. Added an explicit Cinematograph Act match so media volumes do not inherit a Contempt Act destination.
+- Corrected the Shreya Singhal source ID from `110813504` to `110813550` in the student fallback source list and backend enrichment map.
+
+### Considerations
+- New Acts or treaties used by student content need an entry in `TOPIC_SOURCE_RULES` and the corresponding curated domain source list. Keep the visible source label and URL paired in both the TypeScript fallback and backend enrichment data.
+
 ## [2026-12-07] - Standardized Founder Titles on the About Page
 
 ### Changes

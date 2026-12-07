@@ -77,7 +77,7 @@ DOMAIN_SOURCES_MAP: Dict[str, List[Dict[str, str]]] = {
     "media-entertainment": [
         {"label": "India Code — Cinematograph Act, 1952", "url": "https://www.indiacode.nic.in/handle/123456789/1553"},
         {"label": "India Code — Contempt of Courts Act, 1971", "url": "https://www.indiacode.nic.in/handle/123456789/1628"},
-        {"label": "Shreya Singhal v. Union of India ((2015) 5 SCC 1) — Online Speech", "url": "https://indiankanoon.org/doc/110813504/"},
+        {"label": "Shreya Singhal v. Union of India ((2015) 5 SCC 1) — Online Speech", "url": "https://indiankanoon.org/doc/110813550/"},
     ],
     "health-medical": [
         {"label": "India Code — Mental Healthcare Act, 2017", "url": "https://www.indiacode.nic.in/handle/123456789/2249"},

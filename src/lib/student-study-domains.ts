@@ -80,6 +80,7 @@ export interface LibraryVolume {
   year: number;
   status: string;
   official_url: string;
+  source_label?: string;
   summary: string;
   key_provisions: LibraryVolumeProvision[];
 }
@@ -163,27 +164,27 @@ export const DOMAIN_GROUP_META: Array<{
   label: string;
   subtitle: string;
 }> = [
-  {
-    id: "core_public",
-    label: "Core Public, Procedural & Structural Law",
-    subtitle: "Penal codes, constitutionalism, civil remedies, administrative control, jurisprudence, and judicial/ADR hierarchy.",
-  },
-  {
-    id: "personal_work",
-    label: "Personal, Property & Workplace Law",
-    subtitle: "Matrimonial and succession law, real estate & RERA conveyancing, labour codes, and workplace safeguards.",
-  },
-  {
-    id: "commercial_fiscal",
-    label: "Commercial, Fiscal & Intellectual Property Law",
-    subtitle: "Patents, trademarks & copyright, direct/GST taxation, insolvency (IBC), banking, and secured recovery.",
-  },
-  {
-    id: "tech_global",
-    label: "Technology, Media, Health & International Law",
-    subtitle: "Digital privacy (DPDP Act), media & defamation, medical ethics/negligence, and public international law.",
-  },
-];
+    {
+      id: "core_public",
+      label: "Core Public, Procedural & Structural Law",
+      subtitle: "Penal codes, constitutionalism, civil remedies, administrative control, jurisprudence, and judicial/ADR hierarchy.",
+    },
+    {
+      id: "personal_work",
+      label: "Personal, Property & Workplace Law",
+      subtitle: "Matrimonial and succession law, real estate & RERA conveyancing, labour codes, and workplace safeguards.",
+    },
+    {
+      id: "commercial_fiscal",
+      label: "Commercial, Fiscal & Intellectual Property Law",
+      subtitle: "Patents, trademarks & copyright, direct/GST taxation, insolvency (IBC), banking, and secured recovery.",
+    },
+    {
+      id: "tech_global",
+      label: "Technology, Media, Health & International Law",
+      subtitle: "Digital privacy (DPDP Act), media & defamation, medical ethics/negligence, and public international law.",
+    },
+  ];
 
 export const STUDY_DOMAINS: LawDomainMeta[] = [
   {
@@ -696,7 +697,7 @@ export const DOMAIN_SOURCES_FALLBACK: Record<LawDomainId, DomainSourceRef[]> = {
   "media-entertainment": [
     { label: "India Code — Cinematograph Act, 1952", url: "https://www.indiacode.nic.in/handle/123456789/1553" },
     { label: "India Code — Contempt of Courts Act, 1971", url: "https://www.indiacode.nic.in/handle/123456789/1628" },
-    { label: "Shreya Singhal v. Union of India ((2015) 5 SCC 1) — Online Speech", url: "https://indiankanoon.org/doc/110813504/" },
+    { label: "Shreya Singhal v. Union of India ((2015) 5 SCC 1) — Online Speech", url: "https://indiankanoon.org/doc/110813550/" },
   ],
   "health-medical": [
     { label: "India Code — Mental Healthcare Act, 2017", url: "https://www.indiacode.nic.in/handle/123456789/2249" },
@@ -1085,7 +1086,7 @@ export function toggleRevisionMastered(
   if (typeof window !== "undefined") {
     try {
       localStorage.setItem(STORAGE_REVISION_MASTERED_KEY, JSON.stringify(updated));
-    } catch {}
+    } catch { }
   }
   return updated;
 }
@@ -1098,21 +1099,20 @@ export async function fetchLibraryDomainFolders(): Promise<LibraryDomainFolder[]
       if (Array.isArray(data.folders) && data.folders.length >= 10) {
         return (data.folders as LibraryDomainFolder[]).map((folder) => {
           const seedFolder = SEED_LIBRARY_DOMAIN_FOLDERS.find((f) => f.domain_id === folder.domain_id);
-          const safeFolderSrc =
-            isGenericRootUrl(folder.source_url) && seedFolder
-              ? { label: seedFolder.source_label, url: seedFolder.source_url }
-              : { label: folder.source_label, url: folder.source_url };
+          const safeFolderSrc = seedFolder
+            ? { label: seedFolder.source_label, url: seedFolder.source_url }
+            : { label: folder.source_label, url: folder.source_url };
           return {
             ...folder,
             source_label: safeFolderSrc.label,
             source_url: safeFolderSrc.url,
             volumes: (folder.volumes || []).map((vol) => {
-              if (!isGenericRootUrl(vol.official_url)) return vol;
               const resolved = resolveTopicSource(
                 `${vol.full_name} ${vol.short_name}`,
-                folder.domain_id
+                folder.domain_id,
+                DOMAIN_SOURCES_FALLBACK[folder.domain_id]
               );
-              return { ...vol, official_url: resolved.url };
+              return { ...vol, official_url: resolved.url, source_label: resolved.label };
             }),
           };
         });
@@ -1121,7 +1121,17 @@ export async function fetchLibraryDomainFolders(): Promise<LibraryDomainFolder[]
   } catch (err) {
     console.warn("Using offline Legal Library domain folders:", err);
   }
-  return SEED_LIBRARY_DOMAIN_FOLDERS;
+  return SEED_LIBRARY_DOMAIN_FOLDERS.map((folder) => ({
+    ...folder,
+    volumes: folder.volumes.map((vol) => {
+      const resolved = resolveTopicSource(
+        `${vol.full_name} ${vol.short_name}`,
+        folder.domain_id,
+        DOMAIN_SOURCES_FALLBACK[folder.domain_id]
+      );
+      return { ...vol, official_url: resolved.url, source_label: resolved.label };
+    }),
+  }));
 }
 
 const STORAGE_PROGRESS_KEY = "trana_study_domain_progress_v1";
@@ -1154,7 +1164,7 @@ export function recordDomainQuizResult(
   if (typeof window !== "undefined") {
     try {
       localStorage.setItem(STORAGE_PROGRESS_KEY, JSON.stringify(updated));
-    } catch {}
+    } catch { }
   }
   return updated;
 }
@@ -1215,6 +1225,7 @@ const TOPIC_SOURCE_RULES: Array<[string, string, string]> = [
   ["dpdp", "MeitY — DPDP Act, 2023", "https://www.meity.gov.in/content/digital-personal-data-protection-act-2023"],
   ["it act", "India Code — Information Technology Act, 2000", "https://www.indiacode.nic.in/handle/123456789/1999"],
   ["contempt", "India Code — Contempt of Courts Act, 1971", "https://www.indiacode.nic.in/handle/123456789/1628"],
+  ["cinematograph", "India Code — Cinematograph Act, 1952", "https://www.indiacode.nic.in/handle/123456789/1553"],
   ["defamation", "Subramanian Swamy v. Union of India — Defamation", "https://indiankanoon.org/doc/95255479/"],
   ["press freedom", "R. Rajagopal v. State of Tamil Nadu — Press Freedom", "https://indiankanoon.org/doc/501107/"],
   ["broadcast", "India Code — Cinematograph Act, 1952", "https://www.indiacode.nic.in/handle/123456789/1553"],
@@ -1366,8 +1377,8 @@ function buildClientFallbackBundle(domainId: LawDomainId): DomainStudyBundle {
       );
       return {
         ...q,
-        source_label: !isGenericRootUrl(q.source_url) && q.source_label ? q.source_label : qSrc.label,
-        source_url: !isGenericRootUrl(q.source_url) ? q.source_url : qSrc.url,
+        source_label: qSrc.label,
+        source_url: qSrc.url,
       };
     });
     const jList = (
@@ -1506,10 +1517,11 @@ export async function fetchStudyDomains(): Promise<LawDomainMeta[]> {
       if (Array.isArray(data.domains) && data.domains.length >= 16) {
         return (data.domains as LawDomainMeta[]).map((d) => {
           const fallbackSources = DOMAIN_SOURCES_FALLBACK[d.id] || [];
-          const validApiSources = (d.sources || []).filter((s) => !isGenericRootUrl(s.url));
           return {
             ...d,
-            sources: validApiSources.length > 0 ? validApiSources : fallbackSources,
+            // A specific API URL can still point at the wrong Act or case.
+            // Keep each displayed source label paired with the curated URL.
+            sources: fallbackSources,
           };
         });
       }
@@ -1533,37 +1545,33 @@ export async function fetchDomainStudyBundle(
       if (data && data.domain) {
         const raw = data as DomainStudyBundle;
         const fallbackSources = DOMAIN_SOURCES_FALLBACK[domainId] || [];
-        const validSources = (raw.sources || []).filter((s) => !isGenericRootUrl(s.url));
-        const safeSources = validSources.length > 0 ? validSources : fallbackSources;
+        const safeSources = fallbackSources;
         return {
           ...raw,
           domain: { ...raw.domain, sources: safeSources },
           sources: safeSources,
           mcqs: (raw.mcqs || []).map((m) => {
-            if (!isGenericRootUrl(m.source_url)) return m;
             const s = resolveTopicSource(`${m.act} ${m.reference_section} ${m.topic}`, domainId, safeSources);
             return { ...m, source_label: s.label, source_url: s.url };
           }),
           concepts: (raw.concepts || []).map((c) => {
-            if (!isGenericRootUrl(c.source_url)) return c;
             const s = resolveTopicSource(`${c.act_code} ${c.section_number} ${c.heading}`, domainId, safeSources);
             return { ...c, source_label: s.label, source_url: s.url };
           }),
-          daily_question: raw.daily_question && isGenericRootUrl(raw.daily_question.source_url)
+          daily_question: raw.daily_question
             ? {
-                ...raw.daily_question,
-                ...(() => {
-                  const s = resolveTopicSource(
-                    `${raw.daily_question.related_act} ${raw.daily_question.applicable_section} ${raw.daily_question.topic}`,
-                    domainId,
-                    safeSources
-                  );
-                  return { source_label: s.label, source_url: s.url };
-                })(),
-              }
+              ...raw.daily_question,
+              ...(() => {
+                const s = resolveTopicSource(
+                  `${raw.daily_question.related_act} ${raw.daily_question.applicable_section} ${raw.daily_question.topic}`,
+                  domainId,
+                  safeSources
+                );
+                return { source_label: s.label, source_url: s.url };
+              })(),
+            }
             : raw.daily_question,
           daily_questions: (raw.daily_questions || []).map((q) => {
-            if (!isGenericRootUrl(q.source_url)) return q;
             const s = resolveTopicSource(`${q.related_act} ${q.applicable_section} ${q.topic}`, domainId, safeSources);
             return { ...q, source_label: s.label, source_url: s.url };
           }),
@@ -1572,12 +1580,7 @@ export async function fetchDomainStudyBundle(
             const s = resolveTopicSource(`${j.case_name} ${j.linked_sections.join(" ")}`, domainId, safeSources);
             return { ...j, source_label: s.label, source_url: s.url };
           }),
-          revision_guides: (raw.revision_guides || []).map((g) => ({
-            ...g,
-            sources: (g.sources || []).filter((gs) => !isGenericRootUrl(gs.url)).length > 0
-              ? (g.sources || []).filter((gs) => !isGenericRootUrl(gs.url))
-              : safeSources,
-          })),
+          revision_guides: (raw.revision_guides || []).map((g) => ({ ...g, sources: safeSources })),
         };
       }
     }
@@ -1600,7 +1603,6 @@ export async function fetchDomainConceptDetail(
       const data = await res.json();
       if (data?.concept) {
         const c = data.concept as DomainConceptDetail;
-        if (!isGenericRootUrl(c.source_url)) return c;
         const resolved = resolveTopicSource(`${c.act_code} ${c.section_number} ${c.heading}`, domainId, safeSources);
         return { ...c, source_label: resolved.label, source_url: resolved.url };
       }
