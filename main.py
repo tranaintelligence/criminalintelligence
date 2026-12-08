@@ -4399,6 +4399,83 @@ def search_curated_cases(
     return {"query": q, "total": len(results), "results": results[:limit], "coverage": "curated-study-centre"}
 
 
+@app.get("/api/research/bench-analysis", tags=["Academic Research"])
+def get_bench_analysis_cases(user_email: str = Depends(get_current_user_email)):
+    """Return sourced case metadata for a limited descriptive bench-composition explorer."""
+    from legal_sources.study_catalog import STUDY_DOMAINS_META
+
+    cases_by_key = {}
+    for domain in lib_svc.get_study_domains():
+        domain_id = domain.get("id", "")
+        bundle = lib_svc.get_study_domain_bundle(domain_id)
+        if not bundle:
+            continue
+        domain_meta = bundle.get("domain", {})
+        judgments = bundle.get("judgments") or ([bundle["judgment"]] if bundle.get("judgment") else [])
+        for judgment in judgments:
+            case_name = str(judgment.get("case_name", "")).strip()
+            citation = str(judgment.get("citation", "")).strip()
+            if not case_name or not citation or citation == "Landmark Authority":
+                continue
+
+            bench = str(judgment.get("bench", "")).strip()
+            bench_lower = bench.casefold()
+            if "supreme court" in bench_lower:
+                court_category = "supreme-court"
+            elif "high court" in bench_lower:
+                court_category = "high-court"
+            elif "privy council" in bench_lower:
+                court_category = "privy-council"
+            elif "house of lords" in bench_lower:
+                court_category = "house-of-lords"
+            elif "international court of justice" in bench_lower:
+                court_category = "international-court"
+            else:
+                court_category = "not-recorded"
+
+            if "constitution / division bench" in bench_lower:
+                bench_category = "Multiple bench types grouped"
+            elif "constitution bench" in bench_lower:
+                bench_category = "Constitution Bench"
+            elif "single judge" in bench_lower or re.search(r"\b1[- ]judge\b", bench_lower):
+                bench_category = "Single Judge"
+            elif "division bench" in bench_lower or re.search(r"\b2[- ]judge\b", bench_lower):
+                bench_category = "Division Bench"
+            else:
+                size = re.search(r"\b(\d+)[- ]judge\b", bench_lower)
+                bench_category = f"{size.group(1)}-Judge Bench" if size else ("Bench type not specified" if bench else "Not recorded")
+
+            key = f"{case_name.casefold()}|{citation.casefold()}"
+            existing = cases_by_key.get(key)
+            if existing:
+                if domain_id not in existing["domain_ids"]:
+                    existing["domain_ids"].append(domain_id)
+                    existing["domain_titles"].append(domain_meta.get("title", domain_id))
+                continue
+
+            cases_by_key[key] = {
+                "case_name": case_name,
+                "citation": citation,
+                "date": str(judgment.get("date", "")),
+                "court_category": court_category,
+                "bench": bench,
+                "bench_category": bench_category,
+                "domain_ids": [domain_id],
+                "domain_titles": [domain_meta.get("title", domain_id)],
+                "source_label": judgment.get("source_label", ""),
+                "source_url": judgment.get("source_url", ""),
+            }
+
+    cases = list(cases_by_key.values())
+    cases.sort(key=lambda item: (item["case_name"].casefold(), item["citation"].casefold()))
+    return {
+        "total": len(cases),
+        "domains": [{"id": item["id"], "title": item["title"]} for item in STUDY_DOMAINS_META],
+        "cases": cases,
+        "coverage": "curated-study-centre-metadata",
+    }
+
+
 class RatioAnalysisRequest(BaseModel):
     case_name: str
     citation: str = ""

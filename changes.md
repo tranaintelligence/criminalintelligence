@@ -1733,3 +1733,15 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 - This is a curated summary search, not embedding-based retrieval and not a complete Supreme Court / High Court database or citator. Ranking is based on query terms, fields, and selected legal concept aliases.
 - Treatment checking remains limited to reviewed entries for Kharak Singh, M.P. Sharma, and Hamdard Dawakhana; unknown means unreviewed, not good law.
 - Potential additions: connect licensed or official full-text judgments for wider retrieval, add verified paragraph-level citations and later-treatment history, and let lawyers save searches or export a research trail.
+
+## [2026-12-08] - Added Bench Composition Explorer Pilot
+
+### Changes
+- Added an authenticated backend feed that consolidates distinct case metadata from the curated Study Centre, including available coram descriptions, court category, case date, legal field, citation, and source link.
+- Added a Bench Composition Explorer to the lawyers' Case Research page with filters for court, legal field, judge/bench/case text, and recorded bench-category counts.
+- Deduplicated cases that appear under multiple Study Centre fields while retaining their field associations.
+- Clarified that the pilot reports only recorded metadata and does not calculate judge outcomes, predict decisions, or establish trends.
+
+### Considerations
+- The pilot is limited to the current curated case set. Some entries omit named judges or court details, and some summaries combine multiple decisions; source judgments must be checked before using coram information.
+- Reliable outcome analysis requires a wider full-text judgment corpus and verified, consistently coded operative outcomes, case type, panel composition, and date. Raw individual-judge comparisons would be misleading without controlling for case mix and sample size.
