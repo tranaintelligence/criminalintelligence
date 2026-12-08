@@ -7,6 +7,7 @@ const sectionAccents: Record<string, string> = {
   drafter: "#c6ab73",
   citations: "#a99acb",
   research: "#a99acb",
+  library: "#c5a269",
   documents: "#91a7bc",
   network: "#86bbb8",
   profile: "#b3949f",
@@ -20,10 +21,10 @@ export function LawyerWorkspaceBackdrop({ section }: { section: string }) {
       <div
         className="absolute inset-0"
         style={{
-          background: `radial-gradient(ellipse at 82% 8%, ${accent}16, transparent 42%), radial-gradient(ellipse at 8% 92%, ${accent}0a, transparent 38%), linear-gradient(155deg, rgba(8,10,12,.05), rgba(4,5,7,.38))`,
+          background: `radial-gradient(ellipse at 82% 8%, ${accent}24, transparent 42%), radial-gradient(ellipse at 8% 92%, ${accent}16, transparent 38%), linear-gradient(155deg, rgba(8,10,12,.02), rgba(4,5,7,.24))`,
         }}
       />
-      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" style={{ opacity: 0.19 }}>
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" style={{ opacity: 0.25 }}>
         <g fill="none" stroke={accent} strokeWidth="2">
           {/* Quiet courthouse silhouette in the far background. */}
           <path d="m1015 340 205-104 205 104h-410zM1038 354h364M1055 680h330M1034 704h372" />
@@ -40,7 +41,7 @@ export function LawyerWorkspaceBackdrop({ section }: { section: string }) {
           </g>
         </g>
       </svg>
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#07080a]/25" />
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#07080a]/18" />
     </div>
   );
 }

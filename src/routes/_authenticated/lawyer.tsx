@@ -2,7 +2,7 @@ import { createFileRoute, Link, Outlet, useNavigate, useLocation } from "@tansta
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useRef } from "react";
 import { 
-  Menu, X, Scale, FileText, Search, Users, User, 
+  Menu, X, Scale, FileText, Search, Users, User, Library,
   Briefcase, ShieldCheck, ArrowRight, Clock, FolderOpen,
   LogOut, ExternalLink, Sparkles, BookOpen, AlertCircle, Calendar, MessageSquare,
   Award, Building2, MapPin, Phone, Mail, CheckCircle2, GraduationCap,
@@ -73,6 +73,7 @@ const navItems = [
   { to: "/lawyer/drafter", label: "AI Drafter", icon: Sparkles, badge: "In Development" },
   { to: "/lawyer/citations", label: "Citation Finder", icon: BookOpen, badge: "In Development" },
   { to: "/lawyer/research", label: "Case Research", icon: Search, badge: "Planned" },
+  { to: "/lawyer/library", label: "Legal Library", icon: Library },
   { to: "/lawyer/documents", label: "My Documents", icon: FolderOpen },
   { to: "/lawyer/network", label: "Professional Network", icon: Users },
   { to: "/lawyer/profile", label: "My Profile", icon: User },

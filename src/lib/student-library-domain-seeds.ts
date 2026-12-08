@@ -1078,3 +1078,46 @@ export const SEED_LIBRARY_DOMAIN_FOLDERS: LibraryDomainFolder[] = [
     ]
   }
 ];
+
+// Additional field-specific central Acts surfaced by the bare-act coverage audit.
+// These volumes link to official/current texts; key-provision summaries are not
+// fabricated here where the checked-in library does not maintain the full text.
+const ADDITIONAL_FIELD_ACTS: Record<string, Array<{ id: string; short_name: string; full_name: string; year: number; url: string; summary: string }>> = {
+  "administrative-law": [
+    { id: "rti-act-2005", short_name: "RTI Act 2005", full_name: "Right to Information Act, 2005", year: 2005, url: "https://www.indiacode.nic.in/handle/123456789/2065", summary: "Central statute governing access to information held by public authorities, exemptions, appeals, and Information Commissions. Consult current amendments and rules." },
+  ],
+  "law-structures": [
+    { id: "advocates-act-1961", short_name: "Advocates Act 1961", full_name: "Advocates Act, 1961", year: 1961, url: "https://www.indiacode.nic.in/handle/123456789/1631", summary: "Governs State Bar Councils, Bar Council of India, advocate enrolment, right to practise, and disciplinary processes." },
+  ],
+  "ip-law": [
+    { id: "trade-marks-act-1999", short_name: "Trade Marks Act 1999", full_name: "Trade Marks Act, 1999", year: 1999, url: "https://www.indiacode.nic.in/handle/123456789/1993", summary: "Standalone bare-act reference for registration, opposition, infringement, defences, and remedies for trade marks." },
+    { id: "gi-act-1999", short_name: "GI Act 1999", full_name: "Geographical Indications of Goods (Registration and Protection) Act, 1999", year: 1999, url: "https://www.indiacode.nic.in/handle/123456789/1982", summary: "Provides registration and protection for geographical indications and authorised users of goods originating in a territory." },
+    { id: "designs-act-2000", short_name: "Designs Act 2000", full_name: "Designs Act, 2000", year: 2000, url: "https://www.indiacode.nic.in/handle/123456789/1998", summary: "Governs registration and protection of new or original industrial designs applied to articles." },
+  ],
+  "banking-finance-ibc": [
+    { id: "banking-regulation-act-1949", short_name: "Banking Regulation Act 1949", full_name: "Banking Regulation Act, 1949", year: 1949, url: "https://upload.indiacode.nic.in/showfile?actid=AC_CEN_2_11_00002_194910_1517807317779&filename=a1949-10.pdf&type=actfile", summary: "Primary central statute for regulation of banking companies, licensing, operations, and Reserve Bank supervisory powers. The linked consolidated act identifies its as-of date." },
+    { id: "negotiable-instruments-act-1881", short_name: "Negotiable Instruments Act 1881", full_name: "Negotiable Instruments Act, 1881", year: 1881, url: "https://www.indiacode.nic.in/handle/123456789/2187", summary: "Governs promissory notes, bills of exchange, cheques, and statutory consequences including cheque dishonour." },
+    { id: "reserve-bank-india-act-1934", short_name: "RBI Act 1934", full_name: "Reserve Bank of India Act, 1934", year: 1934, url: "https://www.indiacode.nic.in/handle/123456789/2398", summary: "Constitutes the Reserve Bank of India and provides its principal statutory monetary and regulatory framework." },
+  ],
+  "cyber-data-privacy": [
+    { id: "information-technology-act-2000", short_name: "IT Act 2000", full_name: "Information Technology Act, 2000", year: 2000, url: "https://www.indiacode.nic.in/handle/123456789/1999", summary: "Core statute for electronic records and signatures, intermediary liability, and specified cyber offences. Check current amendments and rules." },
+  ],
+  "media-entertainment": [
+    { id: "press-council-act-1978", short_name: "Press Council Act 1978", full_name: "Press Council Act, 1978", year: 1978, url: "https://www.indiacode.nic.in/handle/123456789/1512", summary: "Establishes the Press Council of India and its statutory functions concerning press standards and freedom." },
+  ],
+};
+
+for (const folder of SEED_LIBRARY_DOMAIN_FOLDERS) {
+  const additions = ADDITIONAL_FIELD_ACTS[folder.domain_id] || [];
+  for (const act of additions) {
+    if (folder.volumes.some((volume) => volume.id === act.id)) continue;
+    folder.volumes.push({
+      ...act,
+      status: "Official text linked",
+      official_url: act.url,
+      source_label: "India Code — official legislation portal",
+      summary: `${act.summary} The official full-text source opens in the source portal.`,
+      key_provisions: [],
+    });
+  }
+}

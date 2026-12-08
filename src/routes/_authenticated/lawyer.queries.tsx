@@ -90,7 +90,7 @@ function CitizenQueriesPage() {
       const mergedList: CitizenQuery[] = [];
       const seenIds = new Set<string>();
 
-      // 1. Check local Complaint Analyser pool (ONLY paid legal professional requests)
+      // 1. Check local citizen query pool, regardless of whether a paid review was selected.
       try {
         const poolRaw = localStorage.getItem("trana_citizen_queries_pool");
         if (poolRaw) {
@@ -98,16 +98,10 @@ function CitizenQueriesPage() {
           if (Array.isArray(pool)) {
             pool.forEach((item: any) => {
               if (item?.id && !seenIds.has(item.id)) {
-                const isPaid = item.plan === "paid_professional" || item.fee === 50;
-                if (!isPaid) return; // Only queries where Legal Professional was chosen
-
                 seenIds.add(item.id);
                 mergedList.push({
                   ...item,
                   citizen_name: "Anonymous Citizen",
-                  plan: "paid_professional",
-                  fee: 50,
-                  priority: "high",
                   responses: item.responses || (item.response ? [{
                     id: `resp-${item.id}`,
                     advocate_name: item.responded_by || "Panel Legal Professional",
@@ -124,7 +118,7 @@ function CitizenQueriesPage() {
         console.warn("Could not read local citizen queries pool:", err);
       }
 
-      // 2. Fetch from Supabase analyses table (ONLY paid legal professional requests)
+      // 2. Fetch citizen analyses, including requests that did not select a paid review.
       try {
         const { data } = await supabase
           .from("analyses")
@@ -136,12 +130,6 @@ function CitizenQueriesPage() {
           data.forEach((row: any) => {
             if (row?.id && !seenIds.has(row.id)) {
               const res = (typeof row.result === "object" && row.result !== null) ? row.result : {};
-              const plan = res.plan || "ai_free";
-              const fee = res.fee || (plan === "paid_professional" ? 50 : 0);
-
-              // ONLY show if legal professional review was chosen (paid_professional / fee 50)
-              if (plan !== "paid_professional" && fee !== 50) return;
-
               seenIds.add(row.id);
               mergedList.push({
                 id: row.id,
@@ -163,9 +151,9 @@ function CitizenQueriesPage() {
                 applicable_laws: res.applicable_laws || [],
                 bail_status: res.bail_status || null,
                 situation_meaning: res.situation_meaning || null,
-                plan: "paid_professional",
-                fee: 50,
-                priority: "high",
+                plan: res.plan || "ai_free",
+                fee: res.fee || 0,
+                priority: res.priority || "normal",
               });
             }
           });
@@ -592,12 +580,6 @@ function CitizenQueriesPage() {
                     {query.issue_summary}
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
-                    {(query.fee === 50 || query.plan === "paid_professional") && (
-                      <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-300">
-                        <Scale className="h-3 w-3" />
-                        ₹50 Paid Review
-                      </span>
-                    )}
                     {query.category && (
                       <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-neutral-300">
                         {query.category}
@@ -676,11 +658,6 @@ function CitizenQueriesPage() {
               <div className="border border-white/10 bg-[#0e0e12] p-4 rounded-xl space-y-2">
                 <div className="flex items-center justify-between">
                   <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">Citizen Inquiry &bull; Anonymous</p>
-                  {(selectedQuery.fee === 50 || selectedQuery.plan === "paid_professional") && (
-                    <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/25 text-amber-300 border border-amber-500/40">
-                      ₹50 Priority Paid Review
-                    </span>
-                  )}
                 </div>
                 <p className="text-sm text-white leading-relaxed">{selectedQuery.issue_summary}</p>
                 <div className="flex flex-wrap gap-2 pt-1">

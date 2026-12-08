@@ -1745,3 +1745,15 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 ### Considerations
 - The pilot is limited to the current curated case set. Some entries omit named judges or court details, and some summaries combine multiple decisions; source judgments must be checked before using coram information.
 - Reliable outcome analysis requires a wider full-text judgment corpus and verified, consistently coded operative outcomes, case type, panel composition, and date. Raw individual-judge comparisons would be misleading without controlling for case mix and sample size.
+
+## [2026-12-08] - Expanded Shared Bare Act Library and Lawyer Reference Access
+
+### Changes
+- Added standalone central bare-act volumes to the shared library catalog for RTI, Advocates, Trade Marks, Geographical Indications, Designs, Banking Regulation, Negotiable Instruments, RBI, IT, and Press Council statutes, linked to India Code or the government consolidated text.
+- Added a Legal Library route and navigation item in the lawyers' workspace, with searchable field folders, criminal Acts, volume summaries, selected provision notes, and official-text links.
+- Increased the contrast and opacity of the shared lawyer workspace courthouse/book backdrop.
+- Removed ₹50 paid-review labels from Citizens' Queries and changed the local/Supabase query ingestion to include citizen requests regardless of whether a paid advocate review was selected.
+
+### Considerations
+- Both workspaces share the same field-folder bare-act catalog. Some additions are official-source links only; the library does not reproduce complete consolidated bare-act text for every statute. Verify current amendments, commencement, and Gazette text at the linked source.
+- Historical payment metadata may remain on old query records for accounting, but the lawyers' query interface no longer displays a ₹50 paid-review offer or filters queries by that fee.
