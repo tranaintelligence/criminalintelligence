@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { BookOpen, ExternalLink, Library, Search, ArrowLeft, Scale } from "lucide-react";
 import { SEED_ACTS, type Act } from "@/lib/student-legal-library";
 import { fetchLibraryDomainFolders, SEED_LIBRARY_DOMAIN_FOLDERS, type LibraryDomainFolder, type LibraryVolume } from "@/lib/student-study-domains";
+import { LibraryBackdrop } from "@/components/LibraryBackdrop";
 
 export const Route = createFileRoute("/_authenticated/lawyer/library")({
   head: () => ({ meta: [{ title: "Legal Library — TRANA Lawyers" }, { name: "description", content: "Bare acts and legal field reference volumes for advocates." }] }),
@@ -23,7 +24,9 @@ function LawyerLibraryPage() {
   const criminalActs = SEED_ACTS.filter((act) => matches(`${act.short_name} ${act.full_name} ${act.description}`));
   const visibleFolders = folders.filter((item) => matches(`${item.folder_title} ${item.description} ${item.volumes.map((v) => `${v.short_name} ${v.full_name}`).join(" ")}`));
 
-  return <div className="relative mx-auto max-w-6xl space-y-6">
+  return <div className="relative isolate mx-auto max-w-6xl space-y-6">
+    <LibraryBackdrop />
+    <div className="relative z-10 space-y-6">
     <header className="border-b border-[#34302a] pb-5">
       <div className="flex items-center gap-3"><Library className="h-6 w-6 text-amber-200"/><h1 className="font-display text-3xl text-white md:text-4xl">Legal Library</h1></div>
       <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#d0d0d0]">Quick reference to central bare acts and curated field volumes. Open the linked official text to confirm current wording, amendments, and commencement.</p>
@@ -41,6 +44,7 @@ function LawyerLibraryPage() {
       {visibleFolders.map((item) => <button key={item.domain_id} onClick={() => { setFolderId(item.domain_id); setVolumeId(null); }} className="group border border-white/15 bg-[#111]/90 p-5 text-left transition-colors hover:border-amber-100/50"><BookOpen className="h-5 w-5 text-amber-100"/><span className="mt-3 block text-xs text-[#aaa]">{item.volumes.length} volumes</span><span className="mt-1 block font-display text-lg text-white">{item.folder_title}</span><span className="mt-2 block text-xs leading-relaxed text-[#bbb]">{item.description}</span><span className="mt-4 block text-xs text-amber-100">Open field →</span></button>)}
     </div>}
     <p className="border border-amber-200/25 bg-amber-950/30 p-4 text-xs leading-relaxed text-amber-50">The field volumes are reference guides and selected provisions, not a substitute for the full, current Gazette text. Commencement and amendments may vary by Act and provision.</p>
+    </div>
   </div>;
 }
 

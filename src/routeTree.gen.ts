@@ -44,6 +44,7 @@ import { Route as AuthenticatedLawyerCitationsRouteImport } from './routes/_auth
 import { Route as AuthenticatedLawyerDocumentsRouteImport } from './routes/_authenticated/lawyer.documents'
 import { Route as AuthenticatedLawyerDrafterRouteImport } from './routes/_authenticated/lawyer.drafter'
 import { Route as AuthenticatedLawyerInboxRouteImport } from './routes/_authenticated/lawyer.inbox'
+import { Route as AuthenticatedLawyerLibraryRouteImport } from './routes/_authenticated/lawyer.library'
 import { Route as AuthenticatedLawyerNetworkRouteImport } from './routes/_authenticated/lawyer.network'
 import { Route as AuthenticatedLawyerProfileRouteImport } from './routes/_authenticated/lawyer.profile'
 import { Route as AuthenticatedLawyerQueriesRouteImport } from './routes/_authenticated/lawyer.queries'
@@ -254,6 +255,12 @@ const AuthenticatedLawyerInboxRoute =
     path: '/inbox',
     getParentRoute: () => AuthenticatedLawyerRoute,
   } as any)
+const AuthenticatedLawyerLibraryRoute =
+  AuthenticatedLawyerLibraryRouteImport.update({
+    id: '/library',
+    path: '/library',
+    getParentRoute: () => AuthenticatedLawyerRoute,
+  } as any)
 const AuthenticatedLawyerNetworkRoute =
   AuthenticatedLawyerNetworkRouteImport.update({
     id: '/network',
@@ -412,6 +419,7 @@ export interface FileRoutesByFullPath {
   '/lawyer/documents': typeof AuthenticatedLawyerDocumentsRoute
   '/lawyer/drafter': typeof AuthenticatedLawyerDrafterRoute
   '/lawyer/inbox': typeof AuthenticatedLawyerInboxRoute
+  '/lawyer/library': typeof AuthenticatedLawyerLibraryRoute
   '/lawyer/network': typeof AuthenticatedLawyerNetworkRoute
   '/lawyer/profile': typeof AuthenticatedLawyerProfileRoute
   '/lawyer/queries': typeof AuthenticatedLawyerQueriesRoute
@@ -464,6 +472,7 @@ export interface FileRoutesByTo {
   '/lawyer/documents': typeof AuthenticatedLawyerDocumentsRoute
   '/lawyer/drafter': typeof AuthenticatedLawyerDrafterRoute
   '/lawyer/inbox': typeof AuthenticatedLawyerInboxRoute
+  '/lawyer/library': typeof AuthenticatedLawyerLibraryRoute
   '/lawyer/network': typeof AuthenticatedLawyerNetworkRoute
   '/lawyer/profile': typeof AuthenticatedLawyerProfileRoute
   '/lawyer/queries': typeof AuthenticatedLawyerQueriesRoute
@@ -523,6 +532,7 @@ export interface FileRoutesById {
   '/_authenticated/lawyer/documents': typeof AuthenticatedLawyerDocumentsRoute
   '/_authenticated/lawyer/drafter': typeof AuthenticatedLawyerDrafterRoute
   '/_authenticated/lawyer/inbox': typeof AuthenticatedLawyerInboxRoute
+  '/_authenticated/lawyer/library': typeof AuthenticatedLawyerLibraryRoute
   '/_authenticated/lawyer/network': typeof AuthenticatedLawyerNetworkRoute
   '/_authenticated/lawyer/profile': typeof AuthenticatedLawyerProfileRoute
   '/_authenticated/lawyer/queries': typeof AuthenticatedLawyerQueriesRoute
@@ -582,6 +592,7 @@ export interface FileRouteTypes {
     | '/lawyer/documents'
     | '/lawyer/drafter'
     | '/lawyer/inbox'
+    | '/lawyer/library'
     | '/lawyer/network'
     | '/lawyer/profile'
     | '/lawyer/queries'
@@ -634,6 +645,7 @@ export interface FileRouteTypes {
     | '/lawyer/documents'
     | '/lawyer/drafter'
     | '/lawyer/inbox'
+    | '/lawyer/library'
     | '/lawyer/network'
     | '/lawyer/profile'
     | '/lawyer/queries'
@@ -692,6 +704,7 @@ export interface FileRouteTypes {
     | '/_authenticated/lawyer/documents'
     | '/_authenticated/lawyer/drafter'
     | '/_authenticated/lawyer/inbox'
+    | '/_authenticated/lawyer/library'
     | '/_authenticated/lawyer/network'
     | '/_authenticated/lawyer/profile'
     | '/_authenticated/lawyer/queries'
@@ -974,6 +987,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLawyerInboxRouteImport
       parentRoute: typeof AuthenticatedLawyerRoute
     }
+    '/_authenticated/lawyer/library': {
+      id: '/_authenticated/lawyer/library'
+      path: '/library'
+      fullPath: '/lawyer/library'
+      preLoaderRoute: typeof AuthenticatedLawyerLibraryRouteImport
+      parentRoute: typeof AuthenticatedLawyerRoute
+    }
     '/_authenticated/lawyer/network': {
       id: '/_authenticated/lawyer/network'
       path: '/network'
@@ -1174,6 +1194,7 @@ interface AuthenticatedLawyerRouteChildren {
   AuthenticatedLawyerDocumentsRoute: typeof AuthenticatedLawyerDocumentsRoute
   AuthenticatedLawyerDrafterRoute: typeof AuthenticatedLawyerDrafterRoute
   AuthenticatedLawyerInboxRoute: typeof AuthenticatedLawyerInboxRoute
+  AuthenticatedLawyerLibraryRoute: typeof AuthenticatedLawyerLibraryRoute
   AuthenticatedLawyerNetworkRoute: typeof AuthenticatedLawyerNetworkRoute
   AuthenticatedLawyerProfileRoute: typeof AuthenticatedLawyerProfileRoute
   AuthenticatedLawyerQueriesRoute: typeof AuthenticatedLawyerQueriesRoute
@@ -1188,6 +1209,7 @@ const AuthenticatedLawyerRouteChildren: AuthenticatedLawyerRouteChildren = {
   AuthenticatedLawyerDocumentsRoute: AuthenticatedLawyerDocumentsRoute,
   AuthenticatedLawyerDrafterRoute: AuthenticatedLawyerDrafterRoute,
   AuthenticatedLawyerInboxRoute: AuthenticatedLawyerInboxRoute,
+  AuthenticatedLawyerLibraryRoute: AuthenticatedLawyerLibraryRoute,
   AuthenticatedLawyerNetworkRoute: AuthenticatedLawyerNetworkRoute,
   AuthenticatedLawyerProfileRoute: AuthenticatedLawyerProfileRoute,
   AuthenticatedLawyerQueriesRoute: AuthenticatedLawyerQueriesRoute,

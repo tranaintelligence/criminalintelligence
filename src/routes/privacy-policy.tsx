@@ -23,6 +23,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { toast } from "sonner";
+import { LibraryBackdrop } from "@/components/LibraryBackdrop";
 
 interface PolicySearch {
   tab?: "privacy" | "terms";
@@ -75,7 +76,8 @@ function PrivacyPolicyPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground antialiased border-l border-r border-border selection:bg-primary/20 selection:text-foreground">
+    <div className="relative isolate min-h-screen bg-background/85 text-foreground antialiased border-l border-r border-border selection:bg-primary/20 selection:text-foreground">
+      <LibraryBackdrop />
       {/* Top Header / Brand Bar */}
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">

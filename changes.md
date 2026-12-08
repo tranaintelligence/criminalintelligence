@@ -1767,3 +1767,13 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - The case summary content and actions are unchanged; this is a presentation and readability adjustment.
+
+## [2026-12-08] - Reused Library Backdrop on Legal and About Pages
+
+### Changes
+- Added a reusable, low-contrast bookshelf and warm reading-light background inspired by the student Legal Library.
+- Applied the backdrop to the lawyers' Legal Library, About page, and Privacy Policy / Terms & Conditions page.
+- Kept page surfaces translucent and content layers above the artwork for readable text.
+
+### Considerations
+- The backdrop is decorative and static; it does not alter page content or interactions.
