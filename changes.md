@@ -1696,3 +1696,16 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 ### Considerations
 - Curated summaries remain study aids; they do not verify current case treatment or extract authoritative holdings.
 
+## [2026-12-08] - Implemented Limited Precedent Tools
+
+### Changes
+- Added an authenticated precedent-treatment API backed by reviewed, source-linked entries for Kharak Singh, M.P. Sharma, and Hamdard Dawakhana; unmatched cases return an explicit unknown result.
+- Added an authenticated ratio-analysis API that accepts judgment text pasted or extracted from a PDF, DOCX, or TXT file and requests a structured study draft with paragraph pinpoints.
+- Added in-page forms, source-linked treatment findings, file/text input, loading and error states, and prominent limitations for both tools.
+- Seeded treatment records from Supreme Court of India judgments, with the applicable issue and scope recorded for each event.
+
+### Considerations
+- The treatment registry is intentionally small and positive-only. An unknown entry is not evidence that a case remains good law, and the registry is not a comprehensive citator.
+- Ratio analysis uses user-supplied text; the app does not fetch or independently authenticate the source URL. Generated analysis and paragraph references require verification against the official judgment.
+- Ratio analysis uses the authenticated configured Quick Thinking provider and can be unavailable when provider capacity is exhausted.
+
