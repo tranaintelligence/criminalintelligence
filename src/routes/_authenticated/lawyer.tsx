@@ -20,6 +20,7 @@ import {
 } from "@/lib/courts-data";
 import { registerLawyer, getCurrentLawyer } from "@/lib/trana-admin-api";
 import { useTranaCredential } from "@/lib/trana-auth";
+import { LawyerWorkspaceBackdrop } from "@/components/LawyerWorkspaceBackdrop";
 
 export const Route = createFileRoute("/_authenticated/lawyer")({
   head: () => ({
@@ -222,13 +223,13 @@ export function useLawyerAuth() {
 
 function LawyerLayout() {
   const routeCtx = Route.useRouteContext({ strict: false });
-  const { user: authUser } = useTranaCredential();
+  const { user: authUser, credential } = useTranaCredential();
   const user = routeCtx?.user || authUser;
-  const { credential } = useTranaCredential();
   const { data: lawyer, isLoading, refetch } = useLawyerAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
+  const workspaceSection = location.pathname.replace(/^\/lawyer\/?/, "").split("/")[0] || "overview";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Navigation and Search State
@@ -1001,10 +1002,11 @@ function LawyerLayout() {
                 key={item.to}
                 to={item.to}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center justify-between px-3.5 py-2 my-0.5 rounded-full text-xs font-sans transition-all relative cursor-pointer ${
-                  isActive 
-                    ? "text-white font-semibold border border-white/20 bg-white/10 shadow-sm" 
-                    : "text-neutral-300 hover:text-white hover:font-semibold hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.7)]"
+                aria-current={isActive ? "page" : undefined}
+                className={`flex items-center justify-between px-3.5 py-2 my-0.5 rounded-full text-xs font-medium font-sans transition-colors duration-150 relative cursor-pointer ${
+                  isActive
+                    ? "text-white border border-white/20 bg-white/10 shadow-sm"
+                    : "text-neutral-300 border border-transparent hover:text-white hover:bg-white/[0.04]"
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -1074,12 +1076,10 @@ function LawyerLayout() {
   );
 
   return (
-    <div className="founders-canvas apple-glass-canvas relative min-h-screen text-[#F0F0F0] selection:bg-white selection:text-black">
+    <div className="founders-canvas apple-glass-canvas relative isolate min-h-screen text-[#F0F0F0] selection:bg-white selection:text-black">
       <Toaster />
 
-      {/* Ambient background subtle monochrome white glow */}
-      <div className="fixed top-[-80px] left-[5%] w-[550px] h-[550px] rounded-full bg-emerald-500/[0.025] blur-[140px] pointer-events-none -z-10 animate-ambient-pulse" />
-      <div className="fixed top-[30%] right-[-80px] w-[550px] h-[550px] rounded-full bg-amber-500/[0.02] blur-[150px] pointer-events-none -z-10 animate-ambient-pulse-reverse" />
+      <LawyerWorkspaceBackdrop section={workspaceSection} />
 
       {/* Desktop Left Sidebar: Fixed Floating Apple Glass */}
       <aside className="hidden md:flex flex-col fixed top-0 left-0 bottom-0 w-[280px] p-3 lg:p-4 z-40 select-none">

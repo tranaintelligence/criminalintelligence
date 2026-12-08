@@ -1709,3 +1709,14 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 - Ratio analysis uses user-supplied text; the app does not fetch or independently authenticate the source URL. Generated analysis and paragraph references require verification against the official judgment.
 - Ratio analysis uses the authenticated configured Quick Thinking provider and can be unavailable when provider capacity is exhausted.
 
+## [2026-12-08] - Stabilized Lawyer Navigation and Added Legal Workspace Backdrop
+
+### Changes
+- Removed continuous dual ambient scale pulses from the lawyer workspace and changed section navigation to color-only transitions with a constant label weight, preventing the menu text from enlarging on selection.
+- Added a shared static courthouse, legal volume, and scales backdrop behind every lawyer workspace route, with a muted accent per section.
+- Reused one credential hook instance in the lawyer layout for its user and session token.
+
+### Considerations
+- All workspace content remains above the decorative backdrop; no route content or behavior was changed.
+- Background art is static to avoid competing motion while navigating and remains behind page cards on desktop and mobile.
+
