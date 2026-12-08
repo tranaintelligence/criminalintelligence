@@ -1720,3 +1720,16 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 - All workspace content remains above the decorative backdrop; no route content or behavior was changed.
 - Background art is static to avoid competing motion while navigating and remains behind page cards on desktop and mobile.
 
+
+## [2026-12-08] - Made Lawyer Case Research Searchable
+
+### Changes
+- Replaced the planned-only Case Research preview and local-only beta form with an authenticated search across curated Study Centre case summaries.
+- Added a ranked backend search endpoint with field weighting and a small set of transparent legal concept aliases; results include available summary, legal significance, linked provisions, and source links.
+- Connected the lawyer page to the reviewed precedent-treatment checker and displayed its limited coverage and unknown-result warning.
+- Increased the visibility of the shared lawyer workspace legal artwork slightly while keeping it behind the content.
+
+### Considerations
+- This is a curated summary search, not embedding-based retrieval and not a complete Supreme Court / High Court database or citator. Ranking is based on query terms, fields, and selected legal concept aliases.
+- Treatment checking remains limited to reviewed entries for Kharak Singh, M.P. Sharma, and Hamdard Dawakhana; unknown means unreviewed, not good law.
+- Potential additions: connect licensed or official full-text judgments for wider retrieval, add verified paragraph-level citations and later-treatment history, and let lawyers save searches or export a research trail.

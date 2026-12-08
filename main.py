@@ -4315,6 +4315,90 @@ def get_study_domains():
     return {"total": len(domains), "domains": domains}
 
 
+@app.get("/api/research/cases/search", tags=["Academic Research"])
+def search_curated_cases(
+    q: str = Query(..., min_length=2, max_length=200, description="Case name, citation, topic, or legal principle"),
+    domain: Optional[str] = Query(None, max_length=80, description="Optional Study Centre domain id"),
+    limit: int = Query(20, ge=1, le=50),
+    user_email: str = Depends(get_current_user_email),
+):
+    """Rank curated Study Centre case summaries using concept aliases and field-weighted matching."""
+    from legal_sources.study_catalog import STUDY_DOMAINS_META
+
+    domain_ids = {item["id"] for item in STUDY_DOMAINS_META}
+    if domain and domain not in domain_ids:
+        raise HTTPException(status_code=400, detail="Choose a valid legal field.")
+
+    # Small, transparent expansions for common legal concepts. This is a curated
+    # keyword ranker over Study Centre summaries, not embedding search or a citator.
+    concept_aliases = {
+        "bail": ["anticipatory bail", "regular bail", "liberty", "custody"],
+        "privacy": ["right to privacy", "personal liberty", "surveillance", "article 21"],
+        "free speech": ["freedom of speech", "article 19", "expression", "reasonable restrictions"],
+        "natural justice": ["fair hearing", "audi alteram partem", "administrative action"],
+        "workplace harassment": ["sexual harassment", "vishaka guidelines", "posh act"],
+        "minor agreement": ["agreement with a minor", "void ab initio", "contract act section 11"],
+        "electronic evidence": ["electronic record", "section 65b", "bsa", "certificate"],
+        "arrest": ["notice of appearance", "section 41a", "section 35 bnss", "necessity of arrest"],
+    }
+    query = " ".join(q.split()).casefold()
+    expanded = [query]
+    for concept, aliases in concept_aliases.items():
+        if concept in query or any(alias in query for alias in aliases):
+            expanded.extend(aliases)
+            expanded.append(concept)
+    terms = list(dict.fromkeys(re.findall(r"[\w§]+", " ".join(expanded).casefold())))
+    phrase = query
+
+    results = []
+    domains = lib_svc.get_study_domains()
+    for item in domains:
+        domain_id = item.get("id", "")
+        if domain and domain_id != domain:
+            continue
+        bundle = lib_svc.get_study_domain_bundle(domain_id)
+        if not bundle:
+            continue
+        meta = bundle.get("domain", {})
+        judgments = bundle.get("judgments") or ([bundle["judgment"]] if bundle.get("judgment") else [])
+        for judgment in judgments:
+            if not judgment.get("case_name") or not judgment.get("citation") or judgment.get("citation") == "Landmark Authority":
+                continue
+            fields = {
+                "case_name": str(judgment.get("case_name", "")),
+                "citation": str(judgment.get("citation", "")),
+                "summary": str(judgment.get("summary", "")),
+                "legal_significance": str(judgment.get("legal_significance", "")),
+                "linked_sections": " ".join(judgment.get("linked_sections", []) or []),
+                "bench": str(judgment.get("bench", "")),
+                "date": str(judgment.get("date", "")),
+                "domain": str(meta.get("title", domain_id)),
+            }
+            normalized = {key: value.casefold() for key, value in fields.items()}
+            score = 0
+            for term in terms:
+                if len(term) < 2:
+                    continue
+                if term in normalized["case_name"]: score += 8
+                if term in normalized["citation"]: score += 7
+                if term in normalized["linked_sections"]: score += 5
+                if term in normalized["legal_significance"]: score += 3
+                if term in normalized["summary"]: score += 2
+                if term in normalized["domain"]: score += 1
+            searchable = " ".join(normalized.values())
+            if phrase in searchable:
+                score += 10
+            if score:
+                results.append({
+                    **judgment,
+                    "domain_id": domain_id,
+                    "domain_title": meta.get("title", domain_id),
+                    "relevance_score": score,
+                })
+    results.sort(key=lambda result: (-result["relevance_score"], result["case_name"].casefold()))
+    return {"query": q, "total": len(results), "results": results[:limit], "coverage": "curated-study-centre"}
+
+
 class RatioAnalysisRequest(BaseModel):
     case_name: str
     citation: str = ""
