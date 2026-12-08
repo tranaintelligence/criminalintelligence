@@ -42,7 +42,7 @@ export function CaseSummaryContent({ content, className = "" }: CaseSummaryViewe
   function flushBullets(keyPrefix: string) {
     if (currentBullets.length > 0) {
       elements.push(
-        <ul key={`${keyPrefix}-bullets`} className="space-y-2 my-2.5 pl-1">
+        <ul key={`${keyPrefix}-bullets`} className="space-y-3 my-4 pl-1">
           {currentBullets.map((bullet, idx) => (
             <li key={idx} className="flex items-start gap-2.5 text-xs md:text-sm text-[#D4D4D4] leading-relaxed">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 mt-2 shrink-0" />
@@ -60,7 +60,7 @@ export function CaseSummaryContent({ content, className = "" }: CaseSummaryViewe
       elements.push(
         <div
           key={`meta-grid-${elements.length}`}
-          className="my-3 p-3.5 bg-[#0C0C0C] border border-[#222222] rounded space-y-2 font-mono text-xs"
+          className="my-5 p-4 sm:p-5 bg-[#0C0C0C] border border-[#222222] rounded-lg space-y-3 font-mono text-xs"
         >
           {metaItems.map((item, idx) => (
             <div key={idx} className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2">
@@ -94,8 +94,8 @@ export function CaseSummaryContent({ content, className = "" }: CaseSummaryViewe
       flushBullets(`title-${index}`);
       flushMeta();
       elements.push(
-        <div key={`header-${index}`} className="border-b border-[#2A2A2A] pb-2.5 mb-3">
-          <h3 className="font-bold underline decoration-emerald-500/60 text-emerald-400 text-sm md:text-base tracking-[0.15em] uppercase font-mono">
+        <div key={`header-${index}`} className="border-b border-[#2A2A2A] pb-4 mb-6">
+          <h3 className="font-bold underline decoration-emerald-500/60 text-emerald-400 text-base md:text-lg tracking-[0.15em] uppercase font-mono">
             {trimmed}
           </h3>
         </div>
@@ -139,7 +139,7 @@ export function CaseSummaryContent({ content, className = "" }: CaseSummaryViewe
       elements.push(
         <h4
           key={`heading-${index}`}
-          className="font-bold underline decoration-white/50 text-white text-sm md:text-base mt-5 mb-2.5 tracking-wide uppercase font-sans flex items-center gap-2"
+          className="font-bold underline decoration-white/50 text-white text-base md:text-lg mt-8 mb-4 tracking-wide uppercase font-sans flex items-center gap-2"
         >
           <span>{headingText}</span>
         </h4>
@@ -160,7 +160,7 @@ export function CaseSummaryContent({ content, className = "" }: CaseSummaryViewe
     elements.push(
       <p
         key={`para-${index}`}
-        className="text-xs md:text-sm text-[#CCCCCC] leading-relaxed my-2 font-sans"
+        className="text-sm md:text-base text-[#D4D4D4] leading-7 md:leading-8 my-4 font-sans"
       >
         {trimmed}
       </p>
@@ -170,7 +170,7 @@ export function CaseSummaryContent({ content, className = "" }: CaseSummaryViewe
   flushBullets("end");
   flushMeta();
 
-  return <div className={`space-y-1 ${className}`}>{elements}</div>;
+  return <div className={`space-y-4 ${className}`}>{elements}</div>;
 }
 
 interface CaseSummaryModalProps {
@@ -205,8 +205,8 @@ export function CaseSummaryModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-4 backdrop-blur-sm transition-opacity duration-150">
-      <div className="w-full max-w-3xl bg-[#141414] border border-[#333333] shadow-2xl flex flex-col max-h-[88vh] overflow-hidden rounded">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-2 sm:p-5 lg:p-8 backdrop-blur-sm transition-opacity duration-150">
+      <div className="w-full max-w-5xl bg-[#141414] border border-[#3a3a3a] shadow-2xl flex flex-col h-[96dvh] max-h-[96dvh] overflow-hidden rounded-xl">
         {/* Modal Header */}
         <div className="border-b border-[#262626] bg-[#181818] p-4 sm:p-5 flex items-start justify-between gap-4">
           <div>
@@ -250,9 +250,9 @@ export function CaseSummaryModal({
         </div>
 
         {/* Content Body */}
-        <div className="p-4 sm:p-6 overflow-y-auto flex-1 bg-[#101010]">
-          <div className="bg-[#141414] border border-[#262626] p-4 sm:p-6 rounded">
-            <CaseSummaryContent content={content} />
+        <div className="overflow-y-auto flex-1 bg-[#101010] p-4 sm:p-7 lg:p-10">
+          <div className="mx-auto max-w-4xl bg-[#141414] border border-[#303030] p-5 sm:p-8 lg:p-10 rounded-xl">
+            <CaseSummaryContent content={content} className="space-y-5 sm:space-y-6" />
           </div>
         </div>
 

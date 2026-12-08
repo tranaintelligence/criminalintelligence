@@ -1757,3 +1757,13 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 ### Considerations
 - Both workspaces share the same field-folder bare-act catalog. Some additions are official-source links only; the library does not reproduce complete consolidated bare-act text for every statute. Verify current amendments, commencement, and Gazette text at the linked source.
 - Historical payment metadata may remain on old query records for accounting, but the lawyers' query interface no longer displays a ₹50 paid-review offer or filters queries by that fee.
+
+## [2026-12-08] - Improved Client Referral Case Summary Spacing
+
+### Changes
+- Expanded the Case Summary modal in Client Referrals to use more of the available screen, with a wider readable content column and clearer outer margins.
+- Increased spacing between summary paragraphs, metadata, bullet lists, and section headings; improved text size and line height for easier reading.
+- Made the modal scroll area taller and more comfortable on mobile and desktop.
+
+### Considerations
+- The case summary content and actions are unchanged; this is a presentation and readability adjustment.
