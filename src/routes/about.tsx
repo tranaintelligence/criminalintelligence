@@ -64,7 +64,7 @@ const FOUNDERS: Founder[] = [
     domain: "Strategy, Product Architecture & Technology",
     location: "New Delhi",
     initials: "SM",
-    badge: "Managing Partner",
+    badge: "Founder",
     image: "/founders/swastik-mishra.jpg",
     summary:
       "Swastik is the original architect of TRANA. Recognizing that the law needed a technological bridge to truly serve the people, he conceptualized the platform and built its core vision. As Managing Partner, Swastik leads the overarching strategy, product architecture, and technological direction of the company.",
@@ -85,7 +85,7 @@ const FOUNDERS: Founder[] = [
     domain: "Finance, Compliance & Operational Backbone",
     location: "Faridabad",
     initials: "SS",
-    badge: "Managing Partner",
+    badge: "Co-Founder",
     image: "/founders/soumil-krishn-sharma.jpg",
     summary:
       "Realizing the massive operational scope of democratizing Indian law, Swastik was soon joined by Soumil. Soumil stepped in to engineer the financial, structural, and operational backbone of the venture. He ensures that TRANA runs as a sustainable, compliant, and highly efficient organization. While his domain is finance and structure, his deep legal acumen heavily influences the platform's strategic development.",
@@ -107,7 +107,7 @@ const FOUNDERS: Founder[] = [
     domain: "Brand Voice, Public Relations & Platform Outreach",
     location: "Noida",
     initials: "AA",
-    badge: "Managing Partner",
+    badge: "Co-Founder",
     image: "/founders/aditya-amist.jpg",
     summary:
       "The core leadership trio was completed when Aditya came on board to ensure TRANA’s tools actually reach the people who need them. Spearheading marketing, public relations, and platform outreach, Aditya is the voice of TRANA. He is responsible for translating the platform's complex capabilities into a brand that everyday Indian citizens can trust, understand, and turn to in times of crisis.",

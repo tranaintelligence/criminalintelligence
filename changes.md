@@ -1777,3 +1777,12 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - The backdrop is decorative and static; it does not alter page content or interactions.
+
+## [2026-12-08] - Clarified Founder Labels on About Page
+
+### Changes
+- Changed the About page founder selector and profile badges to show “Founder” for Swastik and “Co-Founder” for Soumil and Aditya.
+- Left each person’s Managing Partner role beneath their name unchanged.
+
+### Considerations
+- The founder/co-founder labels appear anywhere the shared founder badge is rendered on the About page.
