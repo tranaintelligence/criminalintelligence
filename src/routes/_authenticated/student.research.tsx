@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, ExternalLink, FileSearch, LoaderCircle, Search, Scale } from "lucide-react";
+import { ArrowLeftRight, BookOpen, ExternalLink, FileSearch, Gavel, LoaderCircle, Search, Scale, ShieldAlert } from "lucide-react";
 import { StudentWorkspaceBackdrop } from "@/components/StudentWorkspaceBackdrop";
 import {
   fetchDomainStudyBundle,
@@ -72,7 +72,42 @@ function StudentResearchPage() {
         </p>
       </header>
 
-      <section className="relative space-y-5 border border-[#292929] bg-[#111]/95 p-5 md:p-7">
+      <section className="relative space-y-4" aria-labelledby="research-tools-heading">
+        <div>
+          <p className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-amber-200">Research pathways</p>
+          <h2 id="research-tools-heading" className="mt-1 font-display text-xl text-white md:text-2xl">Explore the other research tools</h2>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Link to="/student/converters" className="group border border-[#34302a] bg-[#111]/95 p-5 transition-colors hover:border-amber-300/50 hover:bg-[#17130f]">
+            <div className="flex items-center gap-2 text-amber-200"><ArrowLeftRight className="h-4 w-4" /><span className="font-mono text-xs uppercase tracking-wider">Statutory transition matrix</span></div>
+            <p className="mt-3 text-sm font-medium text-white">Compare IPC ↔ BNS, CrPC ↔ BNSS, and IEA ↔ BSA provisions.</p>
+            <span className="mt-3 inline-block text-xs text-[#aaa] group-hover:text-amber-100">Open Law Converters →</span>
+          </Link>
+          <Link to="/student/simulator" className="group border border-[#34302a] bg-[#111]/95 p-5 transition-colors hover:border-amber-300/50 hover:bg-[#17130f]">
+            <div className="flex items-center gap-2 text-amber-200"><Gavel className="h-4 w-4" /><span className="font-mono text-xs uppercase tracking-wider">Moot court & counter-arguments</span></div>
+            <p className="mt-3 text-sm font-medium text-white">Practice submissions in a simulated courtroom with judicial and opposing responses.</p>
+            <span className="mt-3 inline-block text-xs text-[#aaa] group-hover:text-amber-100">Open Case Simulator →</span>
+          </Link>
+          <a href="#case-collection" className="group border border-[#34302a] bg-[#111]/95 p-5 transition-colors hover:border-amber-300/50 hover:bg-[#17130f]">
+            <div className="flex items-center gap-2 text-amber-200"><BookOpen className="h-4 w-4" /><span className="font-mono text-xs uppercase tracking-wider">Case principles & study notes</span></div>
+            <p className="mt-3 text-sm font-medium text-white">Search curated case summaries, legal significance, citations, and linked provisions.</p>
+            <span className="mt-3 inline-block text-xs text-[#aaa] group-hover:text-amber-100">Browse case collection ↓</span>
+          </a>
+          <div className="border border-[#34302a] bg-[#111]/95 p-5">
+            <div className="flex items-center gap-2 text-[#c9b7a0]"><ShieldAlert className="h-4 w-4" /><span className="font-mono text-xs uppercase tracking-wider">Overruled & distinguished check</span></div>
+            <p className="mt-3 text-sm font-medium text-white">Precedent treatment tracking</p>
+            <p className="mt-2 text-xs leading-relaxed text-[#999]">Not available yet. Reliable status checks need a maintained citation-history source; verify subsequent treatment in the full judgment and a current citator.</p>
+          </div>
+          <div className="border border-[#34302a] bg-[#111]/95 p-5">
+            <div className="flex items-center gap-2 text-[#c9b7a0]"><FileSearch className="h-4 w-4" /><span className="font-mono text-xs uppercase tracking-wider">Ratio decidendi analysis</span></div>
+            <p className="mt-3 text-sm font-medium text-white">Judgment-level ratio extraction</p>
+            <p className="mt-2 text-xs leading-relaxed text-[#999]">Automated extraction is not available yet. Current records are curated study summaries, not complete judgment texts for reliable ratio analysis.</p>
+          </div>
+        </div>
+        <p className="text-xs leading-relaxed text-[#888]">Case summaries and significance notes are study aids, not verified holdings. Check the full judgment before relying on a case.</p>
+      </section>
+
+      <section id="case-collection" className="relative space-y-5 border border-[#292929] bg-[#111]/95 p-5 md:p-7">
         <div className="flex items-start gap-3">
           <FileSearch className="mt-1 h-5 w-5 shrink-0 text-amber-300" />
           <div>

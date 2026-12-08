@@ -1686,3 +1686,13 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 ### Considerations
 - Swastik Mishra's title was left unchanged.
 
+## [2026-12-08] - Added Research Pathways
+
+### Changes
+- Added visible research pathway cards for statutory transitions, moot court practice, curated case principles, precedent treatment checks, and ratio analysis.
+- Linked statutory transition research to Law Converters and moot practice to the Case Simulator.
+- Clearly marked precedent-treatment checking and judgment-level ratio extraction as unavailable until suitable maintained citation-history and full-judgment sources exist.
+
+### Considerations
+- Curated summaries remain study aids; they do not verify current case treatment or extract authoritative holdings.
+
