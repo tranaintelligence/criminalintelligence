@@ -1881,3 +1881,11 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - The production build passes; runtime API behavior still depends on the configured analysis service being available.
+## [2026-12-09] - Restored Simulator to Pre-Crash Version
+
+### Changes
+- Restored only `src/routes/_authenticated/student.simulator.tsx` to its exact state immediately before the crash report and related simulator fixes.
+- Left other application files and unrelated staged legal library changes untouched.
+
+### Considerations
+- No separate generated or auxiliary case simulator files were introduced by the crash fixes; the simulator route itself was restored.

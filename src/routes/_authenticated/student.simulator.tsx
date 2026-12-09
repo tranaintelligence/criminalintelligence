@@ -78,25 +78,6 @@ type CourtroomPhase = "ready" | "waiting_opposition" | "opposition_review" | "wa
 
 const ADJOURNED_STORAGE_KEY = "trana_case_simulator_adjourned_session";
 
-function normalizeSimulationTemplate(template: SimulationTemplate): SimulationTemplate {
-  const strings = (value: unknown): string[] => Array.isArray(value)
-    ? value.filter((item): item is string => typeof item === "string" && item.trim().length > 0)
-    : [];
-  return {
-    ...template,
-    id: typeof template.id === "string" ? template.id : "case-unknown",
-    title: typeof template.title === "string" ? template.title : "Untitled case exercise",
-    legal_field: typeof template.legal_field === "string" ? template.legal_field : "Criminal Law",
-    court: typeof template.court === "string" ? template.court : "Moot Court",
-    scenario_text: typeof template.scenario_text === "string" ? template.scenario_text : "Review the case facts and submissions before the Court.",
-    facts: strings(template.facts),
-    key_statutory_points: strings(template.key_statutory_points),
-    opening_prompt: typeof template.opening_prompt === "string" ? template.opening_prompt : "Present your position by addressing the facts and legal issues in this case.",
-    judge_follow_up: typeof template.judge_follow_up === "string" ? template.judge_follow_up : "Which fact in the record most strongly supports the relief you seek?",
-    opposing_position: typeof template.opposing_position === "string" ? template.opposing_position : "The opposing side disputes the relief sought on this record.",
-  };
-}
-
 function cleanCourtroomDialogue(value: string): string {
   return value
     .replace(/\[\[IRRELEVANT\]\]/gi, "")
@@ -134,17 +115,16 @@ function keepCourtroomReplyConcise(value: string, wordLimit: number): string {
 }
 
 function buildCaseQuickSubmissions(template: SimulationTemplate) {
-  const safeTemplate = normalizeSimulationTemplate(template);
-  const legalPoint = safeTemplate.key_statutory_points[0] || safeTemplate.legal_field || "the governing legal framework";
-  const nextLegalPoint = safeTemplate.key_statutory_points[1] || legalPoint;
-  const firstFact = safeTemplate.facts[0] || safeTemplate.scenario_text;
-  const secondFact = safeTemplate.facts[1] || firstFact;
-  const thirdFact = safeTemplate.facts[2] || secondFact;
-  const opponentPosition = safeTemplate.opposing_position || "the other side disputes the relief sought";
+  const legalPoint = template.key_statutory_points[0] || template.legal_field || "the governing legal framework";
+  const nextLegalPoint = template.key_statutory_points[1] || legalPoint;
+  const firstFact = template.facts[0] || template.scenario_text;
+  const secondFact = template.facts[1] || firstFact;
+  const thirdFact = template.facts[2] || secondFact;
+  const opponentPosition = template.opposing_position || "the other side disputes the relief sought";
   return [
     {
       label: "Lead with the governing issue",
-      text: `May it please the Court. This matter concerns ${safeTemplate.title}. The governing issue is ${legalPoint}. The record states that ${firstFact} I ask the Court to assess that fact under the applicable legal test.`,
+      text: `May it please the Court. This matter concerns ${template.title}. The governing issue is ${legalPoint}. The record states that ${firstFact} I ask the Court to assess that fact under the applicable legal test.`,
     },
     {
       label: "Answer the opposing position",
@@ -152,7 +132,7 @@ function buildCaseQuickSubmissions(template: SimulationTemplate) {
     },
     {
       label: "Connect the facts to the law",
-      text: `The material fact is that ${thirdFact} Read with ${legalPoint}, it bears directly on the issue in ${safeTemplate.title}. I ask the Court to focus on the record and the relief properly available on these facts.`,
+      text: `The material fact is that ${thirdFact} Read with ${legalPoint}, it bears directly on the issue in ${template.title}. I ask the Court to focus on the record and the relief properly available on these facts.`,
     },
   ];
 }
@@ -241,16 +221,12 @@ function StudentSimulatorPage() {
     async function loadTemplates() {
       const data = await fetchSimulationTemplates();
       const merged = new Map<string, SimulationTemplate>();
-      STUDENT_SIMULATION_CASES.forEach((template) => {
-        const safeTemplate = normalizeSimulationTemplate(template);
-        merged.set(safeTemplate.id, safeTemplate);
-      });
+      STUDENT_SIMULATION_CASES.forEach((template) => merged.set(template.id, template));
       data.forEach((template) => {
-        const safeTemplate = normalizeSimulationTemplate({
+        merged.set(template.id, {
           ...template,
           legal_field: template.legal_field || "Criminal Law",
         });
-        merged.set(safeTemplate.id, safeTemplate);
       });
       setTemplates([...merged.values()]);
     }
@@ -277,8 +253,7 @@ function StudentSimulatorPage() {
   }
 
   function handleStartSimulation(template: SimulationTemplate) {
-    const safeTemplate = normalizeSimulationTemplate(template);
-    setActiveTemplate(safeTemplate);
+    setActiveTemplate(template);
     setEvaluationResult(null);
     setCourtroomPhase("ready");
     setIrrelevantSubmissions(0);
@@ -288,7 +263,7 @@ function StudentSimulatorPage() {
         sender: "judge",
         name: "Presiding Judge",
         roleTitle: "Bench (Presiding Officer)",
-        text: `The Court is in session. Matter called: "${safeTemplate.title}". ${safeTemplate.opening_prompt}`,
+        text: `The Court is in session. Matter called: "${template.title}". ${template.opening_prompt || "Counsel for the accused, what are your primary submissions before this Court?"}`,
         timestamp: "10:30 AM",
         type: "question",
       },
@@ -337,8 +312,7 @@ function StudentSimulatorPage() {
 
   function handleResumeAdjournedTrial() {
     if (!adjournedSession) return;
-    const safeTemplate = normalizeSimulationTemplate(adjournedSession.template);
-    setActiveTemplate(safeTemplate);
+    setActiveTemplate(adjournedSession.template);
     setTurns(adjournedSession.turns);
     setInputArgument(adjournedSession.inputArgument || "");
     setEvaluationResult(null);
@@ -346,7 +320,7 @@ function StudentSimulatorPage() {
     setIrrelevantSubmissions(adjournedSession.irrelevantSubmissions || 0);
     setIsSubmittingTurn(false);
     triggerGavel();
-    toast.success(`Resumed trial for "${safeTemplate.title}" from where you left off.`);
+    toast.success(`Resumed trial for "${adjournedSession.template.title}" from where you left off.`);
   }
 
   function handleDiscardAdjournedSession() {
@@ -691,7 +665,7 @@ function StudentSimulatorPage() {
             onSubmitArgument={handleSendArgument}
             isSubmittingTurn={isSubmittingTurn}
             canSubmitArgument={courtroomPhase === "ready"}
-            onQuickSubmission={(text) => setInputArgument(text)}
+            onQuickSubmission={(text) => handleSendArgument(text)}
             quickSubmissions={buildCaseQuickSubmissions(activeTemplate)}
             showReadOpposition={courtroomPhase === "opposition_review"}
             onReadOpposition={handleCallTheBench}
