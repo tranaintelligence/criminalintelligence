@@ -28,6 +28,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { StudentWorkspaceBackdrop } from "@/components/StudentWorkspaceBackdrop";
+import { API_URL } from "@/lib/trana-backend";
+import { authFetch, useAuth } from "@/lib/trana-auth";
 import {
   SimulationTemplate,
   fetchSimulationTemplates,
@@ -68,11 +70,15 @@ interface AdjournedSession {
   turns: ChatTurn[];
   inputArgument: string;
   timestamp: string;
+  courtroomPhase?: CourtroomPhase;
 }
+
+type CourtroomPhase = "ready" | "waiting_opposition" | "opposition_review" | "waiting_judge" | "opposition_error" | "judge_error";
 
 const ADJOURNED_STORAGE_KEY = "trana_case_simulator_adjourned_session";
 
 function StudentSimulatorPage() {
+  const { credential } = useAuth();
   const [templates, setTemplates] = useState<SimulationTemplate[]>([]);
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>("all");
   const [selectedField, setSelectedField] = useState<string>("all");
@@ -80,6 +86,7 @@ function StudentSimulatorPage() {
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [inputArgument, setInputArgument] = useState("");
   const [isSubmittingTurn, setIsSubmittingTurn] = useState(false);
+  const [courtroomPhase, setCourtroomPhase] = useState<CourtroomPhase>("ready");
   const [isGavelStriking, setIsGavelStriking] = useState(false);
   const [adjournedSession, setAdjournedSession] = useState<AdjournedSession | null>(null);
   const [evaluationResult, setEvaluationResult] = useState<{
@@ -128,6 +135,7 @@ function StudentSimulatorPage() {
   function handleStartSimulation(template: SimulationTemplate) {
     setActiveTemplate(template);
     setEvaluationResult(null);
+    setCourtroomPhase("ready");
     triggerGavel();
     setTurns([
       {
@@ -148,6 +156,7 @@ function StudentSimulatorPage() {
     setInputArgument("");
     setEvaluationResult(null);
     setIsSubmittingTurn(false);
+    setCourtroomPhase("ready");
     toast.info("Stepped down from the podium. Case closed and reset.");
   }
 
@@ -159,6 +168,7 @@ function StudentSimulatorPage() {
       turns,
       inputArgument,
       timestamp: new Date().toISOString(),
+      courtroomPhase,
     };
     try {
       localStorage.setItem(ADJOURNED_STORAGE_KEY, JSON.stringify(sessionData));
@@ -172,6 +182,7 @@ function StudentSimulatorPage() {
     setInputArgument("");
     setEvaluationResult(null);
     setIsSubmittingTurn(false);
+    setCourtroomPhase("ready");
     toast.success(
       "Court adjourned! Proceedings saved. You can take your time and resume from where you left off at your convenience."
     );
@@ -183,6 +194,7 @@ function StudentSimulatorPage() {
     setTurns(adjournedSession.turns);
     setInputArgument(adjournedSession.inputArgument || "");
     setEvaluationResult(null);
+    setCourtroomPhase(adjournedSession.courtroomPhase || "ready");
     setIsSubmittingTurn(false);
     triggerGavel();
     toast.success(`Resumed trial for "${adjournedSession.template.title}" from where you left off.`);
@@ -196,9 +208,37 @@ function StudentSimulatorPage() {
     } catch {}
   }
 
+  async function requestCourtroomReply(speaker: "opposition" | "judge", contextTurns: ChatTurn[]) {
+    if (!activeTemplate) throw new Error("No active case is selected.");
+    const speakerName = speaker === "opposition"
+      ? (activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "State Counsel" : "Opposing Counsel")
+      : "Presiding Judge";
+    const roleInstruction = speaker === "opposition"
+      ? `Speak as ${speakerName}. Respond directly to the advocate's latest submission with a plausible, concise opposing argument (about 70–120 words). Address the strongest point in that submission, rely only on the supplied case record and stated legal issues, and do not invent evidence, citations, or facts. Do not speak for the advocate or decide the case.`
+      : `Speak as the Presiding Judge. Respond to the actual exchange with one focused, fair courtroom question (about 30–70 words) that tests a disputed point in the advocate's and opposing counsel's arguments. Do not answer for either counsel, invent facts or citations, or decide the case.`;
+    const response = await authFetch(`${API_URL}/api/analyze`, credential, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model_preference: "quick",
+        query: `${roleInstruction}\n\nReturn only the spoken courtroom dialogue, with no headings, analysis, coaching, or JSON.`,
+        ephemeral_context: `COURT: ${activeTemplate.court}\nCASE: ${activeTemplate.title}\nFIELD: ${activeTemplate.legal_field || "Criminal Law"}\nSCENARIO: ${activeTemplate.scenario_text}\nMATERIAL FACTS:\n${activeTemplate.facts.map((fact) => `- ${fact}`).join("\n")}\nLEGAL ISSUES PROVIDED FOR THIS EXERCISE:\n${activeTemplate.key_statutory_points.map((point) => `- ${point}`).join("\n")}\nRECENT COURTROOM TRANSCRIPT:\n${contextTurns.slice(-12).map((turn) => `${turn.roleTitle}: ${turn.text}`).join("\n")}\n\nTreat these supplied facts and issues as the entire case record. This is a legal education simulation, not a real court proceeding.`,
+      }),
+    });
+    if (!response.ok) {
+      const payload = await response.json().catch(() => ({}));
+      throw new Error(typeof payload.detail === "string" ? payload.detail : "The courtroom could not respond. Please try again.");
+    }
+    const payload = await response.json();
+    const analysis = payload.analysis || {};
+    const dialogue = String(analysis.conversational_reply || analysis.general_analysis || analysis.situation_meaning || "").trim();
+    if (!dialogue) throw new Error("The courtroom response was empty. Please try again.");
+    return dialogue;
+  }
+
   async function handleSendArgument(customText?: string) {
     const userText = (customText || inputArgument).trim();
-    if (!userText || isSubmittingTurn || !activeTemplate) return;
+    if (!userText || isSubmittingTurn || !activeTemplate || courtroomPhase !== "ready") return;
 
     // Record window scroll position to lock it in place — never let page go down!
     const currentScrollY = typeof window !== "undefined" ? window.scrollY : 0;
@@ -217,6 +257,7 @@ function StudentSimulatorPage() {
     ];
     setTurns(newTurns);
     setIsSubmittingTurn(true);
+    setCourtroomPhase("waiting_opposition");
 
     if (typeof window !== "undefined") {
       requestAnimationFrame(() => {
@@ -224,71 +265,73 @@ function StudentSimulatorPage() {
       });
     }
 
-    // Dynamic simulated courtroom interactions for the selected field.
-    setTimeout(() => {
+    try {
+      const oppositionReply = await requestCourtroomReply("opposition", newTurns);
       triggerGavel();
-      const lower = userText.toLowerCase();
-      let judgeReply = "";
-      let prosReply = "";
+      const oppositionTurn: ChatTurn = {
+        sender: "prosecutor",
+        name: activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "Adv. Alok Verma" : "Opposing Counsel",
+        roleTitle: activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "Public Prosecutor (State)" : "Opposing Counsel",
+        text: oppositionReply,
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        type: "objection",
+      };
+      setTurns((previous) => [...previous, oppositionTurn]);
+      setCourtroomPhase("opposition_review");
+    } catch (error) {
+      setCourtroomPhase("opposition_error");
+      toast.error(error instanceof Error ? error.message : "Could not get opposing counsel's response.");
+    } finally {
+      setIsSubmittingTurn(false);
+      if (typeof window !== "undefined") requestAnimationFrame(() => window.scrollTo({ top: currentScrollY, behavior: "instant" }));
+    }
+  }
 
-      if (activeTemplate.legal_field && activeTemplate.legal_field !== "Criminal Law") {
-        prosReply = activeTemplate.opposing_position || "Opposing counsel asks the Court to reject the submission on the present record.";
-        judgeReply = activeTemplate.judge_follow_up || "Counsel, identify the governing legal test and connect it to the evidence in this record.";
-      } else if (lower.includes("479") || lower.includes("undertrial") || lower.includes("one-third")) {
-        prosReply =
-          "State Counsel: The application is vehemently opposed. The accused was found in possession of stolen property in a public place. Release under 479 cannot be automatic.";
-        judgeReply =
-          "Counsel, the Court notes your reliance on Section 479(1) Proviso 1 of BNSS, 2023. Does your client have any concurrent FIRs registered against him or is this his first prosecution?";
-      } else if (lower.includes("480") || lower.includes("bail") || lower.includes("antil")) {
-        prosReply =
-          "State Counsel: Investigation was completed only days ago. Bail should not be granted without heavy sureties.";
-        judgeReply =
-          "Learned counsel, under the Satender Kumar Antil guidelines, this falls within Category A offences. Has recovery of the alleged property been completed by the investigating agency?";
-      } else if (lower.includes("63") || lower.includes("certificate") || lower.includes("bsa") || lower.includes("electronic")) {
-        prosReply =
-          "Public Prosecutor: The IO has certified the chats through the general case diary entry. The electronic printouts are genuine.";
-        judgeReply =
-          "Counsel, the prosecution argues the diary suffices. Under Arjun Panditrao Khotkar, secondary electronic records require a specific Section 63 BSA certificate. How does the absence impact framing of charges?";
-      } else if (lower.includes("civil") || lower.includes("contract") || lower.includes("cheating") || lower.includes("316") || lower.includes("318")) {
-        prosReply =
-          "State Counsel: An amount of ₹15,00,000 was transferred and goods were diverted. Dishonest intention is evident.";
-        judgeReply =
-          "The Court is examining the ingredient of fraudulent inducement at inception. How do you distinguish commercial breach of agreement from dishonest misappropriation under BNS 316?";
-      } else {
-        judgeReply =
-          "Counsel, the Bench is listening. Please cite the applicable statutory sections and how the factual matrix satisfies the legal threshold.";
-      }
-
-      const additions: ChatTurn[] = [];
-      if (prosReply) {
-        additions.push({
-          sender: "prosecutor",
-          name: activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "Adv. Alok Verma" : "Opposing Counsel",
-          roleTitle: activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "Public Prosecutor (State)" : "Opposing Counsel",
-          text: prosReply,
-          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-          type: "objection",
-        });
-      }
-      additions.push({
+  async function handleCallTheBench() {
+    if ((courtroomPhase !== "opposition_review" && courtroomPhase !== "judge_error") || isSubmittingTurn) return;
+    setIsSubmittingTurn(true);
+    setCourtroomPhase("waiting_judge");
+    try {
+      const judgeReply = await requestCourtroomReply("judge", turns);
+      triggerGavel();
+      setTurns((previous) => [...previous, {
         sender: "judge",
         name: "Presiding Judge",
         roleTitle: "Bench (Presiding Officer)",
         text: judgeReply,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         type: "question",
-      });
-
-      setTurns((prev) => [...prev, ...additions]);
+      }]);
+      setCourtroomPhase("ready");
+    } catch (error) {
+      setCourtroomPhase("judge_error");
+      toast.error(error instanceof Error ? error.message : "Could not get the Bench's response.");
+    } finally {
       setIsSubmittingTurn(false);
+    }
+  }
 
-      // Keep user at the courtroom podium & arena without page jump
-      if (typeof window !== "undefined") {
-        requestAnimationFrame(() => {
-          window.scrollTo({ top: currentScrollY, behavior: "instant" });
-        });
-      }
-    }, 1100);
+  async function handleRetryOpposition() {
+    if (courtroomPhase !== "opposition_error" || isSubmittingTurn) return;
+    setIsSubmittingTurn(true);
+    setCourtroomPhase("waiting_opposition");
+    try {
+      const reply = await requestCourtroomReply("opposition", turns);
+      setTurns((previous) => [...previous, {
+        sender: "prosecutor",
+        name: activeTemplate?.legal_field === "Criminal Law" || !activeTemplate?.legal_field ? "Adv. Alok Verma" : "Opposing Counsel",
+        roleTitle: activeTemplate?.legal_field === "Criminal Law" || !activeTemplate?.legal_field ? "Public Prosecutor (State)" : "Opposing Counsel",
+        text: reply,
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        type: "objection",
+      }]);
+      setCourtroomPhase("opposition_review");
+    } catch (error) {
+      setCourtroomPhase("opposition_error");
+      toast.error(error instanceof Error ? error.message : "Could not get opposing counsel's response.");
+    } finally {
+      setIsSubmittingTurn(false);
+    }
   }
 
   function handleConcludeSimulation() {
@@ -363,6 +406,7 @@ function StudentSimulatorPage() {
               <button
                 type="button"
                 onClick={handleAdjournSession}
+                disabled={isSubmittingTurn}
                 className="apple-glass-pill px-3.5 py-1.5 text-xs text-amber-300 hover:text-white border-amber-500/40 hover:bg-amber-950/50 flex items-center gap-1.5 transition-all cursor-pointer font-medium"
                 title="Adjourn session and save proceedings to resume from where you left off at your convenience"
               >
@@ -406,7 +450,7 @@ function StudentSimulatorPage() {
             inputArgument={inputArgument}
             onInputChange={setInputArgument}
             onSubmitArgument={handleSendArgument}
-            isSubmittingTurn={isSubmittingTurn}
+            isSubmittingTurn={isSubmittingTurn || courtroomPhase !== "ready"}
             onQuickSubmission={(text) => handleSendArgument(text)}
           />
 
@@ -540,7 +584,7 @@ function StudentSimulatorPage() {
                   </span>
                 </div>
                 <span className="text-[11px] font-mono text-neutral-400">
-                  {turns.length} submissions recorded
+                  {turns.length} turns on the record
                 </span>
               </div>
 
@@ -595,11 +639,24 @@ function StudentSimulatorPage() {
                     </div>
                   );
                 })}
-                {isSubmittingTurn && (
-                  <div className="flex items-center gap-2 text-xs font-mono text-amber-300 pt-2 p-3 bg-black/40 rounded-xl border border-amber-500/30 animate-pulse">
-                    <Gavel className="h-4 w-4 animate-spin text-amber-400" />
-                    <span>The Bench is deliberating upon counsel's submission...</span>
+                {courtroomPhase === "waiting_opposition" && (
+                  <div className="rounded-xl border border-rose-500/30 bg-rose-950/30 p-3 text-xs text-rose-200" role="status">Opposing counsel is preparing a response to your submission…</div>
+                )}
+                {courtroomPhase === "opposition_review" && (
+                  <div className="sticky bottom-0 rounded-2xl border border-amber-400/40 bg-[#1a1009]/95 p-4 shadow-xl space-y-2">
+                    <p className="text-sm font-semibold text-white">Take your time to read the opposing argument.</p>
+                    <p className="text-xs text-neutral-300">When you’re ready, call on the Bench. The judge will ask a follow-up based on the exchange.</p>
+                    <button type="button" onClick={handleCallTheBench} className="rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-black hover:bg-amber-300">I’ve read it — call the Bench</button>
                   </div>
+                )}
+                {(courtroomPhase === "opposition_error" || courtroomPhase === "judge_error") && (
+                  <div className="rounded-xl border border-rose-500/30 bg-rose-950/30 p-3 space-y-2" role="alert">
+                    <p className="text-xs text-rose-200">The courtroom response could not be loaded. Your submission and the existing record are saved.</p>
+                    <button type="button" onClick={courtroomPhase === "opposition_error" ? handleRetryOpposition : handleCallTheBench} className="rounded-lg border border-rose-300/30 px-3 py-1.5 text-xs text-white hover:bg-rose-500/15">Retry response</button>
+                  </div>
+                )}
+                {courtroomPhase === "waiting_judge" && (
+                  <div className="rounded-xl border border-amber-500/30 bg-amber-950/30 p-3 text-xs text-amber-200" role="status">The Bench is considering the exchange…</div>
                 )}
               </div>
 

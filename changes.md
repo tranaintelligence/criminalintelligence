@@ -1797,3 +1797,15 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 ### Considerations
 - Section index fallbacks do not contain statutory wording. Users are directed to each Act's official India Code source for verified text; do not represent index placeholders as official or complete legal content.
 - Criminal Psychology is educational subject matter, not a statute, diagnosis, or case-specific legal assessment.
+
+## [2026-12-09] - Made Case Simulator a Turn-Based Courtroom Exchange
+
+### Changes
+- Replaced keyword-based canned opposing and judge replies with contextual role dialogue generated through the existing authenticated legal analysis service.
+- After each advocate submission, opposing counsel responds first. The advocate podium stays disabled while the argument is displayed, and proceedings wait until the user selects “I've read it — call the Bench.”
+- The Judge then asks a focused follow-up based on the case record and dialogue. The advocate can answer and continue the exchange.
+- Added waiting, retry, and error states while preserving the courtroom transcript and adjourn/resume phase.
+
+### Considerations
+- Courtroom voices are dynamically generated AI role-play, not live human participants or real judicial decisions. Prompts constrain the roles to the provided scenario record and prohibit inventing facts/citations, but generated dialogue still requires verification for legal accuracy.
+- The turn-by-turn pause is user-controlled; there is no countdown that rushes reading.
