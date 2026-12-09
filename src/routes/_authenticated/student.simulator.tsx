@@ -157,8 +157,8 @@ const OPPOSITION_TACTICS = [
 ];
 
 function buildOppositionFallback(template: SimulationTemplate, round: number, avoid: string[] = [], latestSubmission = "") {
-  const points = template.key_statutory_points;
-  const facts = template.facts;
+  const points = Array.isArray(template.key_statutory_points) ? template.key_statutory_points : [];
+  const facts = Array.isArray(template.facts) ? template.facts : [];
   const point = points[round % Math.max(1, points.length)] || template.legal_field || "the governing legal test";
   const fact = facts[round % Math.max(1, facts.length)] || template.scenario_text;
   const alternatives = [
@@ -175,6 +175,18 @@ function buildOppositionFallback(template: SimulationTemplate, round: number, av
     if (!avoid.some((previous) => dialogueSimilarity(tailored, previous) >= 0.55)) return tailored;
   }
   return `${alternatives[(round + 1) % alternatives.length]} Counsel's latest answer does not resolve that distinct issue.`;
+}
+
+function makeOppositionTurn(template: SimulationTemplate, dialogue: string): ChatTurn {
+  const isCriminal = template.legal_field === "Criminal Law" || !template.legal_field;
+  return {
+    sender: "prosecutor",
+    name: isCriminal ? "Adv. Alok Verma" : "Opposing Counsel",
+    roleTitle: isCriminal ? "Public Prosecutor (State)" : "Opposing Counsel",
+    text: dialogue,
+    timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    type: "objection",
+  };
 }
 
 function buildBenchFallback(template: SimulationTemplate, round: number, avoid: string[] = []): string {
@@ -368,12 +380,20 @@ function StudentSimulatorPage() {
     return { dialogue, irrelevant };
   }
 
+  function continueWithOppositionFallback(contextTurns: ChatTurn[], error: unknown) {
+    if (!activeTemplate) return;
+    const previousOpposition = contextTurns.filter((turn) => turn.sender === "prosecutor").map((turn) => turn.text);
+    const latestSubmission = [...contextTurns].reverse().find((turn) => turn.sender === "advocate")?.text || "";
+    const dialogue = buildOppositionFallback(activeTemplate, previousOpposition.length, previousOpposition, latestSubmission);
+    setTurns((previous) => [...previous, makeOppositionTurn(activeTemplate, dialogue)]);
+    setCourtroomPhase("opposition_review");
+    console.warn("Live opposition response failed; continuing with the case-record fallback.", error);
+    toast.warning("Live counsel is unavailable. The case-based opposition has responded, and you can continue the hearing.");
+  }
+
   async function handleSendArgument(customText?: string) {
     const userText = (customText || inputArgument).trim();
     if (!userText || isSubmittingTurn || !activeTemplate || courtroomPhase !== "ready") return;
-
-    // Record window scroll position to lock it in place — never let page go down!
-    const currentScrollY = typeof window !== "undefined" ? window.scrollY : 0;
 
     setInputArgument("");
     const newTurns: ChatTurn[] = [
@@ -390,12 +410,6 @@ function StudentSimulatorPage() {
     setTurns(newTurns);
     setIsSubmittingTurn(true);
     setCourtroomPhase("waiting_opposition");
-
-    if (typeof window !== "undefined") {
-      requestAnimationFrame(() => {
-        window.scrollTo({ top: currentScrollY, behavior: "instant" });
-      });
-    }
 
     try {
       const response = await requestCourtroomReply("opposition", newTurns);
@@ -418,22 +432,12 @@ function StudentSimulatorPage() {
       const oppositionDialogue = response.dialogue.includes("?") || repeatsOwnArgument
         ? buildOppositionFallback(activeTemplate, previousOpposition.length, previousOpposition, userText)
         : response.dialogue;
-      const oppositionTurn: ChatTurn = {
-        sender: "prosecutor",
-        name: activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "Adv. Alok Verma" : "Opposing Counsel",
-        roleTitle: activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "Public Prosecutor (State)" : "Opposing Counsel",
-        text: oppositionDialogue,
-        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        type: "objection",
-      };
-      setTurns((previous) => [...previous, oppositionTurn]);
+      setTurns((previous) => [...previous, makeOppositionTurn(activeTemplate, oppositionDialogue)]);
       setCourtroomPhase("opposition_review");
     } catch (error) {
-      setCourtroomPhase("opposition_error");
-      toast.error(error instanceof Error ? error.message : "Could not get opposing counsel's response.");
+      continueWithOppositionFallback(newTurns, error);
     } finally {
       setIsSubmittingTurn(false);
-      if (typeof window !== "undefined") requestAnimationFrame(() => window.scrollTo({ top: currentScrollY, behavior: "instant" }));
     }
   }
 
@@ -514,8 +518,7 @@ function StudentSimulatorPage() {
       }]);
       setCourtroomPhase("opposition_review");
     } catch (error) {
-      setCourtroomPhase("opposition_error");
-      toast.error(error instanceof Error ? error.message : "Could not get opposing counsel's response.");
+      continueWithOppositionFallback(turns, error);
     } finally {
       setIsSubmittingTurn(false);
     }

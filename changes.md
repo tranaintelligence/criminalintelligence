@@ -1889,3 +1889,13 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - No separate generated or auxiliary case simulator files were introduced by the crash fixes; the simulator route itself was restored.
+
+## [2026-12-09] - Kept Opposition Speaking When Live Analysis Fails
+
+### Changes
+- Removed Safari-incompatible instant window scrolling from case submission and response completion.
+- Added a case-fact and legal-issue fallback opposition turn when the analysis service request fails, so the advocate can still review the opposition and continue the hearing.
+- Reused one opposition-turn constructor for live and fallback responses and guarded fallback fact and issue arrays.
+
+### Considerations
+- The fallback is a clearly surfaced educational simulation response based on the selected case record; live AI dialogue is used when the analysis service responds successfully.
