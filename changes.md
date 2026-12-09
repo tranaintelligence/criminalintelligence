@@ -1850,3 +1850,14 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - Quick submissions are editable examples based only on each simulation's supplied materials; users should verify legal citations and adapt arguments to the case record.
+
+## [2026-12-09] - Gave Courtroom Roles Distinct Turn Strategies
+
+### Changes
+- Added separate opposition and Bench turn histories to their prompts, including prior arguments and prior judge questions.
+- Rotated opposing-counsel tactics across legal threshold, record facts, evidentiary gaps, relief scope, and application, instructing counsel to advance a new argument rather than ask questions.
+- Gave each Bench follow-up a fresh case issue and added repeat detection against prior counsel and Bench dialogue.
+- Added case-based fallback arguments and Bench questions when the model repeats earlier dialogue or crosses roles.
+
+### Considerations
+- The analysis service can still produce a weak or overlapping reply; repeated output is replaced with a distinct case-fact or legal-issue prompt. It remains an educational simulation.

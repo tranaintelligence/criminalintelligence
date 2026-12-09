@@ -148,6 +148,52 @@ function dialogueSimilarity(left: string, right: string): number {
   return overlap / Math.min(a.size, b.size);
 }
 
+const OPPOSITION_TACTICS = [
+  "challenge how the governing legal threshold is met on this record",
+  "test the advocate's inference against one specific recorded fact",
+  "identify an evidentiary gap that matters to the requested relief",
+  "address the scope or safeguards of the relief sought",
+  "distinguish the advocate's legal point from the decisive fact in this case",
+];
+
+function buildOppositionFallback(template: SimulationTemplate, round: number, avoid: string[] = []): string {
+  const points = template.key_statutory_points;
+  const facts = template.facts;
+  const point = points[round % Math.max(1, points.length)] || template.legal_field || "the governing legal test";
+  const fact = facts[round % Math.max(1, facts.length)] || template.scenario_text;
+  const alternatives = [
+    `The State's position turns on ${point}. The Court should test that threshold against the recorded fact that ${fact}`,
+    `My learned friend's submission gives insufficient weight to this part of the record: ${fact} The State says that fact must be assessed under ${point}.`,
+    `The evidence identified so far leaves that inference contested. In particular, ${fact} The State submits that ${point} must be applied to the whole record.`,
+    `Even on counsel's reading, the relief must be confined to what the record supports. Here, ${fact} That is material to the Court's approach to ${point}.`,
+    `The remaining issue is not resolved by repeating the statutory point. The Court must also weigh that ${fact} against the test in ${point}.`,
+  ];
+  for (let offset = 0; offset < alternatives.length; offset += 1) {
+    const candidate = alternatives[(round + offset) % alternatives.length];
+    if (!avoid.some((previous) => dialogueSimilarity(candidate, previous) >= 0.55)) return candidate;
+  }
+  return alternatives[(round + 1) % alternatives.length];
+}
+
+function buildBenchFallback(template: SimulationTemplate, round: number, avoid: string[] = []): string {
+  const points = template.key_statutory_points;
+  const facts = template.facts;
+  const point = points[round % Math.max(1, points.length)] || template.legal_field || "the issue before the Court";
+  const fact = facts[(round + 1) % Math.max(1, facts.length)] || template.scenario_text;
+  const alternatives = [
+    `Counsel, where in the record is the strongest support for your position on ${point}?`,
+    `How do you reconcile the recorded fact that ${fact} with your submission on ${point}?`,
+    `What narrower relief would address ${fact} without deciding more than the issue in ${point}?`,
+    `Which material fact in the record does the opposing argument leave unanswered, and how does it affect ${point}?`,
+    `What evidence permits the Court to draw the inference you urge from ${fact}?`,
+  ];
+  for (let offset = 0; offset < alternatives.length; offset += 1) {
+    const candidate = alternatives[(round + offset) % alternatives.length];
+    if (!avoid.some((previous) => dialogueSimilarity(candidate, previous) >= 0.55)) return candidate;
+  }
+  return alternatives[(round + 1) % alternatives.length];
+}
+
 function StudentSimulatorPage() {
   const { credential } = useAuth();
   const [templates, setTemplates] = useState<SimulationTemplate[]>([]);
@@ -285,19 +331,25 @@ function StudentSimulatorPage() {
 
   async function requestCourtroomReply(speaker: "opposition" | "judge", contextTurns: ChatTurn[]) {
     if (!activeTemplate) throw new Error("No active case is selected.");
+    const priorOppositionTurns = contextTurns.filter((turn) => turn.sender === "prosecutor");
+    const priorBenchTurns = contextTurns.filter((turn) => turn.sender === "judge");
+    const oppositionRound = priorOppositionTurns.length;
+    const benchRound = Math.max(0, priorBenchTurns.length - 1);
+    const oppositionTactic = OPPOSITION_TACTICS[oppositionRound % OPPOSITION_TACTICS.length];
+    const freshBenchPoint = activeTemplate.key_statutory_points[benchRound % Math.max(1, activeTemplate.key_statutory_points.length)] || activeTemplate.title;
     const speakerName = speaker === "opposition"
       ? (activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "State Counsel" : "Opposing Counsel")
       : "Presiding Judge";
     const roleInstruction = speaker === "opposition"
-      ? `Speak as ${speakerName} in a realistic, sharp but professionally civil courtroom exchange. Address the advocate directly and rebut the strongest case-specific point with one clear argument grounded in the supplied record. Maximum 2–3 spoken sentences and 70 words. Do not give legal advice, explain general rights, list options, use question-and-answer format, or speak for the advocate. Never invent facts or legal citations. First assess whether the latest advocate submission is materially relevant. If unrelated or materially off-topic, begin with exactly [[IRRELEVANT]], do not debate that point, and briefly direct counsel to the issues before the Court. Otherwise omit the marker.`
-      : `Speak as the Presiding Judge. Ask one short, pointed, fair courtroom question arising from the actual exchange. Maximum 2 spoken sentences and 45 words. Ask about an unresolved factual or legal issue; do not repeat opposing counsel's argument, do not ask the same question as opposing counsel, and do not answer your own question. Do not give legal advice, list rules, decide the case, or invent facts/citations. If opposing counsel's latest argument is materially irrelevant, begin with exactly [[IRRELEVANT]]; the Court will bang the gavel and redirect counsel.`;
+      ? `Speak as ${speakerName} in a realistic, sharp but professionally civil courtroom exchange. This is opposition turn ${oppositionRound + 1}. Take this fresh line of argument: ${oppositionTactic}. Respond directly to the advocate's latest submission, add a new counterpoint not raised in your earlier submissions, and do not ask questions. Maximum 2–3 spoken sentences and 70 words. Do not repeat or paraphrase your earlier points, give legal advice, explain general rights, list options, use question-and-answer format, or speak for the advocate. Never invent facts or legal citations. First assess whether the latest advocate submission is materially relevant. If unrelated or materially off-topic, begin with exactly [[IRRELEVANT]], do not debate that point, and briefly direct counsel to the issues before the Court. Otherwise omit the marker.`
+      : `Speak as the Presiding Judge. This is follow-up ${benchRound + 1}. Ask one short, pointed, fair courtroom question testing this fresh issue: ${freshBenchPoint}. Maximum 2 spoken sentences and 45 words. Ask about an unresolved issue not already asked by the Bench or argued by opposing counsel. Do not repeat or paraphrase either speaker, do not answer your own question, give legal advice, list rules, decide the case, or invent facts/citations. If opposing counsel's latest argument is materially irrelevant, begin with exactly [[IRRELEVANT]]; the Court will bang the gavel and redirect counsel.`;
     const response = await authFetch(`${API_URL}/api/analyze`, credential, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model_preference: "quick",
         query: `${roleInstruction}\n\nReturn only natural spoken dialogue, with no Markdown, headings, bullets, links, URLs, analysis, coaching, or citations rendered as links. Plain spoken legal references are fine.`,
-        ephemeral_context: `COURT: ${activeTemplate.court}\nCASE: ${activeTemplate.title}\nFIELD: ${activeTemplate.legal_field || "Criminal Law"}\nSCENARIO: ${activeTemplate.scenario_text}\nMATERIAL FACTS:\n${activeTemplate.facts.map((fact) => `- ${fact}`).join("\n")}\nLEGAL ISSUES PROVIDED FOR THIS EXERCISE:\n${activeTemplate.key_statutory_points.map((point) => `- ${point}`).join("\n")}\nCASE-SPECIFIC BENCH QUESTION TO TEST (do not repeat verbatim if already asked): ${activeTemplate.judge_follow_up || activeTemplate.opening_prompt}\nRECENT COURTROOM TRANSCRIPT:\n${contextTurns.slice(-12).map((turn) => `${turn.roleTitle}: ${turn.text}`).join("\n")}\n\nTreat these supplied facts and issues as the entire case record. This is a legal education simulation, not a real court proceeding.`,
+        ephemeral_context: `COURT: ${activeTemplate.court}\nCASE: ${activeTemplate.title}\nFIELD: ${activeTemplate.legal_field || "Criminal Law"}\nSCENARIO: ${activeTemplate.scenario_text}\nMATERIAL FACTS:\n${activeTemplate.facts.map((fact) => `- ${fact}`).join("\n")}\nLEGAL ISSUES PROVIDED FOR THIS EXERCISE:\n${activeTemplate.key_statutory_points.map((point) => `- ${point}`).join("\n")}\nCASE-SPECIFIC BENCH QUESTION TO TEST: ${activeTemplate.judge_follow_up || activeTemplate.opening_prompt}\nPRIOR OPPOSITION ARGUMENTS (do not reuse):\n${priorOppositionTurns.slice(-5).map((turn, index) => `${index + 1}. ${turn.text}`).join("\n") || "None yet"}\nPRIOR BENCH QUESTIONS (do not reuse):\n${priorBenchTurns.slice(1).slice(-5).map((turn, index) => `${index + 1}. ${turn.text}`).join("\n") || "None yet"}\nRECENT COURTROOM TRANSCRIPT:\n${contextTurns.slice(-16).map((turn) => `${turn.roleTitle}: ${turn.text}`).join("\n")}\n\nTreat these supplied facts and issues as the entire case record. This is a legal education simulation, not a real court proceeding.`,
       }),
     });
     if (!response.ok) {
@@ -359,11 +411,16 @@ function StudentSimulatorPage() {
         setCourtroomPhase("ready");
         return;
       }
+      const previousOpposition = turns.filter((turn) => turn.sender === "prosecutor").map((turn) => turn.text);
+      const repeatsOwnArgument = previousOpposition.some((argument) => dialogueSimilarity(response.dialogue, argument) >= 0.62);
+      const oppositionDialogue = response.dialogue.includes("?") || repeatsOwnArgument
+        ? buildOppositionFallback(activeTemplate, previousOpposition.length, previousOpposition)
+        : response.dialogue;
       const oppositionTurn: ChatTurn = {
         sender: "prosecutor",
         name: activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "Adv. Alok Verma" : "Opposing Counsel",
         roleTitle: activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "Public Prosecutor (State)" : "Opposing Counsel",
-        text: response.dialogue,
+        text: oppositionDialogue,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         type: "objection",
       };
@@ -394,12 +451,12 @@ function StudentSimulatorPage() {
       let judgeDialogue = response.dialogue;
       const repeatsOpposition = latestOpposition && dialogueSimilarity(judgeDialogue, latestOpposition.text) >= 0.45;
       const repeatsEarlierQuestion = previousJudgeQuestions.some((question) => dialogueSimilarity(judgeDialogue, question) >= 0.65);
+      const allPriorDialogue = [
+        ...previousJudgeQuestions,
+        ...turns.filter((turn) => turn.sender === "prosecutor").map((turn) => turn.text),
+      ];
       if (repeatsOpposition || repeatsEarlierQuestion) {
-        const fallbackQuestion = activeTemplate?.judge_follow_up || `Counsel, what record evidence supports your position on ${activeTemplate?.key_statutory_points[0] || activeTemplate?.title}?`;
-        const repeatsFallback = latestOpposition && dialogueSimilarity(fallbackQuestion, latestOpposition.text) >= 0.45;
-        judgeDialogue = repeatsFallback
-          ? `Counsel, what specific fact in this record most strongly supports your position on ${activeTemplate?.key_statutory_points[0] || activeTemplate?.title}, and why?`
-          : fallbackQuestion;
+        judgeDialogue = buildBenchFallback(activeTemplate, Math.max(0, priorBenchTurns - 1), allPriorDialogue);
       }
       setTurns((previous) => [...previous, {
         sender: "judge",
@@ -440,11 +497,16 @@ function StudentSimulatorPage() {
         triggerGavel();
         return;
       }
+      const previousOpposition = turns.filter((turn) => turn.sender === "prosecutor").map((turn) => turn.text);
+      const repeatsOwnArgument = previousOpposition.some((argument) => dialogueSimilarity(response.dialogue, argument) >= 0.62);
+      const oppositionDialogue = response.dialogue.includes("?") || repeatsOwnArgument
+        ? buildOppositionFallback(activeTemplate!, previousOpposition.length, previousOpposition)
+        : response.dialogue;
       setTurns((previous) => [...previous, {
         sender: "prosecutor",
         name: activeTemplate?.legal_field === "Criminal Law" || !activeTemplate?.legal_field ? "Adv. Alok Verma" : "Opposing Counsel",
         roleTitle: activeTemplate?.legal_field === "Criminal Law" || !activeTemplate?.legal_field ? "Public Prosecutor (State)" : "Opposing Counsel",
-        text: response.dialogue,
+        text: oppositionDialogue,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         type: "objection",
       }]);
