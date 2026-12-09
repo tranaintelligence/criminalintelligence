@@ -114,6 +114,40 @@ function keepCourtroomReplyConcise(value: string, wordLimit: number): string {
   return result;
 }
 
+function buildCaseQuickSubmissions(template: SimulationTemplate) {
+  const legalPoint = template.key_statutory_points[0] || template.legal_field || "the governing legal framework";
+  const nextLegalPoint = template.key_statutory_points[1] || legalPoint;
+  const firstFact = template.facts[0] || template.scenario_text;
+  const secondFact = template.facts[1] || firstFact;
+  const thirdFact = template.facts[2] || secondFact;
+  const opponentPosition = template.opposing_position || "the other side disputes the relief sought";
+  return [
+    {
+      label: "Lead with the governing issue",
+      text: `May it please the Court. This matter concerns ${template.title}. The governing issue is ${legalPoint}. The record states that ${firstFact} I ask the Court to assess that fact under the applicable legal test.`,
+    },
+    {
+      label: "Answer the opposing position",
+      text: `My learned friend's position is that ${opponentPosition} The record also shows that ${secondFact} In light of ${nextLegalPoint}, that point should be weighed against the actual evidence before the Court.`,
+    },
+    {
+      label: "Connect the facts to the law",
+      text: `The material fact is that ${thirdFact} Read with ${legalPoint}, it bears directly on the issue in ${template.title}. I ask the Court to focus on the record and the relief properly available on these facts.`,
+    },
+  ];
+}
+
+function dialogueSimilarity(left: string, right: string): number {
+  const stopWords = new Set(["what", "that", "this", "with", "from", "were", "your", "their", "court", "counsel", "under", "case", "record", "should", "does", "have", "would", "could", "about", "which"]);
+  const words = (text: string) => new Set(text.toLowerCase().match(/[a-z0-9]+/g)?.filter((word) => word.length > 3 && !stopWords.has(word)) || []);
+  const a = words(left);
+  const b = words(right);
+  if (!a.size || !b.size) return 0;
+  let overlap = 0;
+  for (const word of a) if (b.has(word)) overlap += 1;
+  return overlap / Math.min(a.size, b.size);
+}
+
 function StudentSimulatorPage() {
   const { credential } = useAuth();
   const [templates, setTemplates] = useState<SimulationTemplate[]>([]);
@@ -256,14 +290,14 @@ function StudentSimulatorPage() {
       : "Presiding Judge";
     const roleInstruction = speaker === "opposition"
       ? `Speak as ${speakerName} in a realistic, sharp but professionally civil courtroom exchange. Address the advocate directly and rebut the strongest case-specific point with one clear argument grounded in the supplied record. Maximum 2–3 spoken sentences and 70 words. Do not give legal advice, explain general rights, list options, use question-and-answer format, or speak for the advocate. Never invent facts or legal citations. First assess whether the latest advocate submission is materially relevant. If unrelated or materially off-topic, begin with exactly [[IRRELEVANT]], do not debate that point, and briefly direct counsel to the issues before the Court. Otherwise omit the marker.`
-      : `Speak as the Presiding Judge. Ask one short, pointed, fair courtroom question arising from the actual exchange. Maximum 2 spoken sentences and 45 words. Do not give legal advice, list rules, decide the case, or invent facts/citations. If opposing counsel's latest argument is materially irrelevant, begin with exactly [[IRRELEVANT]]; the Court will bang the gavel and redirect counsel.`;
+      : `Speak as the Presiding Judge. Ask one short, pointed, fair courtroom question arising from the actual exchange. Maximum 2 spoken sentences and 45 words. Ask about an unresolved factual or legal issue; do not repeat opposing counsel's argument, do not ask the same question as opposing counsel, and do not answer your own question. Do not give legal advice, list rules, decide the case, or invent facts/citations. If opposing counsel's latest argument is materially irrelevant, begin with exactly [[IRRELEVANT]]; the Court will bang the gavel and redirect counsel.`;
     const response = await authFetch(`${API_URL}/api/analyze`, credential, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model_preference: "quick",
         query: `${roleInstruction}\n\nReturn only natural spoken dialogue, with no Markdown, headings, bullets, links, URLs, analysis, coaching, or citations rendered as links. Plain spoken legal references are fine.`,
-        ephemeral_context: `COURT: ${activeTemplate.court}\nCASE: ${activeTemplate.title}\nFIELD: ${activeTemplate.legal_field || "Criminal Law"}\nSCENARIO: ${activeTemplate.scenario_text}\nMATERIAL FACTS:\n${activeTemplate.facts.map((fact) => `- ${fact}`).join("\n")}\nLEGAL ISSUES PROVIDED FOR THIS EXERCISE:\n${activeTemplate.key_statutory_points.map((point) => `- ${point}`).join("\n")}\nRECENT COURTROOM TRANSCRIPT:\n${contextTurns.slice(-12).map((turn) => `${turn.roleTitle}: ${turn.text}`).join("\n")}\n\nTreat these supplied facts and issues as the entire case record. This is a legal education simulation, not a real court proceeding.`,
+        ephemeral_context: `COURT: ${activeTemplate.court}\nCASE: ${activeTemplate.title}\nFIELD: ${activeTemplate.legal_field || "Criminal Law"}\nSCENARIO: ${activeTemplate.scenario_text}\nMATERIAL FACTS:\n${activeTemplate.facts.map((fact) => `- ${fact}`).join("\n")}\nLEGAL ISSUES PROVIDED FOR THIS EXERCISE:\n${activeTemplate.key_statutory_points.map((point) => `- ${point}`).join("\n")}\nCASE-SPECIFIC BENCH QUESTION TO TEST (do not repeat verbatim if already asked): ${activeTemplate.judge_follow_up || activeTemplate.opening_prompt}\nRECENT COURTROOM TRANSCRIPT:\n${contextTurns.slice(-12).map((turn) => `${turn.roleTitle}: ${turn.text}`).join("\n")}\n\nTreat these supplied facts and issues as the entire case record. This is a legal education simulation, not a real court proceeding.`,
       }),
     });
     if (!response.ok) {
@@ -349,15 +383,31 @@ function StudentSimulatorPage() {
     setIsSubmittingTurn(true);
     setCourtroomPhase("waiting_judge");
     try {
-      const response = await requestCourtroomReply("judge", turns);
+      const priorBenchTurns = turns.filter((turn) => turn.sender === "judge").length;
+      const firstCaseQuestion = priorBenchTurns <= 1 ? activeTemplate?.judge_follow_up : undefined;
+      const response = firstCaseQuestion
+        ? { dialogue: keepCourtroomReplyConcise(cleanCourtroomDialogue(firstCaseQuestion), 45), irrelevant: false }
+        : await requestCourtroomReply("judge", turns);
       triggerGavel();
+      const latestOpposition = [...turns].reverse().find((turn) => turn.sender === "prosecutor");
+      const previousJudgeQuestions = turns.filter((turn) => turn.sender === "judge").map((turn) => turn.text);
+      let judgeDialogue = response.dialogue;
+      const repeatsOpposition = latestOpposition && dialogueSimilarity(judgeDialogue, latestOpposition.text) >= 0.45;
+      const repeatsEarlierQuestion = previousJudgeQuestions.some((question) => dialogueSimilarity(judgeDialogue, question) >= 0.65);
+      if (repeatsOpposition || repeatsEarlierQuestion) {
+        const fallbackQuestion = activeTemplate?.judge_follow_up || `Counsel, what record evidence supports your position on ${activeTemplate?.key_statutory_points[0] || activeTemplate?.title}?`;
+        const repeatsFallback = latestOpposition && dialogueSimilarity(fallbackQuestion, latestOpposition.text) >= 0.45;
+        judgeDialogue = repeatsFallback
+          ? `Counsel, what specific fact in this record most strongly supports your position on ${activeTemplate?.key_statutory_points[0] || activeTemplate?.title}, and why?`
+          : fallbackQuestion;
+      }
       setTurns((previous) => [...previous, {
         sender: "judge",
         name: "Presiding Judge",
         roleTitle: "Bench (Presiding Officer)",
         text: response.irrelevant
           ? `Order. The Court will not entertain that irrelevant point. Counsel, address the issues before this Court: ${activeTemplate?.key_statutory_points.join("; ")}.`
-          : response.dialogue,
+          : judgeDialogue,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         type: "question",
       }]);
@@ -551,6 +601,7 @@ function StudentSimulatorPage() {
             onSubmitArgument={handleSendArgument}
             isSubmittingTurn={isSubmittingTurn || courtroomPhase !== "ready"}
             onQuickSubmission={(text) => handleSendArgument(text)}
+            quickSubmissions={buildCaseQuickSubmissions(activeTemplate)}
           />
 
           {/* ══════════════════════════════════════════════════════════════════
@@ -626,50 +677,6 @@ function StudentSimulatorPage() {
                 </div>
               </div>
 
-              {/* Quick Courtroom Prompts */}
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-[#1f1008] to-[#120804] border border-amber-500/30 space-y-2">
-                <span className="text-[10px] font-mono text-amber-400 uppercase font-bold block">
-                  Quick Submissions:
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    disabled={isSubmittingTurn || courtroomPhase !== "ready"}
-                    onClick={() =>
-                      handleSendArgument(
-                        "Hon'ble Bench, under Satender Kumar Antil v. CBI, this matter falls strictly within Category A. Recovery of the property is already effected and the accused has clean police antecedents."
-                      )
-                    }
-                    className="apple-glass-pill px-3 py-1.5 text-[11px] text-amber-300 hover:text-white border-amber-500/30 cursor-pointer disabled:opacity-40"
-                  >
-                    Cite Satender Antil & Category A
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isSubmittingTurn || courtroomPhase !== "ready"}
-                    onClick={() =>
-                      handleSendArgument(
-                        "The accused is an indigent first-time offender entitled to statutory release under Section 479(1) Proviso of BNSS, 2023 having undergone requisite detention."
-                      )
-                    }
-                    className="apple-glass-pill px-3 py-1.5 text-[11px] text-amber-300 hover:text-white border-amber-500/30 cursor-pointer disabled:opacity-40"
-                  >
-                    Argue Section 479 BNSS Undertrial Release
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isSubmittingTurn || courtroomPhase !== "ready"}
-                    onClick={() =>
-                      handleSendArgument(
-                        "I object to the admissibility of the electronic printouts under Section 63 BSA, 2023. The investigating agency failed to produce a valid certificate."
-                      )
-                    }
-                    className="apple-glass-pill px-3 py-1.5 text-[11px] text-amber-300 hover:text-white border-amber-500/30 cursor-pointer disabled:opacity-40"
-                  >
-                    Raise Section 63 BSA Objection
-                  </button>
-                </div>
-              </div>
             </div>
 
             {/* Right: The Live Courtroom Bar & Transcript (7 cols) */}

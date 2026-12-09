@@ -386,6 +386,7 @@ interface CourtroomPixelSceneProps {
   onSubmitArgument?: (text?: string) => void;
   isSubmittingTurn?: boolean;
   onQuickSubmission?: (text: string) => void;
+  quickSubmissions?: { label: string; text: string }[];
 }
 
 export function CourtroomPixelScene({
@@ -400,6 +401,7 @@ export function CourtroomPixelScene({
   onSubmitArgument,
   isSubmittingTurn = false,
   onQuickSubmission,
+  quickSubmissions = [],
 }: CourtroomPixelSceneProps) {
   const [crowdWhisper, setCrowdWhisper] = useState<string>("Gallery: Silence in Court");
   const [activeCam, setActiveCam] = useState<"arena" | "bench" | "bar">("arena");
@@ -818,51 +820,23 @@ export function CourtroomPixelScene({
           </button>
         </form>
 
-        {/* Quick Statutory Submission Pills */}
-        <div className="pt-2 border-t border-amber-500/20 flex flex-wrap items-center gap-2">
-          <span className="text-[10px] font-mono text-amber-300 uppercase font-bold shrink-0">
-            Quick Submissions:
-          </span>
-          <button
-            type="button"
-            onClick={() =>
-              onQuickSubmission &&
-              onQuickSubmission(
-                "Hon'ble Bench, under Satender Kumar Antil v. CBI, this matter falls strictly within Category A. Recovery of the property is already effected and the accused has clean police antecedents."
-              )
-            }
-            disabled={isSubmittingTurn}
-            className="apple-glass-pill px-3 py-1.5 text-[11px] text-amber-300 hover:text-white border-amber-500/30 cursor-pointer bg-black/50 hover:bg-amber-500/20 transition-colors"
-          >
-            ⚖️ Cite Satender Antil & Category A
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              onQuickSubmission &&
-              onQuickSubmission(
-                "The accused is an indigent first-time offender entitled to statutory release under Section 479(1) Proviso of BNSS, 2023 having undergone requisite detention."
-              )
-            }
-            disabled={isSubmittingTurn}
-            className="apple-glass-pill px-3 py-1.5 text-[11px] text-amber-300 hover:text-white border-amber-500/30 cursor-pointer bg-black/50 hover:bg-amber-500/20 transition-colors"
-          >
-            📜 Argue Section 479 BNSS Release
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              onQuickSubmission &&
-              onQuickSubmission(
-                "I object to the admissibility of the electronic printouts under Section 63 BSA, 2023. The investigating agency failed to produce a valid certificate."
-              )
-            }
-            disabled={isSubmittingTurn}
-            className="apple-glass-pill px-3 py-1.5 text-[11px] text-amber-300 hover:text-white border-amber-500/30 cursor-pointer bg-black/50 hover:bg-amber-500/20 transition-colors"
-          >
-            ⚠️ Raise Section 63 BSA Objection
-          </button>
-        </div>
+        {/* Case-specific optional prompts, built from this hearing's facts and issues. */}
+        {quickSubmissions.length > 0 && (
+          <div className="pt-2 border-t border-amber-500/20 flex flex-wrap items-center gap-2">
+            <span className="text-[10px] font-mono text-amber-300 uppercase font-bold shrink-0">Case prompts:</span>
+            {quickSubmissions.map((suggestion) => (
+              <button
+                key={suggestion.label}
+                type="button"
+                onClick={() => onQuickSubmission?.(suggestion.text)}
+                disabled={isSubmittingTurn}
+                className="apple-glass-pill px-3 py-1.5 text-[11px] text-amber-300 hover:text-white border-amber-500/30 cursor-pointer bg-black/50 hover:bg-amber-500/20 transition-colors disabled:opacity-40"
+              >
+                {suggestion.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

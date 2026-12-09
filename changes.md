@@ -1840,3 +1840,13 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - Counsel speech panels stack on narrow/mobile screens; paired columns appear at medium widths and above.
+
+## [2026-12-09] - Made Simulator Prompts Case-Specific and Bench Questions Distinct
+
+### Changes
+- Replaced repeated bail/evidence quick-submission examples with three prompts assembled from the selected case title, legal issues, facts, and opposing position; removed the duplicate prompt panel.
+- Used each case's curated Bench follow-up for the first judge turn, then prompted subsequent Bench dialogue to raise a distinct unresolved question.
+- Added similarity checks against the opposition's latest argument and earlier Bench questions, with a case-specific fallback question when the generated Bench reply repeats them.
+
+### Considerations
+- Quick submissions are editable examples based only on each simulation's supplied materials; users should verify legal citations and adapt arguments to the case record.
