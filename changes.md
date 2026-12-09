@@ -1821,3 +1821,12 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 ### Considerations
 - Relevance is classified by the configured language model against the case record and listed issues. Review the flag if a nuanced submission is incorrectly treated as off-topic.
 - Dialogue remains educational AI role-play; no real counsel or judge participates.
+
+## [2026-12-09] - Pair Advocate and Opposition Turns Side by Side
+
+### Changes
+- Reworked courtroom transcript rendering to group each advocate submission with the immediately following opposing-counsel response in an explicit two-column exchange row.
+- Kept judge statements and warnings as full-width turns, with the paired counsel layout collapsing to one column on mobile.
+
+### Considerations
+- Explicit pairing avoids CSS grid auto-placement moving opposition responses to the next row; preserve the grouped exchange structure if transcript rendering changes.

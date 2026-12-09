@@ -406,6 +406,29 @@ function StudentSimulatorPage() {
     toast.success("Courtroom hearing concluded! Bench evaluation generated.");
   }
 
+  function renderTranscriptTurn(turn: ChatTurn, index: number) {
+    const isAdvocate = turn.sender === "advocate";
+    const isJudge = turn.sender === "judge";
+    const isProsecutor = turn.sender === "prosecutor";
+    return (
+      <div key={index} className={`min-w-0 flex flex-col ${isJudge ? "items-center" : isAdvocate ? "items-start" : "items-end"}`}>
+        <div className="flex flex-wrap items-center gap-2 mb-1 px-1">
+          {isJudge && <PixelJudgeAvatar isGavelStriking={isGavelStriking} />}
+          {isProsecutor && <PixelOppositionAvatar isObjecting={true} />}
+          {isAdvocate && <PixelDefenseAvatar />}
+          <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${isJudge ? "bg-amber-500/20 text-amber-300 border border-amber-500/40" : isProsecutor ? "bg-rose-500/20 text-rose-300 border border-rose-500/40" : "bg-purple-500/20 text-purple-300 border border-purple-500/40"}`}>
+            {turn.roleTitle}
+          </span>
+          <span className="text-[10px] font-mono text-neutral-400">{turn.name}</span>
+          <span className="text-[9px] font-mono text-neutral-500 ml-auto">{turn.timestamp}</span>
+        </div>
+        <div className={`w-full p-4 rounded-2xl text-xs md:text-sm leading-relaxed break-words whitespace-pre-wrap shadow-lg ${isAdvocate ? "bg-gradient-to-r from-purple-950/70 to-purple-900/60 border border-purple-500/50 text-white rounded-tl-none font-sans" : isProsecutor ? "bg-gradient-to-r from-rose-950/60 to-red-900/50 border border-rose-500/40 text-rose-100 rounded-tr-none font-sans" : "bg-gradient-to-r from-[#2c170d] to-[#1c0f08] border border-amber-500/50 text-amber-50 rounded-t-2xl font-serif shadow-amber-950/40"}`}>
+          {turn.text}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="relative isolate min-h-screen space-y-6 max-w-7xl mx-auto pb-16">
       <StudentWorkspaceBackdrop scene="courtroom" />
@@ -644,55 +667,19 @@ function StudentSimulatorPage() {
               </div>
 
               {/* Dialogue Transcript Stream */}
-              <div ref={transcriptContainerRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden grid grid-cols-1 md:grid-cols-2 content-start gap-x-4 gap-y-4 pr-2">
+              <div ref={transcriptContainerRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden flex flex-col gap-4 pr-2">
                 {turns.map((t, i) => {
-                  const isAdvocate = t.sender === "advocate";
-                  const isJudge = t.sender === "judge";
-                  const isProsecutor = t.sender === "prosecutor";
-
-                  return (
-                    <div
-                      key={i}
-                      className={`min-w-0 flex flex-col ${
-                        isJudge ? "items-center md:col-span-2" : isAdvocate ? "items-start md:col-start-1" : "items-end md:col-start-2"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 mb-1 px-1">
-                        {isJudge && <PixelJudgeAvatar isGavelStriking={isGavelStriking} />}
-                        {isProsecutor && <PixelOppositionAvatar isObjecting={true} />}
-                        {isAdvocate && <PixelDefenseAvatar />}
-                        <span
-                          className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
-                            isJudge
-                              ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-                              : isProsecutor
-                              ? "bg-rose-500/20 text-rose-300 border border-rose-500/40"
-                              : "bg-purple-500/20 text-purple-300 border border-purple-500/40"
-                          }`}
-                        >
-                          {t.roleTitle}
-                        </span>
-                        <span className="text-[10px] font-mono text-neutral-400">
-                          {t.name}
-                        </span>
-                        <span className="text-[9px] font-mono text-neutral-500 ml-auto">
-                          {t.timestamp}
-                        </span>
+                  if (t.sender === "prosecutor" && turns[i - 1]?.sender === "advocate") return null;
+                  const opposition = t.sender === "advocate" && turns[i + 1]?.sender === "prosecutor" ? turns[i + 1] : null;
+                  if (opposition) {
+                    return (
+                      <div key={`exchange-${i}`} className="grid min-w-0 grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 items-start">
+                        {renderTranscriptTurn(t, i)}
+                        {renderTranscriptTurn(opposition, i + 1)}
                       </div>
-
-                      <div
-                        className={`w-full max-w-full p-4 rounded-2xl text-xs md:text-sm leading-relaxed break-words whitespace-pre-wrap shadow-lg ${
-                          isAdvocate
-                            ? "bg-gradient-to-r from-purple-950/70 to-purple-900/60 border border-purple-500/50 text-white rounded-tr-none font-sans"
-                            : isProsecutor
-                            ? "bg-gradient-to-r from-rose-950/60 to-red-900/50 border border-rose-500/40 text-rose-100 rounded-tl-none font-sans"
-                            : "bg-gradient-to-r from-[#2c170d] to-[#1c0f08] border border-amber-500/50 text-amber-50 rounded-tl-none font-serif shadow-amber-950/40"
-                        }`}
-                      >
-                        {t.text}
-                      </div>
-                    </div>
-                  );
+                    );
+                  }
+                  return <div key={`turn-${i}`} className={t.sender === "judge" ? "w-full" : "w-full md:w-1/2"}>{renderTranscriptTurn(t, i)}</div>;
                 })}
                 {courtroomPhase === "waiting_opposition" && (
                   <div className="col-span-full rounded-xl border border-rose-500/30 bg-rose-950/30 p-3 text-xs text-rose-200" role="status">Opposing counsel is preparing a response to your submission…</div>
