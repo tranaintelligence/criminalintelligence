@@ -1809,3 +1809,15 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 ### Considerations
 - Courtroom voices are dynamically generated AI role-play, not live human participants or real judicial decisions. Prompts constrain the roles to the provided scenario record and prohibit inventing facts/citations, but generated dialogue still requires verification for legal accuracy.
 - The turn-by-turn pause is user-controlled; there is no countdown that rushes reading.
+
+## [2026-12-09] - Refined Courtroom Dialogue and Relevance Conduct
+
+### Changes
+- Constrained judge and opposing counsel to concise, natural spoken exchanges and stripped Markdown headings, formatting, and links from dialogue before it appears in the transcript.
+- Reflowed transcript into opposing horizontal columns on wide screens, with judge turns spanning the panel; mobile remains a contained single-column scroll area.
+- Added a gavel interruption and relevant-issues warning when opposing counsel flags an advocate submission as materially off-topic.
+- Deducted five evaluation points per off-topic advocate submission, capped at twenty, and preserved the count when a session is adjourned.
+
+### Considerations
+- Relevance is classified by the configured language model against the case record and listed issues. Review the flag if a nuanced submission is incorrectly treated as off-topic.
+- Dialogue remains educational AI role-play; no real counsel or judge participates.

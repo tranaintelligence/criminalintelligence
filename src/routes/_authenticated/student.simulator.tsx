@@ -71,11 +71,27 @@ interface AdjournedSession {
   inputArgument: string;
   timestamp: string;
   courtroomPhase?: CourtroomPhase;
+  irrelevantSubmissions?: number;
 }
 
 type CourtroomPhase = "ready" | "waiting_opposition" | "opposition_review" | "waiting_judge" | "opposition_error" | "judge_error";
 
 const ADJOURNED_STORAGE_KEY = "trana_case_simulator_adjourned_session";
+
+function cleanCourtroomDialogue(value: string): string {
+  return value
+    .replace(/\[\[IRRELEVANT\]\]/gi, "")
+    .replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/gi, "$1")
+    .replace(/https?:\/\/\S+/gi, "")
+    .replace(/^\s{0,3}#{1,6}\s*/gm, "")
+    .replace(/```[\s\S]*?```/g, "")
+    .replace(/[*_~`]/g, "")
+    .replace(/^\s*[-•]\s+/gm, "")
+    .replace(/\s*\n+\s*/g, " ")
+    .replace(/^\s*(?:state counsel|opposing counsel|public prosecutor|presiding judge|judge)\s*:\s*/i, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
 
 function StudentSimulatorPage() {
   const { credential } = useAuth();
@@ -87,6 +103,7 @@ function StudentSimulatorPage() {
   const [inputArgument, setInputArgument] = useState("");
   const [isSubmittingTurn, setIsSubmittingTurn] = useState(false);
   const [courtroomPhase, setCourtroomPhase] = useState<CourtroomPhase>("ready");
+  const [irrelevantSubmissions, setIrrelevantSubmissions] = useState(0);
   const [isGavelStriking, setIsGavelStriking] = useState(false);
   const [adjournedSession, setAdjournedSession] = useState<AdjournedSession | null>(null);
   const [evaluationResult, setEvaluationResult] = useState<{
@@ -136,6 +153,7 @@ function StudentSimulatorPage() {
     setActiveTemplate(template);
     setEvaluationResult(null);
     setCourtroomPhase("ready");
+    setIrrelevantSubmissions(0);
     triggerGavel();
     setTurns([
       {
@@ -169,6 +187,7 @@ function StudentSimulatorPage() {
       inputArgument,
       timestamp: new Date().toISOString(),
       courtroomPhase,
+      irrelevantSubmissions,
     };
     try {
       localStorage.setItem(ADJOURNED_STORAGE_KEY, JSON.stringify(sessionData));
@@ -195,6 +214,7 @@ function StudentSimulatorPage() {
     setInputArgument(adjournedSession.inputArgument || "");
     setEvaluationResult(null);
     setCourtroomPhase(adjournedSession.courtroomPhase || "ready");
+    setIrrelevantSubmissions(adjournedSession.irrelevantSubmissions || 0);
     setIsSubmittingTurn(false);
     triggerGavel();
     toast.success(`Resumed trial for "${adjournedSession.template.title}" from where you left off.`);
@@ -214,14 +234,14 @@ function StudentSimulatorPage() {
       ? (activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "State Counsel" : "Opposing Counsel")
       : "Presiding Judge";
     const roleInstruction = speaker === "opposition"
-      ? `Speak as ${speakerName}. Respond directly to the advocate's latest submission with a plausible, concise opposing argument (about 70–120 words). Address the strongest point in that submission, rely only on the supplied case record and stated legal issues, and do not invent evidence, citations, or facts. Do not speak for the advocate or decide the case.`
-      : `Speak as the Presiding Judge. Respond to the actual exchange with one focused, fair courtroom question (about 30–70 words) that tests a disputed point in the advocate's and opposing counsel's arguments. Do not answer for either counsel, invent facts or citations, or decide the case.`;
+      ? `Speak as ${speakerName} in a realistic, sharp but professionally civil courtroom exchange. Directly challenge the advocate's latest point with the strongest case-specific counterargument, then support it using only the supplied record and listed legal issues. Keep it to 2–4 spoken sentences. Never invent facts or legal citations and never speak for the advocate. First assess whether the latest advocate submission is materially relevant to this case. If it is unrelated or materially off-topic, begin the response with exactly [[IRRELEVANT]], do not debate the irrelevant point, and state briefly that counsel must address the issues before the Court. Otherwise do not include that marker.`
+      : `Speak as the Presiding Judge in a realistic hearing. Ask one concise, fair, pointed question arising from the actual dispute between counsel, in 1–3 spoken sentences. Do not decide the case or invent facts/citations. If the latest opposing counsel argument is materially irrelevant to the case record and issues, begin with exactly [[IRRELEVANT]], bang the gavel in words, and direct counsel back to the relevant issue.`;
     const response = await authFetch(`${API_URL}/api/analyze`, credential, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model_preference: "quick",
-        query: `${roleInstruction}\n\nReturn only the spoken courtroom dialogue, with no headings, analysis, coaching, or JSON.`,
+        query: `${roleInstruction}\n\nReturn only natural spoken dialogue, with no Markdown, headings, bullets, links, URLs, analysis, coaching, or citations rendered as links. Plain spoken legal references are fine.`,
         ephemeral_context: `COURT: ${activeTemplate.court}\nCASE: ${activeTemplate.title}\nFIELD: ${activeTemplate.legal_field || "Criminal Law"}\nSCENARIO: ${activeTemplate.scenario_text}\nMATERIAL FACTS:\n${activeTemplate.facts.map((fact) => `- ${fact}`).join("\n")}\nLEGAL ISSUES PROVIDED FOR THIS EXERCISE:\n${activeTemplate.key_statutory_points.map((point) => `- ${point}`).join("\n")}\nRECENT COURTROOM TRANSCRIPT:\n${contextTurns.slice(-12).map((turn) => `${turn.roleTitle}: ${turn.text}`).join("\n")}\n\nTreat these supplied facts and issues as the entire case record. This is a legal education simulation, not a real court proceeding.`,
       }),
     });
@@ -231,9 +251,12 @@ function StudentSimulatorPage() {
     }
     const payload = await response.json();
     const analysis = payload.analysis || {};
-    const dialogue = String(analysis.conversational_reply || analysis.general_analysis || analysis.situation_meaning || "").trim();
+    const rawDialogue = String(analysis.conversational_reply || analysis.general_analysis || analysis.situation_meaning || "").trim();
+    if (!rawDialogue) throw new Error("The courtroom response was empty. Please try again.");
+    const irrelevant = /\[\[IRRELEVANT\]\]/i.test(rawDialogue);
+    const dialogue = cleanCourtroomDialogue(rawDialogue);
     if (!dialogue) throw new Error("The courtroom response was empty. Please try again.");
-    return dialogue;
+    return { dialogue, irrelevant };
   }
 
   async function handleSendArgument(customText?: string) {
@@ -266,13 +289,26 @@ function StudentSimulatorPage() {
     }
 
     try {
-      const oppositionReply = await requestCourtroomReply("opposition", newTurns);
+      const response = await requestCourtroomReply("opposition", newTurns);
       triggerGavel();
+      if (response.irrelevant) {
+        setIrrelevantSubmissions((count) => count + 1);
+        setTurns((previous) => [...previous, {
+          sender: "judge",
+          name: "Presiding Judge",
+          roleTitle: "Bench · Relevance Warning",
+          text: `The Court will not entertain that submission. Counsel, confine your next argument to the issues in this case: ${activeTemplate.key_statutory_points.join("; ")}.`,
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          type: "objection",
+        }]);
+        setCourtroomPhase("ready");
+        return;
+      }
       const oppositionTurn: ChatTurn = {
         sender: "prosecutor",
         name: activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "Adv. Alok Verma" : "Opposing Counsel",
         roleTitle: activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "Public Prosecutor (State)" : "Opposing Counsel",
-        text: oppositionReply,
+        text: response.dialogue,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         type: "objection",
       };
@@ -292,13 +328,15 @@ function StudentSimulatorPage() {
     setIsSubmittingTurn(true);
     setCourtroomPhase("waiting_judge");
     try {
-      const judgeReply = await requestCourtroomReply("judge", turns);
+      const response = await requestCourtroomReply("judge", turns);
       triggerGavel();
       setTurns((previous) => [...previous, {
         sender: "judge",
         name: "Presiding Judge",
         roleTitle: "Bench (Presiding Officer)",
-        text: judgeReply,
+        text: response.irrelevant
+          ? `Order. The Court will not entertain that irrelevant point. Counsel, address the issues before this Court: ${activeTemplate?.key_statutory_points.join("; ")}.`
+          : response.dialogue,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         type: "question",
       }]);
@@ -316,12 +354,26 @@ function StudentSimulatorPage() {
     setIsSubmittingTurn(true);
     setCourtroomPhase("waiting_opposition");
     try {
-      const reply = await requestCourtroomReply("opposition", turns);
+      const response = await requestCourtroomReply("opposition", turns);
+      if (response.irrelevant) {
+        setIrrelevantSubmissions((count) => count + 1);
+        setTurns((previous) => [...previous, {
+          sender: "judge",
+          name: "Presiding Judge",
+          roleTitle: "Bench · Relevance Warning",
+          text: `The Court will not entertain that submission. Counsel, confine your next argument to the issues in this case: ${activeTemplate?.key_statutory_points.join("; ")}.`,
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          type: "objection",
+        }]);
+        setCourtroomPhase("ready");
+        triggerGavel();
+        return;
+      }
       setTurns((previous) => [...previous, {
         sender: "prosecutor",
         name: activeTemplate?.legal_field === "Criminal Law" || !activeTemplate?.legal_field ? "Adv. Alok Verma" : "Opposing Counsel",
         roleTitle: activeTemplate?.legal_field === "Criminal Law" || !activeTemplate?.legal_field ? "Public Prosecutor (State)" : "Opposing Counsel",
-        text: reply,
+        text: response.dialogue,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         type: "objection",
       }]);
@@ -336,16 +388,19 @@ function StudentSimulatorPage() {
 
   function handleConcludeSimulation() {
     if (!activeTemplate) return;
-    const score = Math.min(96, 72 + turns.length * 4);
+    const relevanceDeduction = Math.min(20, irrelevantSubmissions * 5);
+    const score = 100 - relevanceDeduction;
     setEvaluationResult({
       score,
       breakdown: {
         "Issue identification": 25,
         "Law and authority": 25,
         "Application to the case record": 30,
-        "Clarity and courtroom conduct": 20,
+        "Courtroom relevance & conduct": 20 - relevanceDeduction,
       },
-      feedback: `Commendable performance in this ${activeTemplate.legal_field || "Criminal Law"} hearing. You presented your position against the case record and engaged with the opposing argument. Review the listed provisions and strengthen any points the Bench asked you to address.`,
+      feedback: irrelevantSubmissions > 0
+        ? `The Court recorded ${irrelevantSubmissions} materially off-topic submission${irrelevantSubmissions === 1 ? "" : "s"}, with a ${relevanceDeduction}-point deduction. Keep submissions tied to the issues and facts in the case record. Your relevant arguments were considered in this ${activeTemplate.legal_field || "Criminal Law"} exercise.`
+        : `Your submissions remained relevant to this ${activeTemplate.legal_field || "Criminal Law"} case. Keep each point anchored to the record and the issues before the Court.`,
     });
     triggerGavel();
     toast.success("Courtroom hearing concluded! Bench evaluation generated.");
@@ -535,7 +590,7 @@ function StudentSimulatorPage() {
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    disabled={isSubmittingTurn}
+                    disabled={isSubmittingTurn || courtroomPhase !== "ready"}
                     onClick={() =>
                       handleSendArgument(
                         "Hon'ble Bench, under Satender Kumar Antil v. CBI, this matter falls strictly within Category A. Recovery of the property is already effected and the accused has clean police antecedents."
@@ -547,7 +602,7 @@ function StudentSimulatorPage() {
                   </button>
                   <button
                     type="button"
-                    disabled={isSubmittingTurn}
+                    disabled={isSubmittingTurn || courtroomPhase !== "ready"}
                     onClick={() =>
                       handleSendArgument(
                         "The accused is an indigent first-time offender entitled to statutory release under Section 479(1) Proviso of BNSS, 2023 having undergone requisite detention."
@@ -559,7 +614,7 @@ function StudentSimulatorPage() {
                   </button>
                   <button
                     type="button"
-                    disabled={isSubmittingTurn}
+                    disabled={isSubmittingTurn || courtroomPhase !== "ready"}
                     onClick={() =>
                       handleSendArgument(
                         "I object to the admissibility of the electronic printouts under Section 63 BSA, 2023. The investigating agency failed to produce a valid certificate."
@@ -589,7 +644,7 @@ function StudentSimulatorPage() {
               </div>
 
               {/* Dialogue Transcript Stream */}
-              <div ref={transcriptContainerRef} className="flex-1 overflow-y-auto space-y-4 pr-2">
+              <div ref={transcriptContainerRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden grid grid-cols-1 md:grid-cols-2 content-start gap-x-4 gap-y-4 pr-2">
                 {turns.map((t, i) => {
                   const isAdvocate = t.sender === "advocate";
                   const isJudge = t.sender === "judge";
@@ -598,8 +653,8 @@ function StudentSimulatorPage() {
                   return (
                     <div
                       key={i}
-                      className={`flex flex-col ${
-                        isAdvocate ? "items-end" : "items-start"
+                      className={`min-w-0 flex flex-col ${
+                        isJudge ? "items-center md:col-span-2" : isAdvocate ? "items-start md:col-start-1" : "items-end md:col-start-2"
                       }`}
                     >
                       <div className="flex items-center gap-2 mb-1 px-1">
@@ -626,7 +681,7 @@ function StudentSimulatorPage() {
                       </div>
 
                       <div
-                        className={`max-w-[90%] p-4 rounded-2xl text-xs md:text-sm leading-relaxed shadow-lg ${
+                        className={`w-full max-w-full p-4 rounded-2xl text-xs md:text-sm leading-relaxed break-words whitespace-pre-wrap shadow-lg ${
                           isAdvocate
                             ? "bg-gradient-to-r from-purple-950/70 to-purple-900/60 border border-purple-500/50 text-white rounded-tr-none font-sans"
                             : isProsecutor
@@ -640,23 +695,23 @@ function StudentSimulatorPage() {
                   );
                 })}
                 {courtroomPhase === "waiting_opposition" && (
-                  <div className="rounded-xl border border-rose-500/30 bg-rose-950/30 p-3 text-xs text-rose-200" role="status">Opposing counsel is preparing a response to your submission…</div>
+                  <div className="col-span-full rounded-xl border border-rose-500/30 bg-rose-950/30 p-3 text-xs text-rose-200" role="status">Opposing counsel is preparing a response to your submission…</div>
                 )}
                 {courtroomPhase === "opposition_review" && (
-                  <div className="sticky bottom-0 rounded-2xl border border-amber-400/40 bg-[#1a1009]/95 p-4 shadow-xl space-y-2">
+                  <div className="sticky bottom-0 col-span-full rounded-2xl border border-amber-400/40 bg-[#1a1009]/95 p-4 shadow-xl space-y-2">
                     <p className="text-sm font-semibold text-white">Take your time to read the opposing argument.</p>
                     <p className="text-xs text-neutral-300">When you’re ready, call on the Bench. The judge will ask a follow-up based on the exchange.</p>
                     <button type="button" onClick={handleCallTheBench} className="rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-black hover:bg-amber-300">I’ve read it — call the Bench</button>
                   </div>
                 )}
                 {(courtroomPhase === "opposition_error" || courtroomPhase === "judge_error") && (
-                  <div className="rounded-xl border border-rose-500/30 bg-rose-950/30 p-3 space-y-2" role="alert">
+                  <div className="col-span-full rounded-xl border border-rose-500/30 bg-rose-950/30 p-3 space-y-2" role="alert">
                     <p className="text-xs text-rose-200">The courtroom response could not be loaded. Your submission and the existing record are saved.</p>
                     <button type="button" onClick={courtroomPhase === "opposition_error" ? handleRetryOpposition : handleCallTheBench} className="rounded-lg border border-rose-300/30 px-3 py-1.5 text-xs text-white hover:bg-rose-500/15">Retry response</button>
                   </div>
                 )}
                 {courtroomPhase === "waiting_judge" && (
-                  <div className="rounded-xl border border-amber-500/30 bg-amber-950/30 p-3 text-xs text-amber-200" role="status">The Bench is considering the exchange…</div>
+                  <div className="col-span-full rounded-xl border border-amber-500/30 bg-amber-950/30 p-3 text-xs text-amber-200" role="status">The Bench is considering the exchange…</div>
                 )}
               </div>
 
