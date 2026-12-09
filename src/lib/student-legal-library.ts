@@ -872,40 +872,59 @@ export async function fetchActSections(
     console.warn("Failed fetching sections from API, falling back to local corpus:", err);
   }
 
-  // Fallback to checked-in Gazette corpus (full BNS 1-358, BNSS 1-531, BSA 1-170)
+  // The conversion catalogue can provide a useful legacy-code section index.
+  // Legacy wording in that catalogue is often a summary rather than Gazette text,
+  // so these rows are explicitly marked as references, not exact statutory text.
   const dataset = await loadFullConverterDataset();
   if (dataset) {
     const code = actId.toUpperCase().trim();
-    const list =
-      code === "BNS"
-        ? dataset.IPC_BNS
-        : code === "BNSS"
-        ? dataset.CRPC_BNSS
-        : code === "BSA"
-        ? dataset.IEA_BSA
-        : null;
+    const targetList = code === "BNS" ? dataset.IPC_BNS
+      : code === "BNSS" ? dataset.CRPC_BNSS
+      : code === "BSA" ? dataset.IEA_BSA
+      : null;
 
-    if (list) {
+    if (targetList) {
+      const list = targetList;
       const seen = new Set<string>();
       const q = (query || "").toLowerCase().trim();
       const rows: any[] = [];
       for (const m of list) {
-        if (seen.has(m.tgt_sec)) continue;
-        seen.add(m.tgt_sec);
+        const sectionRef = String(m.tgt_sec || "");
         const text = m.tgt_wording || "";
-        if (!q || m.tgt_sec.toLowerCase().includes(q) || m.title.toLowerCase().includes(q) || text.toLowerCase().includes(q)) {
+        if (!sectionRef || seen.has(sectionRef)) continue;
+        seen.add(sectionRef);
+        if (!q || sectionRef.toLowerCase().includes(q) || m.title.toLowerCase().includes(q) || text.toLowerCase().includes(q)) {
           rows.push({
             act_code: code,
-            section: m.tgt_sec,
+            section: sectionRef,
             heading: m.title,
             snippet: text.slice(0, 180) + (text.length > 180 ? "..." : ""),
-            has_exact_text: true,
+            has_exact_text: Boolean(text),
+            reference_only: false,
           });
         }
       }
       rows.sort((a, b) => compareSectionNumbers(String(a.section), String(b.section)));
       return { total: rows.length, sections: rows.slice(offset, offset + limit) };
     }
+  }
+
+  // Fallback section-number index from Act metadata when no section text is in
+  // the local corpus. The UI identifies these as index entries and links to the
+  // official Act; no statutory wording is fabricated.
+  const code = actId.toUpperCase().trim();
+  const act = SEED_ACTS.find((item) => item.code.toUpperCase() === code);
+  if (act?.sections_in_registry) {
+    const q = (query || "").toLowerCase().trim();
+    const rows = Array.from({ length: act.sections_in_registry }, (_, index) => ({
+      act_code: act.code,
+      section: String(index + 1),
+      heading: `Section ${index + 1}`,
+      snippet: "Section index entry — open the official Act for the current statutory text.",
+      has_exact_text: false,
+      reference_only: true,
+    })).filter((item) => !q || item.section.includes(q) || item.heading.toLowerCase().includes(q));
+    return { total: rows.length, sections: rows.slice(offset, offset + limit) };
   }
 
   return { total: 0, sections: [] };
@@ -940,17 +959,13 @@ export async function fetchSectionDetail(actCode: string, sectionNum: string): P
     act_code: upperCode,
     section_number: sectionNum,
     heading: `Section ${sectionNum} of ${upperCode}`,
-    bare_act_text: `Official statutory text for Section ${sectionNum} of ${upperCode} as notified by the Ministry of Law and Justice in the Gazette of India.`,
-    is_official_gazette: true,
+    bare_act_text: `The full text of Section ${sectionNum} is not available in TRANA's local statutory corpus. Open the official Act source to read and verify the provision.`,
+    is_official_gazette: false,
     source_url: fallbackSourceUrl,
-    simple_explanation: `This statutory section defines the legal elements, procedural safeguards, and consequence under the ${upperCode} framework. Law students and scholars should examine the essential ingredients alongside the applicable judicial authorities.`,
-    explanation_disclaimer: "AI-generated practical explanation for student academic assistance. Always refer to the official Bare Act for litigation.",
-    ingredients: [
-      `Essential Element 1: Fulfillment of preconditions outlined in Section ${sectionNum}.`,
-      "Essential Element 2: Requisite mens rea or procedural circumstance.",
-      "Essential Element 3: Absence of statutory exceptions or exclusionary provisos.",
-    ],
-    punishment: "As prescribed in the First Schedule and substantive provisions.",
+    simple_explanation: "TRANA does not have verified local wording or a section-specific explanation for this entry. Use the official Act source before relying on it.",
+    explanation_disclaimer: "This is a section index entry only. No section-specific explanation or ingredients are available in the local corpus.",
+    ingredients: [],
+    punishment: "Not available in the local section corpus. Verify from the official Act.",
     case_laws: [],
     related_provisions: [],
   };

@@ -1786,3 +1786,14 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - The founder/co-founder labels appear anywhere the shared founder badge is rendered on the About page.
+
+## [2026-12-09] - Restored Criminal Law Section Lists and Added Criminal Psychology
+
+### Changes
+- Added a local section-number index fallback for Criminal Law Acts that return no section rows from the API or local corpus, so IPC, CrPC, IEA, and the other Criminal Law volumes remain browsable.
+- Marked index-only entries clearly and removed the false Gazette label from unavailable section detail fallbacks. Existing verified statutory text is still identified separately.
+- Added a Criminal Psychology study topic inside the Criminal Law folder with five modules covering mental state, witness memory, vulnerable witnesses, forensic assessment, and investigative bias.
+
+### Considerations
+- Section index fallbacks do not contain statutory wording. Users are directed to each Act's official India Code source for verified text; do not represent index placeholders as official or complete legal content.
+- Criminal Psychology is educational subject matter, not a statute, diagnosis, or case-specific legal assessment.

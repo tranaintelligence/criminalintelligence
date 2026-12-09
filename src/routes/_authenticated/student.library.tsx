@@ -730,8 +730,10 @@ function StudentLibraryPage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between text-xs font-mono text-neutral-300 bg-black/40 p-3 rounded-xl border border-white/10">
                   <div className="flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                    <span className="text-emerald-300 font-semibold">Official Gazette Statutory Record</span>
+                    {selectedSection.is_official_gazette ? <ShieldCheck className="h-4 w-4 text-emerald-400" /> : <FileText className="h-4 w-4 text-amber-300" />}
+                    <span className={selectedSection.is_official_gazette ? "text-emerald-300 font-semibold" : "text-amber-200 font-semibold"}>
+                      {selectedSection.is_official_gazette ? "Official Gazette Statutory Record" : "Section index · official text linked"}
+                    </span>
                   </div>
                   {selectedSection.source_url && (
                     <a
@@ -1090,7 +1092,7 @@ function StudentLibraryPage() {
                         Sec. {sec.section}
                       </span>
                       <span className="text-[10px] font-mono text-neutral-400 group-hover:text-amber-300 flex items-center gap-1">
-                        <span>Details</span>
+                        <span>{sec.has_exact_text ? "Text" : "Index"}</span>
                         <ChevronRight className="h-3 w-3" />
                       </span>
                     </div>
@@ -1109,9 +1111,9 @@ function StudentLibraryPage() {
 
                   <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[10px] font-mono text-neutral-400">
                     <span>{selectedAct.short_name}</span>
-                    <span className="text-emerald-400 flex items-center gap-1">
-                      <ShieldCheck className="h-3 w-3" />
-                      <span>Gazette</span>
+                    <span className={`${sec.has_exact_text ? "text-emerald-400" : "text-amber-300"} flex items-center gap-1`}>
+                      {sec.has_exact_text ? <ShieldCheck className="h-3 w-3" /> : <ExternalLink className="h-3 w-3" />}
+                      <span>{sec.has_exact_text ? "Verified text" : "Official source"}</span>
                     </span>
                   </div>
                 </div>
@@ -1122,13 +1124,13 @@ function StudentLibraryPage() {
             <div className="rounded-3xl border border-amber-500/20 bg-black/85 p-6 md:p-10 space-y-8 divide-y divide-white/10 max-w-4xl mx-auto shadow-xl">
               <div className="text-center pb-6 space-y-2">
                 <span className="text-xs font-mono uppercase tracking-[0.2em] text-amber-300 font-bold block">
-                  Official Gazette Bare Act Reader
+                  {actSections.every((section) => section.has_exact_text) ? "Official Gazette Bare Act Reader" : "Bare Act Section Index"}
                 </span>
                 <h3 className="font-display text-2xl font-bold text-white font-serif">
                   {selectedAct.full_name}
                 </h3>
                 <p className="text-xs text-neutral-400 font-mono">
-                  Continuous Statutory Provisions Text
+                  {actSections.every((section) => section.has_exact_text) ? "Continuous Statutory Provisions Text" : "Section numbers are listed here; use the official Act link for verified wording."}
                 </p>
               </div>
 
@@ -1565,6 +1567,38 @@ function StudentLibraryPage() {
 
             <div className="h-4 rounded-full bg-gradient-to-r from-[#1f130b] via-[#3a2214] to-[#1f130b] border-t-2 border-amber-500/40 shadow-[0_8px_20px_rgba(0,0,0,0.9)] mt-2" />
           </div>
+
+          {/* Criminal Psychology is a study subject, not a statute volume. */}
+          <section className="apple-glass-card border-amber-500/30 bg-gradient-to-br from-[#21150d]/95 via-[#100d0b]/95 to-black/90 backdrop-blur-2xl p-5 md:p-7 shadow-xl space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 border-b border-white/10 pb-4">
+              <div className="flex items-start gap-3">
+                <div className="h-11 w-11 shrink-0 rounded-lg border border-amber-400/35 bg-amber-500/10 flex items-center justify-center text-amber-300">
+                  <BookOpen className="h-5 w-5" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-amber-300">Study topic · not an Act</span>
+                  <h3 className="font-serif text-xl md:text-2xl font-bold text-white mt-1">Criminal Psychology</h3>
+                  <p className="text-xs md:text-sm text-neutral-300 mt-1 max-w-3xl">A study guide to psychological evidence and behaviour in criminal proceedings. Use qualified expert evidence and the applicable statutes; this material is not a diagnostic or legal determination.</p>
+                </div>
+              </div>
+              <span className="self-start rounded-full border border-amber-400/30 bg-black/30 px-3 py-1 text-[10px] font-mono text-amber-200">5 study modules</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {[
+                { title: "Mental state and criminal responsibility", body: "Study how intention, knowledge, motive, capacity, and legal defences are distinguished. A psychological condition alone does not establish or negate criminal responsibility." },
+                { title: "Witness memory and testimony", body: "Review perception, memory, stress, delay, suggestibility, and identification risks. Assess testimony against the record and applicable evidence rules; avoid treating demeanour as a truth test." },
+                { title: "Children and vulnerable witnesses", body: "Examine trauma-informed interviewing, safeguards, support persons, and child-friendly procedure alongside the POCSO Act and other applicable protections." },
+                { title: "Forensic psychological assessment", body: "Understand referral questions, assessment limits, informed methods, impartiality, and how expert opinions are tested in court. Diagnosis is not proof of guilt." },
+                { title: "Interviewing and investigative bias", body: "Learn about open-ended interviewing, contamination risks, confirmation bias, and record preservation when evaluating investigation quality." },
+              ].map((module, index) => (
+                <article key={module.title} className="rounded-xl border border-white/10 bg-black/35 p-4 space-y-2">
+                  <span className="text-[10px] font-mono text-amber-300">MODULE {String(index + 1).padStart(2, "0")}</span>
+                  <h4 className="text-sm font-semibold text-white">{module.title}</h4>
+                  <p className="text-xs leading-relaxed text-neutral-300">{module.body}</p>
+                </article>
+              ))}
+            </div>
+          </section>
 
           {/* Popular Criminal Provisions */}
           <div className="apple-glass-card border-amber-500/25 bg-black/65 backdrop-blur-2xl p-5 md:p-6 space-y-4 shadow-xl">
