@@ -97,39 +97,6 @@ function normalizeSimulationTemplate(template: SimulationTemplate): SimulationTe
   };
 }
 
-function normalizeAdjournedSession(value: unknown): AdjournedSession | null {
-  if (!value || typeof value !== "object") return null;
-  const candidate = value as Partial<AdjournedSession>;
-  if (!candidate.template || typeof candidate.template !== "object") return null;
-  const turns = Array.isArray(candidate.turns)
-    ? candidate.turns.filter((turn): turn is ChatTurn => Boolean(
-        turn && typeof turn === "object" &&
-        ["judge", "advocate", "prosecutor", "witness"].includes((turn as ChatTurn).sender) &&
-        typeof (turn as ChatTurn).text === "string"
-      )).map((turn) => ({
-        sender: turn.sender,
-        name: typeof turn.name === "string" ? turn.name : "Court participant",
-        roleTitle: typeof turn.roleTitle === "string" ? turn.roleTitle : "Courtroom",
-        text: turn.text,
-        timestamp: typeof turn.timestamp === "string" ? turn.timestamp : "",
-        type: turn.type,
-      }))
-    : [];
-  const validPhases: CourtroomPhase[] = ["ready", "waiting_opposition", "opposition_review", "waiting_judge", "opposition_error", "judge_error"];
-  return {
-    template: normalizeSimulationTemplate(candidate.template as SimulationTemplate),
-    turns,
-    inputArgument: typeof candidate.inputArgument === "string" ? candidate.inputArgument : "",
-    timestamp: typeof candidate.timestamp === "string" ? candidate.timestamp : "",
-    courtroomPhase: validPhases.includes(candidate.courtroomPhase as CourtroomPhase) ? candidate.courtroomPhase : "ready",
-    irrelevantSubmissions: Number.isFinite(candidate.irrelevantSubmissions) ? Number(candidate.irrelevantSubmissions) : 0,
-  };
-}
-
-function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === "object" ? value as Record<string, unknown> : {};
-}
-
 function cleanCourtroomDialogue(value: string): string {
   return value
     .replace(/\[\[IRRELEVANT\]\]/gi, "")
@@ -291,7 +258,9 @@ function StudentSimulatorPage() {
 
     try {
       const raw = localStorage.getItem(ADJOURNED_STORAGE_KEY);
-      if (raw) setAdjournedSession(normalizeAdjournedSession(JSON.parse(raw)));
+      if (raw) {
+        setAdjournedSession(JSON.parse(raw));
+      }
     } catch {}
   }, []);
 
@@ -415,10 +384,9 @@ function StudentSimulatorPage() {
       const payload = await response.json().catch(() => ({}));
       throw new Error(typeof payload.detail === "string" ? payload.detail : "The courtroom could not respond. Please try again.");
     }
-    const payload = asRecord(await response.json().catch(() => ({})));
-    const analysis = asRecord(payload.analysis);
-    const rawDialogue = [analysis.conversational_reply, analysis.general_analysis, analysis.situation_meaning]
-      .find((value): value is string => typeof value === "string" && value.trim().length > 0)?.trim() || "";
+    const payload = await response.json();
+    const analysis = payload.analysis || {};
+    const rawDialogue = String(analysis.conversational_reply || analysis.general_analysis || analysis.situation_meaning || "").trim();
     if (!rawDialogue) throw new Error("The courtroom response was empty. Please try again.");
     const irrelevant = /\[\[IRRELEVANT\]\]/i.test(rawDialogue);
     const dialogue = keepCourtroomReplyConcise(cleanCourtroomDialogue(rawDialogue), speaker === "opposition" ? 70 : 45);
@@ -450,7 +418,9 @@ function StudentSimulatorPage() {
     setCourtroomPhase("waiting_opposition");
 
     if (typeof window !== "undefined") {
-      try { requestAnimationFrame(() => window.scrollTo(0, currentScrollY)); } catch { /* Keep the hearing usable if animation scheduling is unavailable. */ }
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: currentScrollY, behavior: "instant" });
+      });
     }
 
     try {
@@ -489,9 +459,7 @@ function StudentSimulatorPage() {
       toast.error(error instanceof Error ? error.message : "Could not get opposing counsel's response.");
     } finally {
       setIsSubmittingTurn(false);
-      if (typeof window !== "undefined") {
-        try { requestAnimationFrame(() => window.scrollTo(0, currentScrollY)); } catch { /* Ignore scroll restoration failures. */ }
-      }
+      if (typeof window !== "undefined") requestAnimationFrame(() => window.scrollTo({ top: currentScrollY, behavior: "instant" }));
     }
   }
 

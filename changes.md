@@ -1881,23 +1881,3 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - The production build passes; runtime API behavior still depends on the configured analysis service being available.
-
-## [2026-12-09] - Avoided Unsupported Scroll Behavior During Simulator Submit
-
-### Changes
-- Replaced `scrollTo` calls using the non-portable `behavior: "instant"` option with standard numeric scroll calls in the simulator submit flow and shared route scroll handler.
-- This prevents Safari/WebKit from throwing during the animation-frame scroll restoration triggered when a case prompt is submitted.
-
-### Considerations
-- Scroll restoration remains immediate; it now uses the widely supported `window.scrollTo(x, y)` form.
-
-## [2026-12-09] - Hardened Simulator Submission and Resume Data
-
-### Changes
-- Validated adjourned courtroom sessions restored from local storage, normalizing saved templates and filtering malformed transcript turns before rendering.
-- Made courtroom response parsing tolerate malformed or unexpected backend JSON shapes and show the existing recoverable response error instead of throwing during submission.
-- Guarded animation-frame scroll restoration so browser scheduling issues cannot abort a submission flow.
-
-### Considerations
-- A local production build could not be completed in this environment because package manager registry access was blocked; `git diff --check` passed.
-- If the page still crashes, capture the browser console error and failing network response to identify any remaining runtime issue.
