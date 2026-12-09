@@ -93,6 +93,27 @@ function cleanCourtroomDialogue(value: string): string {
     .trim();
 }
 
+function keepCourtroomReplyConcise(value: string, wordLimit: number): string {
+  const sentences = value.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [value];
+  const spoken: string[] = [];
+  let wordCount = 0;
+  for (const sentence of sentences) {
+    const words = sentence.trim().split(/\s+/).filter(Boolean);
+    if (!words.length) continue;
+    if (wordCount + words.length > wordLimit) {
+      const remaining = wordLimit - wordCount;
+      if (remaining > 0 && spoken.length === 0) spoken.push(words.slice(0, remaining).join(" "));
+      break;
+    }
+    spoken.push(sentence.trim());
+    wordCount += words.length;
+    if (spoken.length >= 4) break;
+  }
+  const result = spoken.join(" ").trim();
+  if (!result) return value.split(/\s+/).slice(0, wordLimit).join(" ");
+  return result;
+}
+
 function StudentSimulatorPage() {
   const { credential } = useAuth();
   const [templates, setTemplates] = useState<SimulationTemplate[]>([]);
@@ -234,8 +255,8 @@ function StudentSimulatorPage() {
       ? (activeTemplate.legal_field === "Criminal Law" || !activeTemplate.legal_field ? "State Counsel" : "Opposing Counsel")
       : "Presiding Judge";
     const roleInstruction = speaker === "opposition"
-      ? `Speak as ${speakerName} in a realistic, sharp but professionally civil courtroom exchange. Directly challenge the advocate's latest point with the strongest case-specific counterargument, then support it using only the supplied record and listed legal issues. Keep it to 2–4 spoken sentences. Never invent facts or legal citations and never speak for the advocate. First assess whether the latest advocate submission is materially relevant to this case. If it is unrelated or materially off-topic, begin the response with exactly [[IRRELEVANT]], do not debate the irrelevant point, and state briefly that counsel must address the issues before the Court. Otherwise do not include that marker.`
-      : `Speak as the Presiding Judge in a realistic hearing. Ask one concise, fair, pointed question arising from the actual dispute between counsel, in 1–3 spoken sentences. Do not decide the case or invent facts/citations. If the latest opposing counsel argument is materially irrelevant to the case record and issues, begin with exactly [[IRRELEVANT]], bang the gavel in words, and direct counsel back to the relevant issue.`;
+      ? `Speak as ${speakerName} in a realistic, sharp but professionally civil courtroom exchange. Address the advocate directly and rebut the strongest case-specific point with one clear argument grounded in the supplied record. Maximum 2–3 spoken sentences and 70 words. Do not give legal advice, explain general rights, list options, use question-and-answer format, or speak for the advocate. Never invent facts or legal citations. First assess whether the latest advocate submission is materially relevant. If unrelated or materially off-topic, begin with exactly [[IRRELEVANT]], do not debate that point, and briefly direct counsel to the issues before the Court. Otherwise omit the marker.`
+      : `Speak as the Presiding Judge. Ask one short, pointed, fair courtroom question arising from the actual exchange. Maximum 2 spoken sentences and 45 words. Do not give legal advice, list rules, decide the case, or invent facts/citations. If opposing counsel's latest argument is materially irrelevant, begin with exactly [[IRRELEVANT]]; the Court will bang the gavel and redirect counsel.`;
     const response = await authFetch(`${API_URL}/api/analyze`, credential, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -254,7 +275,7 @@ function StudentSimulatorPage() {
     const rawDialogue = String(analysis.conversational_reply || analysis.general_analysis || analysis.situation_meaning || "").trim();
     if (!rawDialogue) throw new Error("The courtroom response was empty. Please try again.");
     const irrelevant = /\[\[IRRELEVANT\]\]/i.test(rawDialogue);
-    const dialogue = cleanCourtroomDialogue(rawDialogue);
+    const dialogue = keepCourtroomReplyConcise(cleanCourtroomDialogue(rawDialogue), speaker === "opposition" ? 70 : 45);
     if (!dialogue) throw new Error("The courtroom response was empty. Please try again.");
     return { dialogue, irrelevant };
   }

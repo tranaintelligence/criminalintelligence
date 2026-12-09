@@ -1830,3 +1830,13 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - Explicit pairing avoids CSS grid auto-placement moving opposition responses to the next row; preserve the grouped exchange structure if transcript rendering changes.
+
+## [2026-12-09] - Widened Live Courtroom Speech Panels
+
+### Changes
+- Moved live advocate and opposition speech from narrow cards under each avatar to a paired, full-stage-width row beneath the counsel tables.
+- Shows the advocate's latest submission beside opposition counsel's response, with the judge's speech bubble expanded across the bench area.
+- Limited generated courtroom replies to short spoken dialogue and bounded speech panel height with internal scrolling for longer submissions.
+
+### Considerations
+- Counsel speech panels stack on narrow/mobile screens; paired columns appear at medium widths and above.

@@ -431,6 +431,11 @@ export function CourtroomPixelScene({
   const isJudgeSpeaking = currentSender === "judge";
   const isOppositionSpeaking = currentSender === "prosecutor";
   const isAdvocateSpeaking = currentSender === "advocate";
+  const latestAdvocateIndex = allTurns.map((turn) => turn.sender).lastIndexOf("advocate");
+  const latestAdvocateTurn = latestAdvocateIndex >= 0 ? allTurns[latestAdvocateIndex] : null;
+  const latestOppositionTurn = latestAdvocateIndex >= 0
+    ? allTurns.slice(latestAdvocateIndex + 1).find((turn) => turn.sender === "prosecutor") || null
+    : null;
 
   function handleFormSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -567,7 +572,7 @@ export function CourtroomPixelScene({
 
               {/* LIVE JUDICIAL SPEECH BUBBLE IN THE ARENA */}
               {isJudgeSpeaking && activeTurn && (
-                <div className="mt-2 max-w-xl animate-fade-in bg-gradient-to-b from-[#2a1409] to-[#170a04] border-2 border-amber-400 p-3 rounded-2xl shadow-[0_10px_25px_rgba(0,0,0,0.85)] relative z-20 text-left">
+                <div className="mt-2 w-full max-w-5xl max-h-40 overflow-y-auto animate-fade-in bg-gradient-to-b from-[#2a1409] to-[#170a04] border-2 border-amber-400 p-3 rounded-2xl shadow-[0_10px_25px_rgba(0,0,0,0.85)] relative z-20 text-left">
                   {/* Arrow pointing up to Judge */}
                   <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-0 h-0 border-x-8 border-x-transparent border-b-8 border-b-amber-400" />
                   <div className="flex items-center justify-between border-b border-amber-500/30 pb-1 mb-1.5 text-[10px] font-mono">
@@ -616,23 +621,6 @@ export function CourtroomPixelScene({
               Defense Briefcase & Statutory Codes
             </span>
 
-            {/* LIVE DEFENSE SPEECH BUBBLE IN THE ARENA */}
-            {isAdvocateSpeaking && activeTurn && (
-              <div className="mt-2 w-full max-w-sm animate-fade-in bg-gradient-to-b from-[#1f0d38] to-[#120624] border-2 border-purple-400 p-3 rounded-2xl shadow-xl text-left relative z-20">
-                <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-0 h-0 border-x-6 border-x-transparent border-b-6 border-b-purple-400" />
-                <div className="flex items-center justify-between border-b border-purple-500/30 pb-1 mb-1.5 text-[10px] font-mono">
-                  <span className="font-bold text-purple-300 uppercase">
-                    Your Submissions Before Bench
-                  </span>
-                  <span className="text-purple-200/60 font-mono">
-                    {activeTurn.timestamp || "Just Now"}
-                  </span>
-                </div>
-                <p className="text-xs text-purple-50 leading-relaxed font-sans">
-                  "{activeTurn.text}"
-                </p>
-              </div>
-            )}
           </div>
 
           {/* Right: opposing counsel bar */}
@@ -668,26 +656,28 @@ export function CourtroomPixelScene({
               State Case Diary Dossier
             </span>
 
-            {/* LIVE OPPOSITION SPEECH BUBBLE IN THE ARENA */}
-            {isOppositionSpeaking && activeTurn && (
-              <div className="mt-2 w-full max-w-sm animate-fade-in bg-gradient-to-b from-[#2a0b0b] to-[#170505] border-2 border-rose-400 p-3 rounded-2xl shadow-xl text-left relative z-20">
-                <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-0 h-0 border-x-6 border-x-transparent border-b-6 border-b-rose-400" />
-                <div className="flex items-center justify-between border-b border-rose-500/30 pb-1 mb-1.5 text-[10px] font-mono">
-                  <span className="font-bold text-rose-300 uppercase flex items-center gap-1">
-                    <ShieldAlert className="h-3 w-3 text-rose-400" />
-                    <span>State Opposition & Objection</span>
-                  </span>
-                  <span className="text-rose-200/60 font-mono">
-                    {activeTurn.timestamp || "Official Record"}
-                  </span>
-                </div>
-                <p className="text-xs text-rose-50 leading-relaxed font-sans font-medium">
-                  "{activeTurn.text}"
-                </p>
-              </div>
-            )}
           </div>
         </div>
+
+        {/* Counsel speak side by side across the full courtroom floor. */}
+        {(isAdvocateSpeaking || isOppositionSpeaking) && latestAdvocateTurn && (
+          <div className="relative z-20 mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5 animate-fade-in">
+            <div className="min-w-0 max-h-48 overflow-y-auto rounded-2xl border-2 border-purple-400 bg-gradient-to-b from-[#1f0d38] to-[#120624] p-4 text-left shadow-xl">
+              <div className="mb-2 flex items-center justify-between gap-2 border-b border-purple-500/30 pb-2 text-[10px] font-mono">
+                <span className="font-bold uppercase text-purple-300">Defense Counsel · You</span>
+                <span className="shrink-0 text-purple-200/60">{latestAdvocateTurn.timestamp || "Just Now"}</span>
+              </div>
+              <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-purple-50">{latestAdvocateTurn.text}</p>
+            </div>
+            <div className="min-w-0 max-h-48 overflow-y-auto rounded-2xl border-2 border-rose-400 bg-gradient-to-b from-[#2a0b0b] to-[#170505] p-4 text-left shadow-xl">
+              <div className="mb-2 flex items-center justify-between gap-2 border-b border-rose-500/30 pb-2 text-[10px] font-mono">
+                <span className="flex items-center gap-1 font-bold uppercase text-rose-300"><ShieldAlert className="h-3 w-3" />Opposition · {opponentLabel}</span>
+                <span className="shrink-0 text-rose-200/60">{latestOppositionTurn?.timestamp || "Awaiting reply"}</span>
+              </div>
+              <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-rose-50">{latestOppositionTurn?.text || (isAdvocateSpeaking ? "Opposing counsel is preparing a response…" : activeTurn?.text)}</p>
+            </div>
+          </div>
+        )}
 
         {/* STAGE TIER 3: COURTROOM PUBLIC GALLERY (THE PIXEL CROWD) */}
         <div
