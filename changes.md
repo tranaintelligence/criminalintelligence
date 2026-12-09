@@ -1871,3 +1871,13 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - The review control appears only after opposing counsel has responded and remains available until the user calls the Bench.
+
+## [2026-12-09] - Stabilized Case Prompt Submissions
+
+### Changes
+- Normalized simulator case records at load, start, and resume so absent or malformed facts and legal-point arrays cannot crash case prompts or turn generation.
+- Changed case prompt buttons to prefill the podium draft for review; they no longer submit to the Bench immediately. Submission occurs only when the user presses the podium button.
+- Kept the prompt text case-specific while providing safe defaults for incomplete case records.
+
+### Considerations
+- The production build passes; runtime API behavior still depends on the configured analysis service being available.
