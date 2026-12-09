@@ -419,7 +419,7 @@ function StudentSimulatorPage() {
 
     if (typeof window !== "undefined") {
       requestAnimationFrame(() => {
-        window.scrollTo({ top: currentScrollY, behavior: "instant" });
+        window.scrollTo(0, currentScrollY);
       });
     }
 
@@ -459,7 +459,7 @@ function StudentSimulatorPage() {
       toast.error(error instanceof Error ? error.message : "Could not get opposing counsel's response.");
     } finally {
       setIsSubmittingTurn(false);
-      if (typeof window !== "undefined") requestAnimationFrame(() => window.scrollTo({ top: currentScrollY, behavior: "instant" }));
+      if (typeof window !== "undefined") requestAnimationFrame(() => window.scrollTo(0, currentScrollY));
     }
   }
 

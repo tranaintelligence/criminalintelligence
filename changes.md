@@ -1881,3 +1881,12 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - The production build passes; runtime API behavior still depends on the configured analysis service being available.
+
+## [2026-12-09] - Avoided Unsupported Scroll Behavior During Simulator Submit
+
+### Changes
+- Replaced `scrollTo` calls using the non-portable `behavior: "instant"` option with standard numeric scroll calls in the simulator submit flow and shared route scroll handler.
+- This prevents Safari/WebKit from throwing during the animation-frame scroll restoration triggered when a case prompt is submitted.
+
+### Considerations
+- Scroll restoration remains immediate; it now uses the widely supported `window.scrollTo(x, y)` form.

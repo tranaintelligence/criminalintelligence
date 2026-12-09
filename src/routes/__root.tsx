@@ -222,14 +222,14 @@ function ScrollToTopOnOpen() {
     }
 
     // Force scroll to top on initial website open and route changes
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    window.scrollTo(0, 0);
 
     const raf = requestAnimationFrame(() => {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      window.scrollTo(0, 0);
     });
 
     const timeout = setTimeout(() => {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      window.scrollTo(0, 0);
     }, 100);
 
     return () => {
