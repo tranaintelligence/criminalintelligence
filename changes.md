@@ -1861,3 +1861,13 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - The analysis service can still produce a weak or overlapping reply; repeated output is replaced with a distinct case-fact or legal-issue prompt. It remains an educational simulation.
+
+## [2026-12-09] - Put Read-and-Continue Control Under Podium Status
+
+### Changes
+- Moved the “I've read it — call the Bench” action from the transcript into the advocate podium, directly below its submission/deliberation control; the submit button indicates when counsel review is awaited.
+- Strengthened opposing counsel's turn instructions to acknowledge the advocate's latest answer, concede an addressed point, and advance to a separate unresolved issue.
+- Made repeat/question fallback arguments explicitly recognize the latest advocate answer and shift to a distinct case-specific issue.
+
+### Considerations
+- The review control appears only after opposing counsel has responded and remains available until the user calls the Bench.

@@ -385,8 +385,11 @@ interface CourtroomPixelSceneProps {
   onInputChange?: (value: string) => void;
   onSubmitArgument?: (text?: string) => void;
   isSubmittingTurn?: boolean;
+  canSubmitArgument?: boolean;
   onQuickSubmission?: (text: string) => void;
   quickSubmissions?: { label: string; text: string }[];
+  showReadOpposition?: boolean;
+  onReadOpposition?: () => void;
 }
 
 export function CourtroomPixelScene({
@@ -400,8 +403,11 @@ export function CourtroomPixelScene({
   onInputChange,
   onSubmitArgument,
   isSubmittingTurn = false,
+  canSubmitArgument = true,
   onQuickSubmission,
   quickSubmissions = [],
+  showReadOpposition = false,
+  onReadOpposition,
 }: CourtroomPixelSceneProps) {
   const [crowdWhisper, setCrowdWhisper] = useState<string>("Gallery: Silence in Court");
   const [activeCam, setActiveCam] = useState<"arena" | "bench" | "bar">("arena");
@@ -442,7 +448,7 @@ export function CourtroomPixelScene({
   function handleFormSubmit(e: React.FormEvent) {
     e.preventDefault();
     e.stopPropagation();
-    if (onSubmitArgument && inputArgument.trim() && !isSubmittingTurn) {
+    if (onSubmitArgument && inputArgument.trim() && !isSubmittingTurn && canSubmitArgument) {
       onSubmitArgument(inputArgument);
     }
   }
@@ -796,20 +802,25 @@ export function CourtroomPixelScene({
                   handleFormSubmit(e);
                 }
               }}
-              disabled={isSubmittingTurn}
+              disabled={isSubmittingTurn || !canSubmitArgument}
               className="w-full px-4 py-3 text-xs md:text-sm text-white placeholder-neutral-400 bg-black/80 border-2 border-amber-500/50 focus:border-amber-300 rounded-xl outline-none shadow-inner transition-all"
             />
           </div>
 
           <button
             type="submit"
-            disabled={isSubmittingTurn || !inputArgument.trim()}
+            disabled={isSubmittingTurn || !canSubmitArgument || !inputArgument.trim()}
             className="bg-amber-400 hover:bg-amber-300 text-black font-extrabold disabled:opacity-40 px-6 py-3 rounded-xl text-xs md:text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg transition-transform hover:scale-105 shrink-0"
           >
             {isSubmittingTurn ? (
               <>
                 <Gavel className="h-4 w-4 animate-spin" />
                 <span>Court Deliberating...</span>
+              </>
+            ) : showReadOpposition ? (
+              <>
+                <Clock className="h-4 w-4" />
+                <span>Awaiting Your Review</span>
               </>
             ) : (
               <>
@@ -820,6 +831,23 @@ export function CourtroomPixelScene({
           </button>
         </form>
 
+        {showReadOpposition && (
+          <div className="mt-3 rounded-xl border border-amber-400/45 bg-amber-950/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+            <div>
+              <p className="text-sm font-semibold text-white">Opposing counsel has finished.</p>
+              <p className="text-xs text-neutral-300 mt-1">Take your time to read the argument. The Bench will wait until you are ready.</p>
+            </div>
+            <button
+              type="button"
+              onClick={onReadOpposition}
+              disabled={isSubmittingTurn}
+              className="shrink-0 rounded-lg bg-amber-400 px-4 py-2.5 text-xs font-bold text-black hover:bg-amber-300 disabled:opacity-50"
+            >
+              I’ve read it — call the Bench
+            </button>
+          </div>
+        )}
+
         {/* Case-specific optional prompts, built from this hearing's facts and issues. */}
         {quickSubmissions.length > 0 && (
           <div className="pt-2 border-t border-amber-500/20 flex flex-wrap items-center gap-2">
@@ -829,7 +857,7 @@ export function CourtroomPixelScene({
                 key={suggestion.label}
                 type="button"
                 onClick={() => onQuickSubmission?.(suggestion.text)}
-                disabled={isSubmittingTurn}
+                disabled={isSubmittingTurn || !canSubmitArgument}
                 className="apple-glass-pill px-3 py-1.5 text-[11px] text-amber-300 hover:text-white border-amber-500/30 cursor-pointer bg-black/50 hover:bg-amber-500/20 transition-colors disabled:opacity-40"
               >
                 {suggestion.label}
