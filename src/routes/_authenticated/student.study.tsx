@@ -45,7 +45,7 @@ import {
   Brain,
 } from "lucide-react";
 import { StudyAnimatedStoryAcademy } from "@/components/StudyAnimatedStoryAcademy";
-import { STUDY_CENTRE_LESSONS } from "@/lib/study-centre-lessons";
+import { STUDY_CENTRE_ADVANCED_LESSONS, STUDY_CENTRE_LESSONS } from "@/lib/study-centre-lessons";
 import { toast } from "sonner";
 import {
   SEED_ACTS,
@@ -1579,7 +1579,7 @@ function StudentStudyPage() {
           </header>
 
           <div className="space-y-3">
-            {STUDY_CENTRE_LESSONS[activeDomainId].lessons.map((lesson, lessonIdx) => (
+            {[...STUDY_CENTRE_LESSONS[activeDomainId].lessons, ...STUDY_CENTRE_ADVANCED_LESSONS[activeDomainId]].map((lesson, lessonIdx) => (
               <details key={lesson.topic} open={lessonIdx === 0} className="group overflow-hidden rounded-2xl border border-white/10 bg-[#100d16]/90 shadow-lg shadow-black/20 open:border-purple-400/30">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 sm:px-5 [&::-webkit-details-marker]:hidden">
                   <span className="flex items-center gap-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-purple-500/15 text-xs font-semibold text-purple-200">{lessonIdx + 1}</span><span className="font-medium text-white">{lesson.topic}</span></span>
@@ -1594,10 +1594,28 @@ function StudentStudyPage() {
                     <h3 className="text-[10px] font-mono uppercase tracking-wider text-sky-200">How to apply it to a problem</h3>
                     <p className="mt-1.5 text-sm leading-7 text-neutral-200">{lesson.application}</p>
                   </div>
+                  {lesson.workedExample && (
+                    <div className="rounded-xl border border-indigo-400/15 bg-indigo-950/20 p-4">
+                      <h3 className="text-[10px] font-mono uppercase tracking-wider text-indigo-200">Worked hypothetical</h3>
+                      <p className="mt-1.5 text-sm leading-7 text-neutral-200">{lesson.workedExample}</p>
+                    </div>
+                  )}
+                  {lesson.keyDistinction && (
+                    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                      <h3 className="text-[10px] font-mono uppercase tracking-wider text-neutral-300">Key distinction</h3>
+                      <p className="mt-1.5 text-sm leading-7 text-neutral-200">{lesson.keyDistinction}</p>
+                    </div>
+                  )}
                   <div className="rounded-xl border border-amber-400/15 bg-amber-950/15 p-4">
                     <h3 className="text-[10px] font-mono uppercase tracking-wider text-amber-200">Exam focus</h3>
                     <p className="mt-1.5 text-sm leading-7 text-neutral-200">{lesson.examFocus}</p>
                   </div>
+                  {lesson.selfCheck && (
+                    <div className="rounded-xl border border-emerald-400/15 bg-emerald-950/15 p-4">
+                      <h3 className="text-[10px] font-mono uppercase tracking-wider text-emerald-200">Check your understanding</h3>
+                      <p className="mt-1.5 text-sm leading-7 text-neutral-200">{lesson.selfCheck}</p>
+                    </div>
+                  )}
                   {domainSources.length > 0 && (
                     <div className="flex flex-wrap gap-2 pt-1">
                       {domainSources.slice(0, 3).map((source) => (

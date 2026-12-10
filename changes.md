@@ -1906,3 +1906,13 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 ### Considerations
 - The Digital Personal Data Protection Act, 2023 has phased commencement by notification; lesson notes tell students to confirm which provisions were in force on the relevant date.
 - Legal material is instructional; confirm current statutes, rules, case law, and jurisdiction before relying on it.
+## [2026-12-10] - Added Advanced, Worked Lessons for Every Study Centre Field
+
+### Changes
+- Expanded each of the 16 law fields from three to five structured lessons, adding 32 advanced modules across all fields.
+- Added worked hypotheticals, key doctrinal distinctions, and self-check questions to the advanced modules so students can practice applying rules rather than only reading summaries.
+- Updated lesson cards to display those advanced teaching elements while retaining field source links and exam guidance.
+
+### Considerations
+- Lessons remain educational notes, not advice for a live matter. Students should verify applicable legislation, commencement notifications, rules, and jurisdiction for the date in question.
+- The DPDP Act's phased commencement remains explicitly flagged in the cyber and privacy lessons.
