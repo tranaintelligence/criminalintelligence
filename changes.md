@@ -1896,3 +1896,13 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - The domain displays as `www.trana.in`; the user's escaped period was treated as formatting rather than a literal backslash.
+## [2026-12-10] - Added Detailed Lessons Across Study Centre Law Fields
+
+### Changes
+- Added a Detailed Law Lessons tab with three classroom-style topic lessons for each of the Study Centre's 16 law fields.
+- Each lesson includes a doctrinal explanation, a way to apply the rule to facts, and an exam-focused caution; the page links to the field's existing legal sources.
+- Added an educational-use note reminding students to verify current primary texts and commencement dates.
+
+### Considerations
+- The Digital Personal Data Protection Act, 2023 has phased commencement by notification; lesson notes tell students to confirm which provisions were in force on the relevant date.
+- Legal material is instructional; confirm current statutes, rules, case law, and jurisdiction before relying on it.

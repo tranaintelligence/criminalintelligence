@@ -45,6 +45,7 @@ import {
   Brain,
 } from "lucide-react";
 import { StudyAnimatedStoryAcademy } from "@/components/StudyAnimatedStoryAcademy";
+import { STUDY_CENTRE_LESSONS } from "@/lib/study-centre-lessons";
 import { toast } from "sonner";
 import {
   SEED_ACTS,
@@ -101,6 +102,7 @@ export const Route = createFileRoute("/_authenticated/student/study")({
 type StudyTab =
   | "stories"
   | "mcq"
+  | "lessons"
   | "explainer"
   | "daily_question"
   | "judgment_of_day"
@@ -355,7 +357,7 @@ function StudentStudyPage() {
   useEffect(() => {
     if (
       activeTabParam &&
-      ["stories", "mcq", "explainer", "daily_question", "judgment_of_day", "examprep"].includes(
+      ["stories", "mcq", "lessons", "explainer", "daily_question", "judgment_of_day", "examprep"].includes(
         activeTabParam
       )
     ) {
@@ -1150,6 +1152,12 @@ function StudentStudyPage() {
             icon: CheckCircle2,
           },
           {
+            id: "lessons",
+            label: "Detailed Law Lessons",
+            compactLabel: "Lessons",
+            icon: BookOpen,
+          },
+          {
             id: "explainer",
             label: isCriminal
               ? "Bare Act Explainer"
@@ -1554,6 +1562,57 @@ function StudentStudyPage() {
             )}
           </div>
         </div>
+      )}
+
+      {!loadingBundle && activeTab === "lessons" && activeDomainId && (
+        <section className="mx-auto max-w-5xl space-y-5" aria-labelledby="study-lessons-heading">
+          <header className="apple-glass-card rounded-2xl border border-purple-400/20 p-5 sm:p-6">
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 rounded-xl border border-purple-300/20 bg-purple-500/10 p-2 text-purple-200"><BookOpen className="h-5 w-5" /></div>
+              <div>
+                <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-purple-300">Classroom Notes • {activeDomainMeta.title}</p>
+                <h2 id="study-lessons-heading" className="mt-1 text-lg font-semibold text-white">Detailed lessons for law students</h2>
+                <p className="mt-2 text-sm leading-relaxed text-neutral-300">{STUDY_CENTRE_LESSONS[activeDomainId].introduction}</p>
+                <p className="mt-2 text-xs text-neutral-400">Work through each topic by identifying the legal rule, matching facts to its elements, considering the strongest counterargument, and stating the available remedy. Use the linked sources to verify the primary text.</p>
+              </div>
+            </div>
+          </header>
+
+          <div className="space-y-3">
+            {STUDY_CENTRE_LESSONS[activeDomainId].lessons.map((lesson, lessonIdx) => (
+              <details key={lesson.topic} open={lessonIdx === 0} className="group overflow-hidden rounded-2xl border border-white/10 bg-[#100d16]/90 shadow-lg shadow-black/20 open:border-purple-400/30">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 sm:px-5 [&::-webkit-details-marker]:hidden">
+                  <span className="flex items-center gap-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-purple-500/15 text-xs font-semibold text-purple-200">{lessonIdx + 1}</span><span className="font-medium text-white">{lesson.topic}</span></span>
+                  <ChevronDown className="h-4 w-4 shrink-0 text-neutral-400 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="space-y-4 border-t border-white/10 px-4 pb-5 pt-4 sm:px-5">
+                  <div>
+                    <h3 className="text-[10px] font-mono uppercase tracking-wider text-purple-300">Core explanation</h3>
+                    <p className="mt-1.5 text-sm leading-7 text-neutral-200">{lesson.explanation}</p>
+                  </div>
+                  <div className="rounded-xl border border-sky-400/15 bg-sky-950/20 p-4">
+                    <h3 className="text-[10px] font-mono uppercase tracking-wider text-sky-200">How to apply it to a problem</h3>
+                    <p className="mt-1.5 text-sm leading-7 text-neutral-200">{lesson.application}</p>
+                  </div>
+                  <div className="rounded-xl border border-amber-400/15 bg-amber-950/15 p-4">
+                    <h3 className="text-[10px] font-mono uppercase tracking-wider text-amber-200">Exam focus</h3>
+                    <p className="mt-1.5 text-sm leading-7 text-neutral-200">{lesson.examFocus}</p>
+                  </div>
+                  {domainSources.length > 0 && (
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {domainSources.slice(0, 3).map((source) => (
+                        <a key={`${lesson.topic}-${source.url}`} href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-emerald-400/15 bg-emerald-950/15 px-3 py-1.5 text-[10px] text-emerald-200 hover:border-emerald-300/40 hover:text-white">
+                          <span>{source.label}</span><ExternalLink className="h-3 w-3 shrink-0" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </details>
+            ))}
+          </div>
+          <p className="text-xs leading-relaxed text-neutral-400">These notes are for legal education and issue-spotting practice. Statutes, rules, and commencement provisions may change; confirm the current primary text and applicable jurisdiction before relying on a proposition.</p>
+        </section>
       )}
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
