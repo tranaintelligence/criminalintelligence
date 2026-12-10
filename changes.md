@@ -1926,6 +1926,8 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 - Generated 16 downloadable, print-ready PDFs with course lessons, field-specific Legal Library materials, case briefs, and source links. Added a browser print-to-PDF option as well.
 - Added scripts to export the current TypeScript course and library catalog and regenerate the PDFs.
 - Moved Detailed Law Lessons into the first position in the Study Centre section tabs.
+- Added a subject selector for every Legal Library volume, a plain-language "What is this Act?" introduction, and chapter-by-chapter teaching prompts across law domains.
+- Added a selectable criminal Act section index that loads available section headings and text from the Legal Library service, clearly marking index-only entries and linking to complete primary texts.
 
 ### Considerations
 - The guides use concise material from the Legal Library and course catalog. Students should open the linked primary texts for full statutory wording, amendments, explanations, and commencement information.

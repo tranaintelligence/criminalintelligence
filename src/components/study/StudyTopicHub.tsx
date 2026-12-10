@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BookOpen, ChevronDown, Download, ExternalLink, Printer, Search } from "lucide-react";
 import { SEED_LIBRARY_DOMAIN_FOLDERS } from "@/lib/student-library-domain-seeds";
-import { SEED_ACTS } from "@/lib/student-legal-library";
+import { fetchActSections, SEED_ACTS } from "@/lib/student-legal-library";
 import type { DomainJudgmentExtended, LawDomainId } from "@/lib/student-study-domains";
 import { STUDY_CENTRE_ADVANCED_LESSONS, STUDY_CENTRE_LESSONS } from "@/lib/study-centre-lessons";
 
@@ -17,6 +17,8 @@ const escapeHtml = (value: string) => value
 /** Topic-by-topic reading room, populated from the same Acts and provisions as the Legal Library. */
 export function StudyTopicHub({ domainId, title, judgments }: Props) {
   const [query, setQuery] = useState("");
+  const [selectedBook, setSelectedBook] = useState("");
+  const [sectionRows, setSectionRows] = useState<any[]>([]);
   const folder = SEED_LIBRARY_DOMAIN_FOLDERS.find((item) => item.domain_id === domainId);
   const volumes = domainId === "criminal-law"
     ? SEED_ACTS.map((act) => ({
@@ -35,11 +37,22 @@ export function StudyTopicHub({ domainId, title, judgments }: Props) {
     }))
     : folder?.volumes ?? [];
   const normalizedQuery = query.trim().toLocaleLowerCase();
+  useEffect(() => {
+    if (domainId !== "criminal-law" || !selectedBook) { setSectionRows([]); return; }
+    const act = SEED_ACTS.find((item) => item.id === selectedBook);
+    if (!act) return;
+    let cancelled = false;
+    void fetchActSections(act.code, query || undefined, 600, 0).then((result) => {
+      if (!cancelled) setSectionRows(result.sections || []);
+    });
+    return () => { cancelled = true; };
+  }, [domainId, selectedBook, query]);
   const filteredVolumes = useMemo(() => volumes.filter((volume) => {
+    if (selectedBook && volume.id !== selectedBook) return false;
     if (!normalizedQuery) return true;
     return [volume.short_name, volume.full_name, volume.summary, ...volume.key_provisions.flatMap((p) => [p.ref, p.title, p.text])]
       .some((value) => value.toLocaleLowerCase().includes(normalizedQuery));
-  }), [volumes, normalizedQuery]);
+  }), [volumes, normalizedQuery, selectedBook]);
 
   const printGuide = () => {
     const lessons = [...STUDY_CENTRE_LESSONS[domainId].lessons, ...STUDY_CENTRE_ADVANCED_LESSONS[domainId]];
@@ -77,10 +90,16 @@ export function StudyTopicHub({ domainId, title, judgments }: Props) {
 
     <label className="flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-3 text-sm text-neutral-400 focus-within:border-amber-300/40"><Search className="h-4 w-4 shrink-0" /><span className="sr-only">Search books, topics, and provisions</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Search ${title} books and topics`} className="w-full bg-transparent py-2 text-sm text-white outline-none placeholder:text-neutral-500" /></label>
 
+    <div className="flex flex-wrap gap-2" aria-label={`${title} subject selector`}>
+      <button type="button" onClick={() => setSelectedBook("")} aria-pressed={!selectedBook} className={`rounded-full border px-3 py-2 text-xs transition ${!selectedBook ? "border-amber-300/40 bg-amber-500/15 text-amber-100" : "border-white/10 text-neutral-300 hover:border-amber-300/30"}`}>All topics</button>
+      {volumes.map((volume) => <button key={volume.id} type="button" onClick={() => setSelectedBook(volume.id)} aria-pressed={selectedBook === volume.id} className={`rounded-full border px-3 py-2 text-xs transition ${selectedBook === volume.id ? "border-amber-300/40 bg-amber-500/15 text-amber-100" : "border-white/10 text-neutral-300 hover:border-amber-300/30"}`}>{volume.short_name}</button>)}
+    </div>
+
     {filteredVolumes.length === 0 ? <p className="rounded-xl border border-white/10 p-6 text-center text-sm text-neutral-400">No matching library topics. Try another title or section number.</p> : <div className="space-y-3">
       {filteredVolumes.map((volume, index) => <details key={volume.id} open={Boolean(normalizedQuery) || (index === 0 && domainId === "criminal-law")} className="group overflow-hidden rounded-2xl border border-white/10 bg-[#100d16]/90 transition-colors open:border-amber-400/30 open:shadow-lg open:shadow-black/20">
         <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 transition-colors hover:bg-white/[0.035] sm:px-5 [&::-webkit-details-marker]:hidden"><span className="min-w-0"><span className="block text-[10px] font-mono uppercase tracking-wider text-amber-300">Volume {index + 1} · {volume.year} · {volume.status}</span><span className="mt-1 block font-semibold text-white">{volume.short_name}</span><span className="mt-1 block text-xs text-neutral-400">{volume.key_provisions.length} topics and provisions</span></span><ChevronDown className="h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-200 group-open:rotate-180" /></summary>
-        <div className="space-y-4 border-t border-white/10 px-4 pb-5 pt-4 sm:px-5"><p className="text-sm leading-7 text-neutral-300">{volume.summary}</p><a href={volume.official_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-emerald-400/20 bg-emerald-950/20 px-3 py-2 text-xs text-emerald-200 transition hover:border-emerald-300/50 hover:text-white"><span>Read official source: {volume.full_name}</span><ExternalLink className="h-3.5 w-3.5" /></a>
+        <div className="space-y-4 border-t border-white/10 px-4 pb-5 pt-4 sm:px-5"><div className="rounded-xl border border-amber-300/15 bg-amber-950/10 p-4"><h3 className="text-sm font-semibold text-amber-100">What is {volume.short_name}?</h3><p className="mt-1.5 text-sm leading-7 text-neutral-200">{volume.summary}</p><p className="mt-2 text-xs leading-5 text-neutral-400">Start with the Act's scope, commencement and definitions. Then follow its chapters in order; connect each provision to its purpose, elements, procedure, remedy and exceptions.</p></div><a href={volume.official_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-emerald-400/20 bg-emerald-950/20 px-3 py-2 text-xs text-emerald-200 transition hover:border-emerald-300/50 hover:text-white"><span>Open complete primary text: {volume.full_name}</span><ExternalLink className="h-3.5 w-3.5" /></a>
+          {domainId === "criminal-law" && selectedBook === volume.id && <section className="space-y-2 rounded-xl border border-sky-300/15 bg-sky-950/10 p-4"><h3 className="text-sm font-semibold text-sky-100">Sections in this Act</h3><p className="text-xs text-neutral-400">Select a section to expand its available text and explanation. Where TRANA has only an index entry, use the linked Act for the complete provision.</p>{sectionRows.length ? sectionRows.map((row) => <details key={`${volume.id}-${row.section}`} className="rounded-lg border border-white/10 bg-black/20 p-3"><summary className="cursor-pointer text-sm font-medium text-white">Section {row.section}: {row.heading || "Provision"}</summary><p className="mt-2 text-sm leading-6 text-neutral-300">{row.snippet || "Open the official text for the complete provision."}</p>{row.reference_only && <p className="mt-1 text-xs text-amber-200">Index entry only; exact text is available from the primary Act.</p>}</details>) : <p className="text-sm text-neutral-400">Loading section index…</p>}</section>}
           <div className="grid gap-3">{volume.key_provisions.map((provision) => <article key={`${volume.id}-${provision.ref}`} className="rounded-xl border border-white/10 bg-black/20 p-4 transition duration-200 hover:border-amber-300/25 hover:bg-black/30"><h3 className="text-sm font-semibold text-amber-100">{provision.ref}: {provision.title}</h3><p className="mt-3 border-l-2 border-amber-400/40 pl-3 text-sm leading-7 text-neutral-200"><span className="mb-1 block text-[10px] font-mono uppercase tracking-wider text-neutral-400">{domainId === "criminal-law" ? "Chapter and section map" : "Provision text in the Legal Library"}</span>{provision.text}</p><div className="mt-3 rounded-lg border border-sky-400/15 bg-sky-950/20 p-3"><h4 className="text-[10px] font-mono uppercase tracking-wider text-sky-200">Faculty walkthrough</h4><p className="mt-1.5 text-sm leading-6 text-neutral-200">{domainId === "criminal-law" ? <>Study this chapter by reading each section in sequence. For every offence or procedure, identify <b>who</b> the rule governs, its elements or triggering conditions, legal effect, safeguards, and exceptions. Then restate it in plain language and test it against a hypothetical. The complete current wording, illustrations, explanations, provisos, and amendments are in the linked Act.</> : <>Read the rule closely. Identify <b>who</b> it applies to, <b>when</b> it operates, what it <b>requires or permits</b>, and the legal consequence. Restate it in plain language, then test each condition against a hypothetical. Check the linked current Act for the complete wording, explanations, provisos, and amendments.</>}</p><p className="mt-2 text-xs text-sky-100/80"><b>Study prompt:</b> What facts must be proved to invoke this provision, and which fact would create the strongest counterargument?</p></div></article>)}</div>
         </div>
       </details>)}
