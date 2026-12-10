@@ -1928,6 +1928,8 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 - Moved Detailed Law Lessons into the first position in the Study Centre section tabs.
 - Added a subject selector for every Legal Library volume, a plain-language "What is this Act?" introduction, and chapter-by-chapter teaching prompts across law domains.
 - Added a selectable criminal Act section index that loads available section headings and text from the Legal Library service, clearly marking index-only entries and linking to complete primary texts.
+- Expanded Criminal Law section accordions to load the Legal Library's available bare-act text, plain-language explanation, ingredients, penalty, and section-linked cases on demand.
+- Added a consistent Act-by-Act study introduction and chapter/provision teaching sequence across the Study Centre law-domain books.
 
 ### Considerations
 - The guides use concise material from the Legal Library and course catalog. Students should open the linked primary texts for full statutory wording, amendments, explanations, and commencement information.
