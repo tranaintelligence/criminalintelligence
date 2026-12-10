@@ -70,12 +70,12 @@ def para(text, style):
     return Paragraph(text, style)
 
 
-def create_pdf(domain_id, title, course, advanced, volumes, cases, styles):
+def create_pdf(domain_id, title, course, advanced, deep, volumes, cases, styles):
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     destination = os.path.join(OUTPUT_DIR, f"{domain_id}.pdf")
     doc = SimpleDocTemplate(destination, pagesize=A4, rightMargin=18 * mm, leftMargin=18 * mm, topMargin=17 * mm, bottomMargin=21 * mm, title=f"{title} - Study Centre Guide", author="TRANA Study Centre")
     flow = [Spacer(1, 25 * mm), para(plain(title) + "<br/>Study Centre Guide", styles["Cover"]), para("Topic-organized lessons, statute and library maps, guided case briefs, and source links", styles["Subtitle"]), para("Course overview", styles["Section"]), para(plain(course["introduction"]), styles["BodyReadable"]), para("How to study each rule", styles["Section"]), para("For each topic, identify the governing text and its commencement, break the rule into elements or conditions, connect each element to evidence, consider the strongest counterargument, and explain the legal consequence or remedy. Verify the complete current source before relying on a quotation.", styles["BodyReadable"]), PageBreak()]
-    all_lessons = list(course.get("lessons", [])) + list(advanced or [])
+    all_lessons = list(course.get("lessons", [])) + list(advanced or []) + list(deep or [])
     flow.append(para("Classroom lessons", styles["Section"]))
     for index, lesson in enumerate(all_lessons, 1):
         block = [para(f"{index}. {plain(lesson['topic'])}", styles["Subsection"]), para("<b>Explanation</b><br/>" + plain(lesson["explanation"]), styles["BodyReadable"]), para("<b>Apply to facts</b><br/>" + plain(lesson["application"]), styles["BodyReadable"])]
@@ -142,7 +142,7 @@ def main():
                 volumes.append({"short_name": act["short_name"], "full_name": act["full_name"], "status": act["status"], "summary": act["description"], "official_url": act.get("official_url", "https://www.indiacode.nic.in/"), "key_provisions": chapters})
         else:
             volumes = folders.get(domain_id, {}).get("volumes", [])
-        create_pdf(domain_id, title, course, data["advanced"].get(domain_id, []), volumes, module.DOMAIN_ADDITIONAL_JUDGMENTS.get(domain_id, []), styles)
+        create_pdf(domain_id, title, course, data["advanced"].get(domain_id, []), data["deep"].get(domain_id, []), volumes, module.DOMAIN_ADDITIONAL_JUDGMENTS.get(domain_id, []), styles)
     print(f"Created {len(DOMAIN_TITLES)} subject PDFs under {OUTPUT_DIR}")
 
 

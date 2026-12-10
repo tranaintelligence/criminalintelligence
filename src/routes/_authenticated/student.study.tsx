@@ -46,6 +46,7 @@ import {
 } from "lucide-react";
 import { StudyAnimatedStoryAcademy } from "@/components/StudyAnimatedStoryAcademy";
 import { STUDY_CENTRE_ADVANCED_LESSONS, STUDY_CENTRE_LESSONS } from "@/lib/study-centre-lessons";
+import { STUDY_CENTRE_DEEP_LESSONS } from "@/lib/study-centre-deep-lessons";
 import { StudyTopicHub } from "@/components/study/StudyTopicHub";
 import { toast } from "sonner";
 import {
@@ -1582,7 +1583,7 @@ function StudentStudyPage() {
           <StudyTopicHub domainId={activeDomainId} title={activeDomainMeta.title} judgments={judgmentsList} />
 
           <div className="space-y-3">
-            {[...STUDY_CENTRE_LESSONS[activeDomainId].lessons, ...STUDY_CENTRE_ADVANCED_LESSONS[activeDomainId]].map((lesson, lessonIdx) => (
+            {[...STUDY_CENTRE_LESSONS[activeDomainId].lessons, ...STUDY_CENTRE_ADVANCED_LESSONS[activeDomainId], ...STUDY_CENTRE_DEEP_LESSONS[activeDomainId]].map((lesson, lessonIdx) => (
               <details key={lesson.topic} open={lessonIdx === 0} className="group overflow-hidden rounded-2xl border border-white/10 bg-[#100d16]/90 shadow-lg shadow-black/20 open:border-purple-400/30">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 sm:px-5 [&::-webkit-details-marker]:hidden">
                   <span className="flex items-center gap-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-purple-500/15 text-xs font-semibold text-purple-200">{lessonIdx + 1}</span><span className="font-medium text-white">{lesson.topic}</span></span>
