@@ -252,7 +252,7 @@ export function StatutoryDisclaimerModal({ forceOpen = false, onClose }: Statuto
             {/* Scrollable Disclaimer Content */}
             <div className="flex-1 overflow-y-auto px-6 py-6 sm:px-10 sm:py-8 space-y-6 text-sm sm:text-[14.5px] leading-relaxed text-neutral-300 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
               <div className="rounded-xl border border-white/10 bg-white/[0.03] p-5 sm:p-6 text-neutral-200 leading-relaxed font-light text-sm sm:text-base">
-                The Bar Council of India does not permit advertisement or solicitation by advocates in any form or manner. TRANA is an independent legal information and technology platform, and is <strong>NOT a law firm</strong>. By accessing this website (www.trana.in or any associated TRANA domains), you acknowledge, confirm, and agree that:
+                The Bar Council of India, under Rule 36 of the Bar Council of India Rules, 1975, does not permit advertisement or solicitation by advocates in any form or manner. TRANA is an independent legal information and technology platform, and is <strong>NOT a law firm</strong>. By accessing this website (www.trana.in or any associated TRANA domains), you acknowledge, confirm, and agree that:
               </div>
 
               <div className="space-y-6">

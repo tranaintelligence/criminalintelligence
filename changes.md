@@ -1889,3 +1889,10 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - No separate generated or auxiliary case simulator files were introduced by the crash fixes; the simulator route itself was restored.
+## [2026-12-10] - Updated Statutory Disclaimer Reference
+
+### Changes
+- Updated the acknowledgement modal to cite Rule 36 of the Bar Council of India Rules, 1975 in the advertisement and solicitation statement.
+
+### Considerations
+- The domain displays as `www.trana.in`; the user's escaped period was treated as formatting rather than a literal backslash.
