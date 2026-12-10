@@ -1925,6 +1925,7 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 - Added searchable provision/topic cards with faculty reading prompts, plus guided case briefs covering facts, legal principles, issue spotting, argument analysis prompts, and links to complete judgments.
 - Generated 16 downloadable, print-ready PDFs with course lessons, field-specific Legal Library materials, case briefs, and source links. Added a browser print-to-PDF option as well.
 - Added scripts to export the current TypeScript course and library catalog and regenerate the PDFs.
+- Moved Detailed Law Lessons into the first position in the Study Centre section tabs.
 
 ### Considerations
 - The guides use concise material from the Legal Library and course catalog. Students should open the linked primary texts for full statutory wording, amendments, explanations, and commencement information.

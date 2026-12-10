@@ -1141,6 +1141,12 @@ function StudentStudyPage() {
       <div role="group" aria-label={`${activeDomainMeta.title} study sections`} className="-mx-4 grid grid-cols-2 gap-1.5 border-b border-white/10 px-4 pb-2 text-xs sm:mx-0 sm:flex sm:items-center sm:gap-2 sm:overflow-x-auto sm:px-0 sm:[scrollbar-width:none] sm:[&::-webkit-scrollbar]:hidden">
         {[
           {
+            id: "lessons",
+            label: "Detailed Law Lessons",
+            compactLabel: "Lessons",
+            icon: BookOpen,
+          },
+          {
             id: "stories",
             label: "Animated Story & Recall (4 Ch.)",
             compactLabel: "Stories",
@@ -1151,12 +1157,6 @@ function StudentStudyPage() {
             label: `MCQ Practice Quiz (${allMcqs.length})`,
             compactLabel: `Quiz (${allMcqs.length})`,
             icon: CheckCircle2,
-          },
-          {
-            id: "lessons",
-            label: "Detailed Law Lessons",
-            compactLabel: "Lessons",
-            icon: BookOpen,
           },
           {
             id: "explainer",
