@@ -46,6 +46,7 @@ import {
 } from "lucide-react";
 import { StudyAnimatedStoryAcademy } from "@/components/StudyAnimatedStoryAcademy";
 import { STUDY_CENTRE_ADVANCED_LESSONS, STUDY_CENTRE_LESSONS } from "@/lib/study-centre-lessons";
+import { StudyTopicHub } from "@/components/study/StudyTopicHub";
 import { toast } from "sonner";
 import {
   SEED_ACTS,
@@ -1577,6 +1578,8 @@ function StudentStudyPage() {
               </div>
             </div>
           </header>
+
+          <StudyTopicHub domainId={activeDomainId} title={activeDomainMeta.title} judgments={judgmentsList} />
 
           <div className="space-y-3">
             {[...STUDY_CENTRE_LESSONS[activeDomainId].lessons, ...STUDY_CENTRE_ADVANCED_LESSONS[activeDomainId]].map((lesson, lessonIdx) => (

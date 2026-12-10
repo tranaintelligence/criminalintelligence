@@ -1916,3 +1916,18 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 ### Considerations
 - Lessons remain educational notes, not advice for a live matter. Students should verify applicable legislation, commencement notifications, rules, and jurisdiction for the date in question.
 - The DPDP Act's phased commencement remains explicitly flagged in the cyber and privacy lessons.
+
+## [2026-12-10] - Added Study Centre Topic Hubs and Printable Guides
+
+### Changes
+- Added an expandable topic hub to every Study Centre field, populated from the matching Legal Library books, indexed provisions, and Criminal Law's act catalog.
+- Split Criminal Law into its individual Legal Library acts, including BNS, BNSS, BSA, POCSO, NDPS, legacy codes, and other criminal statutes; each book shows its chapter and section map and links to the primary Act.
+- Added searchable provision/topic cards with faculty reading prompts, plus guided case briefs covering facts, legal principles, issue spotting, argument analysis prompts, and links to complete judgments.
+- Generated 16 downloadable, print-ready PDFs with course lessons, field-specific Legal Library materials, case briefs, and source links. Added a browser print-to-PDF option as well.
+- Added scripts to export the current TypeScript course and library catalog and regenerate the PDFs.
+
+### Considerations
+- The guides use concise material from the Legal Library and course catalog. Students should open the linked primary texts for full statutory wording, amendments, explanations, and commencement information.
+- Case briefs are summaries and guided exercises; complete judgments are linked rather than reproduced in full. Students should read the source judgment for the parties' actual submissions and full reasoning.
+- These are educational references, not legal advice. Verify the law applicable to the relevant date, forum, and jurisdiction.
+- To regenerate, run `bun scripts/build-study-guide-data.mjs`, then run `scripts/generate_study_centre_pdfs.py` with Python and ReportLab available. The exporter writes its temporary JSON under `tmp/pdfs/` and the generator writes the 16 public guides under `public/study-guides/`.
