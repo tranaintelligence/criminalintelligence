@@ -932,7 +932,7 @@ export function ChatViewContent() {
 
   return (
     <div
-      className="chat-view flex h-full w-full bg-[#0a0a0c] overflow-hidden relative"
+      className="chat-view relative flex h-full w-full overflow-hidden bg-[#0b0b10]/95 backdrop-blur-xl md:rounded-2xl md:border md:border-white/10 md:shadow-[0_24px_70px_rgba(0,0,0,0.38)]"
       onPaste={handleChatPaste}
     >
       {/* ── Mobile Sessions Drawer (Portal to document.body) ───────────── */}
@@ -1153,9 +1153,9 @@ export function ChatViewContent() {
       </aside>
 
       {/* ── Main Conversation Area ─────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#0a0a0c]">
+      <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-transparent">
         {/* Header */}
-        <header className="chat-view__header h-13 md:h-14 border-b border-white/[0.08] flex items-center justify-between px-3 sm:px-5 shrink-0 z-10 bg-[#0e0e11]/80 backdrop-blur-xl">
+        <header className="chat-view__header z-10 flex h-13 shrink-0 items-center justify-between border-b border-white/[0.08] bg-white/[0.035] px-3 backdrop-blur-xl md:h-14 sm:px-5">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
@@ -1216,7 +1216,7 @@ export function ChatViewContent() {
         </header>
 
         {/* Messages list - Center aligned, spacious, comfortable */}
-        <div className="chat-view__messages flex-1 overflow-y-auto px-3 sm:px-6 md:px-8 py-4 sm:py-6">
+        <div className="chat-view__messages min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6 md:px-8">
           <div className="max-w-4xl mx-auto w-full space-y-4 sm:space-y-5">
             {shouldShowChatLoading ? (
               <ChatLoadingScreen />
@@ -1344,7 +1344,7 @@ export function ChatViewContent() {
         </div>
 
         {/* Input Composer - Pinned cleanly to bottom */}
-        <div className="chat-view__composer p-2.5 sm:p-4 bg-[#0e0e11]/95 backdrop-blur-xl border-t border-white/[0.08] shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="chat-view__composer shrink-0 border-t border-white/[0.08] bg-white/[0.035] p-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:p-4">
           <div className="max-w-4xl mx-auto w-full">
             {(chatAttachments.length > 0 || pendingFiles.length > 0) && (
               <div className="mb-2 sm:mb-3 flex flex-wrap gap-2" aria-label="Chat attachments">

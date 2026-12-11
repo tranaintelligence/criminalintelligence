@@ -1,3 +1,15 @@
+# [2026-12-12] - Polished Citizen Legal Aid and Consultations
+
+### Changes
+- Removed the Citizens Dashboard's “Pick up where you left off” panel while preserving Recent Activity and all existing tools.
+- Restyled My Consultations to match the glass-panel Citizens Dashboard with clearer hierarchy, responsive spacing, readable states, and consistent controls.
+- Made the consultation list and active chat fit smaller screens with bounded scrolling, compact mobile actions, and improved empty/search states.
+- Refined Legal First Aid's chat frame, message area, and composer so they fit the Citizens Dashboard style and remain usable on narrow screens.
+
+### Considerations
+- Consultation actions, chat data, privacy masking, search, and advocate navigation are unchanged; this is a presentation and responsive-layout update.
+- The workspace build could not be run in this checkout previously because the Vite executable is absent from `node_modules`.
+
 # [2026-12-12] - Refined Citizens Dashboard Navigation and Backdrop
 
 ### Changes

@@ -193,10 +193,6 @@ function Home() {
     staleTime: 20000,
   });
 
-  const resumableActivity = [...activity]
-    .filter((item) => ["consultation", "analysis", "chat"].includes(item.category || ""))
-    .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())[0];
-
   return (
     <div className="space-y-8 sm:space-y-12">
       <div>
@@ -207,42 +203,6 @@ function Home() {
           Remember TRANA provides legal information and first aid. For legal advice, always speak to a qualified lawyer.
         </p>
       </div>
-
-      {resumableActivity && (
-        <section className="rounded-2xl border border-emerald-300/20 bg-gradient-to-r from-emerald-950/50 via-[#111a19] to-[#14131b] p-4 sm:p-5">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex min-w-0 items-start gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-300/20 bg-emerald-300/10 text-emerald-200">
-                {resumableActivity.category === "consultation" ? (
-                  <Scale className="h-5 w-5" />
-                ) : resumableActivity.category === "chat" ? (
-                  <MessageSquare className="h-5 w-5" />
-                ) : (
-                  <FileText className="h-5 w-5" />
-                )}
-              </div>
-              <div className="min-w-0">
-                <p className="text-[10px] font-mono uppercase tracking-[0.16em] text-emerald-200/75">
-                  Pick up where you left off
-                </p>
-                <h2 className="mt-1 truncate text-base font-semibold text-white">
-                  {resumableActivity.title || resumableActivity.kind}
-                </h2>
-                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-neutral-300">
-                  {resumableActivity.text || "Continue your latest legal inquiry."}
-                </p>
-              </div>
-            </div>
-            <Link
-              to={resumableActivity.link || "/dashboard/chat"}
-              className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 py-2 text-xs font-semibold text-[#08110f] transition-colors hover:bg-emerald-200 sm:w-auto"
-            >
-              Continue
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </section>
-      )}
 
       {/* Feature Navigation Cards (3 Columns) */}
       <div className="grid gap-4 sm:gap-5 md:grid-cols-3">
