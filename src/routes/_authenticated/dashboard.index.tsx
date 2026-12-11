@@ -75,6 +75,13 @@ const cards = [
     cta: "Find a Professional",
     to: "/dashboard/lawyers",
   },
+  {
+    title: "Justice Access",
+    badge: "Free Legal Aid",
+    body: "Find out how to reach official legal aid services, check common eligibility categories, and prepare to ask for help.",
+    cta: "Explore Justice Access",
+    to: "/dashboard/justice-access",
+  },
 ] as const;
 
 interface ActivityItem {

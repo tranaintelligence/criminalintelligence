@@ -1936,3 +1936,14 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 - Case briefs are summaries and guided exercises; complete judgments are linked rather than reproduced in full. Students should read the source judgment for the parties' actual submissions and full reasoning.
 - These are educational references, not legal advice. Verify the law applicable to the relevant date, forum, and jurisdiction.
 - To regenerate, run `bun scripts/build-study-guide-data.mjs`, then run `scripts/generate_study_centre_pdfs.py` with Python and ReportLab available. The exporter writes its temporary JSON under `tmp/pdfs/` and the generator writes the 16 public guides under `public/study-guides/`.
+
+# [2026-12-12] - Added Justice Access to the Citizens Dashboard
+
+### Changes
+- Added a native Justice Access card beside existing citizen tools, linking to `/dashboard/justice-access` within the authenticated TRANA application.
+- Added a responsive legal aid guide with NALSA's 15100 helpline, official NALSA links, common Section 12 eligibility categories, preparation tips, privacy guidance, and shortcuts to existing citizen tools.
+- Kept the existing citizen tools and their ordering unchanged; the new card follows them.
+
+### Considerations
+- Eligibility and income thresholds are assessed under the applicable rules by the relevant Legal Services Authority; the page directs users to official NALSA guidance and does not determine eligibility.
+- The page provides public-service information, not legal advice. Verify current details with NALSA or the relevant State/District Legal Services Authority.

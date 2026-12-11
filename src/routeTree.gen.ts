@@ -38,6 +38,7 @@ import { Route as AuthenticatedDashboardConsultationsRouteImport } from './route
 import { Route as AuthenticatedDashboardHelpRouteImport } from './routes/_authenticated/dashboard.help'
 import { Route as AuthenticatedDashboardLawyersRouteImport } from './routes/_authenticated/dashboard.lawyers'
 import { Route as AuthenticatedDashboardResearchRouteImport } from './routes/_authenticated/dashboard.research'
+import { Route as AuthenticatedDashboardJusticeAccessRouteImport } from './routes/_authenticated/dashboard.justice-access'
 import { Route as AuthenticatedLawyerIndexRouteImport } from './routes/_authenticated/lawyer.index'
 import { Route as AuthenticatedLawyerCasesRouteImport } from './routes/_authenticated/lawyer.cases'
 import { Route as AuthenticatedLawyerCitationsRouteImport } from './routes/_authenticated/lawyer.citations'
@@ -219,6 +220,12 @@ const AuthenticatedDashboardResearchRoute =
     path: '/research',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardJusticeAccessRoute =
+  AuthenticatedDashboardJusticeAccessRouteImport.update({
+    id: '/justice-access',
+    path: '/justice-access',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 const AuthenticatedLawyerIndexRoute =
   AuthenticatedLawyerIndexRouteImport.update({
     id: '/',
@@ -394,6 +401,7 @@ export interface FileRoutesByFullPath {
   '/founders': typeof FoundersRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
+  '/dashboard/justice-access': typeof AuthenticatedDashboardJusticeAccessRoute
   '/lawyer': typeof AuthenticatedLawyerRouteWithChildren
   '/student': typeof AuthenticatedStudentRouteWithChildren
   '/founders/admin': typeof FoundersAdminRoute
@@ -414,6 +422,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/help': typeof AuthenticatedDashboardHelpRoute
   '/dashboard/lawyers': typeof AuthenticatedDashboardLawyersRoute
   '/dashboard/research': typeof AuthenticatedDashboardResearchRoute
+  '/dashboard/justice-access': typeof AuthenticatedDashboardJusticeAccessRoute
   '/lawyer/cases': typeof AuthenticatedLawyerCasesRoute
   '/lawyer/citations': typeof AuthenticatedLawyerCitationsRoute
   '/lawyer/documents': typeof AuthenticatedLawyerDocumentsRoute
@@ -587,6 +596,7 @@ export interface FileRouteTypes {
     | '/dashboard/help'
     | '/dashboard/lawyers'
     | '/dashboard/research'
+    | '/dashboard/justice-access'
     | '/lawyer/cases'
     | '/lawyer/citations'
     | '/lawyer/documents'
@@ -640,6 +650,7 @@ export interface FileRouteTypes {
     | '/dashboard/help'
     | '/dashboard/lawyers'
     | '/dashboard/research'
+    | '/dashboard/justice-access'
     | '/lawyer/cases'
     | '/lawyer/citations'
     | '/lawyer/documents'
@@ -699,6 +710,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/help'
     | '/_authenticated/dashboard/lawyers'
     | '/_authenticated/dashboard/research'
+    | '/_authenticated/dashboard/justice-access'
     | '/_authenticated/lawyer/cases'
     | '/_authenticated/lawyer/citations'
     | '/_authenticated/lawyer/documents'
@@ -945,6 +957,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardResearchRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard/justice-access': {
+      id: '/_authenticated/dashboard/justice-access'
+      path: '/justice-access'
+      fullPath: '/dashboard/justice-access'
+      preLoaderRoute: typeof AuthenticatedDashboardJusticeAccessRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/_authenticated/lawyer/': {
       id: '/_authenticated/lawyer/'
       path: '/'
@@ -1166,6 +1185,7 @@ interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardHelpRoute: typeof AuthenticatedDashboardHelpRoute
   AuthenticatedDashboardLawyersRoute: typeof AuthenticatedDashboardLawyersRoute
   AuthenticatedDashboardResearchRoute: typeof AuthenticatedDashboardResearchRoute
+  AuthenticatedDashboardJusticeAccessRoute: typeof AuthenticatedDashboardJusticeAccessRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
 }
 
@@ -1180,6 +1200,7 @@ const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
     AuthenticatedDashboardHelpRoute: AuthenticatedDashboardHelpRoute,
     AuthenticatedDashboardLawyersRoute: AuthenticatedDashboardLawyersRoute,
     AuthenticatedDashboardResearchRoute: AuthenticatedDashboardResearchRoute,
+    AuthenticatedDashboardJusticeAccessRoute: AuthenticatedDashboardJusticeAccessRoute,
     AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
   }
 
