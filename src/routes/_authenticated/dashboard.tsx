@@ -2,6 +2,7 @@ import { createFileRoute, Link, Outlet, useNavigate, useLocation } from "@tansta
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useRef } from "react";
 import { Menu, X, Scale, GraduationCap, ArrowUpRight, ShieldCheck, Search } from "lucide-react";
+import { CitizensWorkspaceBackdrop } from "@/components/CitizensWorkspaceBackdrop";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserRole } from "@/lib/user-role";
 
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 const nav = [
   { to: "/dashboard", label: "Home", exact: true },
   { to: "/dashboard/chat", label: "Legal First Aid" },
+  { to: "/dashboard/justice-access", label: "Justice Access" },
   { to: "/dashboard/analyse", label: "Complaint Analyser" },
   { to: "/dashboard/lawyers", label: "Find a Professional" },
   { to: "/dashboard/consultations", label: "My Consultations" },
@@ -236,10 +238,11 @@ function DashboardLayout() {
                   key={n.to}
                   type="button"
                   onClick={handleFindLawyerClick}
-                  className={`w-full text-left flex items-center justify-between px-3.5 py-2 my-0.5 rounded-full text-xs font-sans transition-all relative cursor-pointer ${
+                  aria-current={isActive ? "page" : undefined}
+                  className={`w-full text-left flex items-center justify-between px-3.5 py-2 my-0.5 rounded-full text-xs font-sans font-medium transition-colors duration-150 relative cursor-pointer ${
                     isActive
-                      ? "text-white font-semibold border border-sky-400/30 bg-sky-500/10 shadow-[0_0_12px_rgba(56,189,248,0.15)]"
-                      : "text-neutral-300 hover:text-white hover:font-semibold hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.7)]"
+                      ? "text-white border border-sky-400/30 bg-sky-500/10 shadow-[0_0_12px_rgba(56,189,248,0.15)]"
+                      : "text-neutral-300 hover:text-white"
                   }`}
                 >
                   <span className="tracking-normal truncate">{n.label}</span>
@@ -254,10 +257,11 @@ function DashboardLayout() {
                 to={n.to}
                 activeOptions={{ exact: "exact" in n }}
                 onClick={() => setOpen(false)}
-                className={`flex items-center justify-between px-3.5 py-2 my-0.5 rounded-full text-xs font-sans transition-all relative cursor-pointer ${
+                aria-current={isActive ? "page" : undefined}
+                className={`flex items-center justify-between px-3.5 py-2 my-0.5 rounded-full text-xs font-sans font-medium transition-colors duration-150 relative cursor-pointer ${
                   isActive
-                    ? "text-white font-semibold border border-sky-400/30 bg-sky-500/10 shadow-[0_0_12px_rgba(56,189,248,0.15)]"
-                    : "text-neutral-300 hover:text-white hover:font-semibold hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.7)]"
+                    ? "text-white border border-sky-400/30 bg-sky-500/10 shadow-[0_0_12px_rgba(56,189,248,0.15)]"
+                    : "text-neutral-300 hover:text-white"
                 }`}
               >
                 <span className="tracking-normal truncate">{n.label}</span>
@@ -389,11 +393,8 @@ function DashboardLayout() {
   );
 
   return (
-    <div className="founders-canvas apple-glass-canvas relative min-h-screen text-[#F0F0F0] selection:bg-white selection:text-black">
-      {/* Ambient background subtle light blue sky glow */}
-      <div className="fixed top-[-80px] left-[5%] w-[550px] h-[550px] rounded-full bg-sky-500/[0.04] blur-[140px] pointer-events-none -z-10 animate-ambient-pulse" />
-      <div className="fixed top-[30%] right-[-80px] w-[550px] h-[550px] rounded-full bg-sky-400/[0.03] blur-[150px] pointer-events-none -z-10 animate-ambient-pulse-reverse" />
-
+    <div className="founders-canvas apple-glass-canvas relative isolate min-h-screen text-[#F0F0F0] selection:bg-white selection:text-black">
+      <CitizensWorkspaceBackdrop />
       {/* Desktop Left Sidebar: Fixed Floating Apple Glass */}
       <aside className="hidden md:flex flex-col fixed top-0 left-0 bottom-0 w-[280px] p-3 lg:p-4 z-40 select-none">
         <div className="apple-floating-sidebar w-full h-full flex flex-col relative overflow-hidden">
@@ -437,7 +438,7 @@ function DashboardLayout() {
 
       {/* Main Content Area */}
       <main
-        className={`md:ml-[280px] text-[#F0F0F0] relative ${
+        className={`md:ml-[280px] text-[#F0F0F0] relative z-10 ${
           location.pathname.startsWith("/dashboard/chat")
             ? "h-[calc(100dvh-53px)] md:h-screen flex flex-col overflow-hidden p-0"
             : "min-h-screen p-4 md:p-6 lg:p-8"

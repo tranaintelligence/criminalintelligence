@@ -1,3 +1,14 @@
+# [2026-12-12] - Refined Citizens Dashboard Navigation and Backdrop
+
+### Changes
+- Added Justice Access directly below Legal First Aid in the Citizens Dashboard sidebar, with active-route styling and automatic drawer close on mobile.
+- Removed sidebar hover/selection font-weight shifts and broad transitions that made citizen navigation labels jump or appear to zoom. Navigation text now keeps a stable weight and uses color-only transitions, matching the student and lawyer workspaces.
+- Added a subtle courthouse and open-book backdrop to the Citizens Dashboard behind its existing content.
+
+### Considerations
+- The backdrop is decorative and pointer-inert; existing foreground cards and citizen tools remain unchanged.
+- Keep citizen navigation typography stable between active and inactive states; use color and surface changes to signal selection.
+
 ## [2026-12-08] - Extended Law Student Background to Network and Profile
 
 ### Changes
