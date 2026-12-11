@@ -16,6 +16,7 @@ import {
   MessageSquare,
   PanelLeft,
   PanelLeftClose,
+  ArrowRight,
 } from 'lucide-react';
 import { MessageBubble } from '@/components/Chat/MessageBubble';
 import { SystemStatus } from '@/components/Sidebar/SystemStatus';
@@ -928,7 +929,8 @@ export function ChatViewContent() {
   };
 
   const currentChatTitle =
-    (routeChatId && chats.find((c) => c.id === routeChatId)?.title) || 'Legal Analysis & RAG Chat';
+    (routeChatId && chats.find((c) => c.id === routeChatId)?.title) || 'Start a legal inquiry';
+  const isWelcomeScreen = messages.length === 1 && messages[0].content === WELCOME_MESSAGE;
 
   return (
     <div
@@ -1168,7 +1170,8 @@ export function ChatViewContent() {
               <span className="text-[11px] font-mono hidden xs:inline text-neutral-400">Chats</span>
             </button>
             <div className="min-w-0">
-              <h2 className="text-xs sm:text-sm font-semibold tracking-tight text-neutral-100 truncate">
+              <p className="text-[9px] font-mono uppercase tracking-[0.16em] text-sky-300">TRANA · Legal First Aid</p>
+              <h2 className="truncate text-xs font-semibold tracking-tight text-neutral-100 sm:text-sm">
                 {currentChatTitle}
               </h2>
               {!credential && (
@@ -1217,50 +1220,61 @@ export function ChatViewContent() {
 
         {/* Messages list - Center aligned, spacious, comfortable */}
         <div className="chat-view__messages min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6 md:px-8">
-          <div className="max-w-4xl mx-auto w-full space-y-4 sm:space-y-5">
-            {shouldShowChatLoading ? (
-              <ChatLoadingScreen />
-            ) : messages.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-neutral-500 py-16 sm:py-24">
-                <Scale className="w-10 h-10 sm:w-12 sm:h-12 mb-3 opacity-30 text-amber-200" />
-                <p className="text-xs sm:text-sm font-serif">Start a new legal inquiry...</p>
-              </div>
-            ) : null}
-            {messages.map((msg, idx) => (
-              <MessageBubble key={idx} message={msg} />
-            ))}
-            {messages.length === 1 && messages[0].content === WELCOME_MESSAGE && (
-              <div className="flex flex-wrap gap-2 pt-1 pb-2">
-                <button
-                  type="button"
-                  onClick={() => navigate({ to: '/dashboard/analyse' })}
-                  className="text-xs bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 px-3 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer font-medium shadow-sm hover:scale-[1.01]"
-                >
-                  <FileText size={13} className="text-emerald-400" />
-                  <span>Analyse an FIR / Complaint →</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setInput("What are the rules for bail under BNSS?")}
-                  className="text-xs bg-white/[0.04] hover:bg-white/[0.08] text-neutral-300 hover:text-white border border-white/10 px-3 py-2 rounded-xl transition-all cursor-pointer"
-                >
-                  Bail rules under BNSS
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setInput("What are my rights if police come to question me or search my home?")}
-                  className="text-xs bg-white/[0.04] hover:bg-white/[0.08] text-neutral-300 hover:text-white border border-white/10 px-3 py-2 rounded-xl transition-all cursor-pointer"
-                >
-                  Police questioning & search rights
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setInput("What is Section 318 BNS?")}
-                  className="text-xs bg-white/[0.04] hover:bg-white/[0.08] text-neutral-300 hover:text-white border border-white/10 px-3 py-2 rounded-xl transition-all cursor-pointer"
-                >
-                  Section 318 BNS (Cheating)
-                </button>
-              </div>
+          <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col justify-center gap-4 sm:gap-6">
+            {isWelcomeScreen ? (
+              <section className="relative overflow-hidden rounded-3xl border border-sky-300/15 bg-gradient-to-br from-[#101b23]/95 via-[#111118]/95 to-[#171326]/95 p-5 shadow-[0_24px_70px_rgba(0,0,0,0.28)] sm:p-8 lg:p-10">
+                <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-sky-300/[0.08] blur-3xl" />
+                <div className="relative max-w-3xl">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-sky-300/20 bg-sky-300/[0.08] px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.16em] text-sky-200">
+                    <Scale className="h-3.5 w-3.5" /> Indian legal information
+                  </div>
+                  <h1 className="mt-5 max-w-2xl font-display text-2xl leading-tight text-white sm:text-3xl lg:text-4xl">
+                    Understand your situation. Find a clear next step.
+                  </h1>
+                  <p className="mt-3 max-w-2xl text-sm leading-6 text-neutral-300 sm:text-base sm:leading-7">
+                    Describe what happened in your own words. TRANA can explain relevant Indian law and practical options in plain language. For advice on your specific case, speak with a qualified lawyer.
+                  </p>
+                  <div className="mt-6 grid gap-2 sm:grid-cols-2">
+                    <button
+                      type="button"
+                      onClick={() => setInput("What are my rights if the police ask me to come in for questioning or search my home?")}
+                      className="group flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.045] px-4 py-3 text-left text-xs text-neutral-200 transition-colors hover:border-sky-300/30 hover:bg-sky-300/[0.06] hover:text-white sm:text-sm"
+                    >
+                      <span><span className="block font-medium text-white">Police questioning or search</span><span className="mt-1 block text-[11px] text-neutral-400">Know what to ask and what to expect</span></span>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-sky-200 transition-transform group-hover:translate-x-0.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setInput("What are the rules for bail under the BNSS?")}
+                      className="group flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.045] px-4 py-3 text-left text-xs text-neutral-200 transition-colors hover:border-sky-300/30 hover:bg-sky-300/[0.06] hover:text-white sm:text-sm"
+                    >
+                      <span><span className="block font-medium text-white">Bail and court process</span><span className="mt-1 block text-[11px] text-neutral-400">Ask about the BNSS or a hearing</span></span>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-sky-200 transition-transform group-hover:translate-x-0.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setInput("Explain Section 318 of the BNS in plain language.")}
+                      className="group flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.045] px-4 py-3 text-left text-xs text-neutral-200 transition-colors hover:border-sky-300/30 hover:bg-sky-300/[0.06] hover:text-white sm:text-sm"
+                    >
+                      <span><span className="block font-medium text-white">Understand a law or section</span><span className="mt-1 block text-[11px] text-neutral-400">Get a plain-language explanation</span></span>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-sky-200 transition-transform group-hover:translate-x-0.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate({ to: "/dashboard/analyse" })}
+                      className="group flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.06] px-4 py-3 text-left text-xs text-neutral-200 transition-colors hover:border-emerald-300/35 hover:bg-emerald-300/[0.1] hover:text-white sm:text-sm"
+                    >
+                      <span><span className="block font-medium text-white">Explain an FIR or complaint</span><span className="mt-1 block text-[11px] text-neutral-400">Open the document analysis tool</span></span>
+                      <FileText className="h-4 w-4 shrink-0 text-emerald-200" />
+                    </button>
+                  </div>
+                </div>
+              </section>
+            ) : (
+              <>
+                {shouldShowChatLoading ? <ChatLoadingScreen /> : null}
+                {messages.map((msg, idx) => <MessageBubble key={idx} message={msg} />)}
+              </>
             )}
             {isLoading && <ThinkingAnimation />}
 

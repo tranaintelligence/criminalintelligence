@@ -1,3 +1,15 @@
+# [2026-12-12] - Reworked Citizen Legal Aid and Advocate Conversations
+
+### Changes
+- Replaced the long Legal First Aid welcome-message bubble with a dedicated responsive start screen, clear task prompts, and a direct FIR-analysis action.
+- Fixed Legal First Aid message rows so the text column respects the available width beside avatars and no longer forces content off-screen.
+- Reframed My Consultations as an advocate-client workspace: added a conversation-directory heading, clear client/advocate identities on transcript entries, and separate styling for counsel and client messages.
+- Removed the generic encrypted-relay label and clarified consultation empty states and page metadata.
+
+### Considerations
+- Existing chat, consultation, search, case-brief, privacy-masking, and navigation behavior remains in place; this update changes presentation and layout.
+- Keep advocate and client roles explicit in consultation transcripts so the page reads as a human professional conversation.
+
 # [2026-12-12] - Polished Citizen Legal Aid and Consultations
 
 ### Changes

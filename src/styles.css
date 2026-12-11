@@ -529,6 +529,16 @@ textarea.apple-glass-input {
 /* ==========================================================================
    Chatbot Rich Prose & Heading Typography (Legal RAG Advisor 2 Enhancements)
    ========================================================================== */
+.message-bubble__row .message-bubble__content {
+  flex: 1 1 0%;
+  width: auto;
+  min-width: 0;
+}
+
+.message-bubble__row {
+  width: 100%;
+}
+
 .message-bubble__bubble .prose {
   font-family: inherit;
   color: #e5e5e5;

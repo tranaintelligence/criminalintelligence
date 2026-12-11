@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { 
   Phone, MessageSquare, Send, ShieldCheck, User, 
-  ArrowRight, Search, FileText, Lock, Check, CheckCheck, 
+  ArrowRight, Search, FileText, Lock, Scale, Check, CheckCheck,
   RotateCcw, Sparkles, AlertCircle, ShieldAlert, Trash2
 } from "lucide-react";
 import { toast } from "sonner";
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/consultations")(
   head: () => ({
     meta: [
       { title: "My Consultations — TRANA" },
-      { name: "description", content: "Confidential WhatsApp-style legal consultations and communications with verified advocates." },
+      { name: "description", content: "Manage your consultation conversations and follow up with verified advocates." },
       { property: "og:title", content: "My Consultations — TRANA" },
     ],
   }),
@@ -273,7 +273,7 @@ function Consultations() {
     });
   }
 
-  // Send message in WhatsApp view
+  // Send a message in the selected advocate consultation
   async function handleSendMessage(e: React.FormEvent) {
     e.preventDefault();
     if (!inputText.trim() || !activeChat) return;
@@ -463,7 +463,7 @@ function Consultations() {
         </div>
       </div>
 
-      {/* Main WhatsApp-Style Multi-Chat Container */}
+      {/* Advocate consultation workspace */}
       {consultations.length === 0 ? (
         <div className="apple-glass-card flex min-h-[min(58vh,460px)] flex-col items-center justify-center gap-3 rounded-2xl p-6 text-center sm:p-12">
           <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-sky-300/20 bg-sky-300/10 text-sky-200">
@@ -471,7 +471,7 @@ function Consultations() {
           </div>
           <h3 className="font-display text-2xl text-white">No consultations yet</h3>
           <p className="max-w-md text-sm leading-6 text-neutral-400">
-            Connect with verified advocates across India. Choose between confidential masked in-app chat or telephonic consultation.
+            Your conversations with advocates will appear here. Choose a verified professional to request an in-app or telephonic consultation.
           </p>
           <Link
             to="/dashboard/lawyers"
@@ -482,10 +482,14 @@ function Consultations() {
         </div>
       ) : (
         <div className="relative flex h-[calc(100dvh-11rem)] min-h-[28rem] max-h-[55rem] min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0c0c0f]/75 shadow-2xl backdrop-blur-2xl md:flex-row">
-          {/* LEFT: WhatsApp Chats Directory (340px) */}
+          {/* LEFT: Consultation directory */}
           <div className="flex h-[36%] min-h-[10rem] min-w-0 shrink-0 flex-col border-b border-white/10 bg-white/[0.025] md:h-auto md:w-[340px] md:border-b-0 md:border-r lg:w-[370px]">
             {/* Search Input */}
             <div className="border-b border-white/10 p-3">
+              <div className="mb-2 flex items-center justify-between px-1">
+                <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-sky-200">Your advocate conversations</span>
+                <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[9px] font-mono text-neutral-400">{consultations.length}</span>
+              </div>
               <div className="relative">
                 <Search className="absolute left-3 top-3 h-4 w-4 text-neutral-500" />
                 <input
@@ -585,7 +589,7 @@ function Consultations() {
             </div>
           </div>
 
-          {/* RIGHT: Active WhatsApp Chat Conversation */}
+          {/* RIGHT: Human advocate-client conversation */}
           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-black/10">
             {activeChat ? (
               <>
@@ -650,8 +654,8 @@ function Consultations() {
                     <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300 sm:mt-0" />
                     <span className="leading-5">Confidential consultation channel with your selected advocate.</span>
                   </div>
-                  <span className="hidden sm:inline text-[0.6rem] border border-white/20 text-neutral-300 px-1.5 py-0.5 rounded">
-                    ENCRYPTED RELAY
+                  <span className="hidden sm:inline rounded-full border border-sky-300/15 bg-sky-300/[0.05] px-2 py-1 text-[0.6rem] text-sky-100">
+                    CONSULTATION
                   </span>
                 </div>
 
@@ -660,7 +664,7 @@ function Consultations() {
                   {activeChat.messages.length === 0 && (
                     <div className="flex h-full min-h-32 items-center justify-center p-6 text-center">
                       <p className="max-w-sm text-sm leading-6 text-neutral-400">
-                        No messages in this consultation yet. You can start the conversation below.
+                        No messages yet. Send a message to {activeChat.lawyerName} to begin your consultation.
                       </p>
                     </div>
                   )}
@@ -679,25 +683,39 @@ function Consultations() {
                     }
 
                     const isClient = msg.sender === "client";
+                    const senderLabel = isClient
+                      ? "You"
+                      : msg.senderName && !["lawyer", "advocate", "assistant"].includes(msg.senderName.trim().toLowerCase())
+                        ? msg.senderName
+                        : activeChat.lawyerName;
 
                     return (
                       <div
                         key={msgKey}
                         className={`flex flex-col ${isClient ? "items-end" : "items-start"}`}
                       >
-                        <div className="flex items-center gap-1.5 mb-0.5 text-[0.62rem] font-mono text-[#777777]">
-                          <span className={isClient ? "text-neutral-300 font-medium" : "text-emerald-400 font-medium"}>
-                            {msg.senderName || "User"}
-                          </span>
-                          <span>•</span>
-                          <span>{msg.timestamp || ""}</span>
+                        <div className={`mb-1.5 flex items-center gap-2 ${isClient ? "flex-row-reverse" : ""}`}>
+                          <div className={`flex h-7 w-7 items-center justify-center rounded-full border ${isClient ? "border-sky-300/20 bg-sky-300/10 text-sky-200" : "border-purple-300/20 bg-purple-300/10 text-purple-200"}`}>
+                            {isClient ? <User className="h-3.5 w-3.5" /> : <Scale className="h-3.5 w-3.5" />}
+                          </div>
+                          <div className={`flex flex-col ${isClient ? "items-end" : "items-start"}`}>
+                            <div className="flex items-center gap-2">
+                              <span className={`text-[11px] font-semibold ${isClient ? "text-sky-100" : "text-purple-100"}`}>
+                                {senderLabel}
+                              </span>
+                              <span className={`rounded-full px-1.5 py-0.5 text-[8px] font-mono uppercase tracking-wider ${isClient ? "bg-sky-300/10 text-sky-200/75" : "bg-purple-300/10 text-purple-200/75"}`}>
+                                {isClient ? "Client" : "Advocate"}
+                              </span>
+                            </div>
+                            {msg.timestamp && <span className="mt-0.5 text-[9px] font-mono text-neutral-500">{msg.timestamp}</span>}
+                          </div>
                         </div>
 
                         <div
-                          className={`max-w-md md:max-w-lg px-3.5 py-2 rounded-xl text-xs md:text-sm leading-relaxed border ${
+                          className={`max-w-[88%] rounded-2xl px-4 py-3 text-xs leading-6 md:max-w-[78%] md:text-sm ${
                             isClient
-                              ? "bg-sky-400/[0.12] border-sky-300/20 text-white rounded-tr-none shadow-md"
-                              : "bg-white/[0.06] border-white/10 text-neutral-100 rounded-tl-none shadow-md"
+                              ? "rounded-tr-md border border-sky-300/20 bg-sky-300/[0.08] text-white shadow-md"
+                              : "rounded-tl-md border border-purple-300/15 bg-[#17131f]/90 text-neutral-100 shadow-md"
                           }`}
                         >
                           {renderMaskedText(msg.text)}
@@ -708,7 +726,7 @@ function Consultations() {
                   <div ref={messagesEndRef} />
                 </div>
 
-                {/* WhatsApp Bottom Input Bar */}
+                {/* Advocate message composer */}
                 <form
                   onSubmit={handleSendMessage}
                   className="flex shrink-0 items-center gap-2 border-t border-white/10 bg-white/[0.035] p-3"
