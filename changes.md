@@ -2046,3 +2046,12 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - The CSS selector matches only the homepage root in `src/routes/index.tsx`; the artwork is not applied to other pages.
+
+# [2026-12-13] - Increased Homepage Courtroom Scene Visibility
+
+### Changes
+- Increased the courtroom line art contrast and scale so the columns and bench stand out clearly against the homepage's original black background.
+- Shifted the mobile placement to keep the scene visible along the right side of the hero.
+
+### Considerations
+- Styling remains scoped to the homepage root; no content, workspace background, or behavior changes.
