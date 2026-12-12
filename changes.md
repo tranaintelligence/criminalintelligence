@@ -2055,3 +2055,12 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - Styling remains scoped to the homepage root; no content, workspace background, or behavior changes.
+
+# [2026-12-13] - Replaced the Homepage Watermark with a 2D Courtroom
+
+### Changes
+- Added a high-contrast, warm-stone and wood 2D courtroom illustration with columns, judge, and bench as a standalone homepage background asset.
+- Pointed the homepage background to the illustration asset to make the scene reliably visible while retaining the black page background.
+
+### Considerations
+- The scene is referenced only by the homepage background rule; no page content, navigation, or other backgrounds changed.

@@ -170,7 +170,7 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; borde
   background-image:
     radial-gradient(ellipse 68% 48% at 12% 10%, rgba(142, 111, 58, 0.18), transparent 68%),
     linear-gradient(180deg, #000 0%, #050505 54%, #000 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 700' fill='none' stroke='%23c5ad7b' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg opacity='.48'%3E%3Cpath d='M90 250 400 100 710 250M120 265h560M150 285h500M185 295v210m-28-210h56m-28 210h56M325 295v210m-28-210h56m-28 210h56M475 295v210m-28-210h56m-28 210h56M615 295v210m-28-210h56m-28 210h56M120 525h560m-520 20h480M260 545v25m280-25v25m-300 0h320M285 570v90m230-90v90m-270 0h310m-350 18h390M365 190h70m-60 0v28m50-28v28m-82 0h114m-108 0q51 54 102 0m-51 54v30m-18-30q18-22 36 0m-205 338v-84h410v84m-420 0h430m-330-115h230'/%3E%3Ccircle cx='400' cy='155' r='12'/%3E%3C/g%3E%3C/svg%3E");
+    url("/courtroom-scene.svg");
   background-size: auto, auto, min(72vw, 850px) auto;
   background-position: center, center, right 0 top 11%;
   background-repeat: no-repeat;
