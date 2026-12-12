@@ -1,3 +1,15 @@
+# [2026-12-12] - Refined Legal First Aid and Consultation Presentation
+
+### Changes
+- Refined Legal First Aid's welcome panel and shortened the phone layout; removed the Police & Searches and Bail & Court Dates prompt cards, retaining law explanation and document analysis shortcuts.
+- Restyled the sensitive matter control and message composer with calmer, consistent surfaces, clearer spacing, and visible keyboard focus states.
+- Improved My Consultations' active conversation header with advocate verification and consultation status, gave messages more breathing room, and ensured long text wraps cleanly on small screens.
+- Removed the unsupported end-to-end encryption claim from the empty conversation state and added accessible names to compact icon-only actions.
+
+### Considerations
+- Existing inquiry, attachment, consultation, case brief, and message handling remain unchanged; this is a visual and responsive refinement.
+- Keep Legal First Aid's welcome shortcuts focused on the remaining law explanation and document analysis actions unless the user requests additional topics.
+
 # [2026-12-12] - Reworked Citizen Legal Aid and Advocate Conversations
 
 ### Changes

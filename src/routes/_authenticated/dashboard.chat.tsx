@@ -1222,50 +1222,34 @@ export function ChatViewContent() {
         <div className="chat-view__messages min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6 md:px-8">
           <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col justify-center gap-4 sm:gap-6">
             {isWelcomeScreen ? (
-              <section className="relative overflow-hidden rounded-3xl border border-sky-300/15 bg-gradient-to-br from-[#101b23]/95 via-[#111118]/95 to-[#171326]/95 p-5 shadow-[0_24px_70px_rgba(0,0,0,0.28)] sm:p-8 lg:p-10">
-                <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-sky-300/[0.08] blur-3xl" />
-                <div className="relative max-w-3xl">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-sky-300/20 bg-sky-300/[0.08] px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.16em] text-sky-200">
+              <section className="relative overflow-hidden rounded-3xl border border-sky-200/15 bg-[linear-gradient(135deg,rgba(18,34,45,0.96),rgba(14,16,23,0.98)_58%,rgba(25,20,38,0.96))] p-4 shadow-[0_28px_80px_rgba(0,0,0,0.34)] sm:p-8 lg:p-10">
+                <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-sky-200/[0.09] blur-3xl" />
+                <div className="relative max-w-4xl">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-sky-200/20 bg-sky-200/[0.07] px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.16em] text-sky-100">
                     <Scale className="h-3.5 w-3.5" /> Indian legal information
                   </div>
-                  <h1 className="mt-5 max-w-2xl font-display text-2xl leading-tight text-white sm:text-3xl lg:text-4xl">
+                  <h1 className="mt-4 max-w-3xl font-display text-[1.7rem] leading-[1.12] text-white sm:mt-5 sm:text-3xl lg:text-4xl">
                     Understand your situation. Find a clear next step.
                   </h1>
-                  <p className="mt-3 max-w-2xl text-sm leading-6 text-neutral-300 sm:text-base sm:leading-7">
-                    Describe what happened in your own words. TRANA can explain relevant Indian law and practical options in plain language. For advice on your specific case, speak with a qualified lawyer.
+                  <p className="mt-3 max-w-2xl text-[13px] leading-5 text-neutral-300 sm:text-base sm:leading-7">
+                    Describe what happened in your own words. Get clear information about Indian law and practical next steps. For advice about your specific case, speak with a qualified lawyer.
                   </p>
-                  <div className="mt-6 grid gap-2 sm:grid-cols-2">
-                    <button
-                      type="button"
-                      onClick={() => setInput("What are my rights if the police ask me to come in for questioning or search my home?")}
-                      className="group flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.045] px-4 py-3 text-left text-xs text-neutral-200 transition-colors hover:border-sky-300/30 hover:bg-sky-300/[0.06] hover:text-white sm:text-sm"
-                    >
-                      <span><span className="block font-medium text-white">Police questioning or search</span><span className="mt-1 block text-[11px] text-neutral-400">Know what to ask and what to expect</span></span>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-sky-200 transition-transform group-hover:translate-x-0.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setInput("What are the rules for bail under the BNSS?")}
-                      className="group flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.045] px-4 py-3 text-left text-xs text-neutral-200 transition-colors hover:border-sky-300/30 hover:bg-sky-300/[0.06] hover:text-white sm:text-sm"
-                    >
-                      <span><span className="block font-medium text-white">Bail and court process</span><span className="mt-1 block text-[11px] text-neutral-400">Ask about the BNSS or a hearing</span></span>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-sky-200 transition-transform group-hover:translate-x-0.5" />
-                    </button>
+                  <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-3">
                     <button
                       type="button"
                       onClick={() => setInput("Explain Section 318 of the BNS in plain language.")}
-                      className="group flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.045] px-4 py-3 text-left text-xs text-neutral-200 transition-colors hover:border-sky-300/30 hover:bg-sky-300/[0.06] hover:text-white sm:text-sm"
+                      className="group flex min-h-[4.25rem] items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/[0.045] px-3 py-2.5 text-left text-[11px] text-neutral-200 transition-colors hover:border-sky-200/30 hover:bg-sky-200/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-200/60 sm:min-h-[4.75rem] sm:gap-3 sm:px-4 sm:py-3 sm:text-sm"
                     >
-                      <span><span className="block font-medium text-white">Understand a law or section</span><span className="mt-1 block text-[11px] text-neutral-400">Get a plain-language explanation</span></span>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-sky-200 transition-transform group-hover:translate-x-0.5" />
+                      <span><span className="block font-medium leading-4 text-white sm:leading-5">Understand a law</span><span className="mt-1 hidden text-[11px] leading-4 text-neutral-400 sm:block">Get a plain-language explanation</span></span>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-sky-100 transition-transform group-hover:translate-x-0.5 sm:h-4 sm:w-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => navigate({ to: "/dashboard/analyse" })}
-                      className="group flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.06] px-4 py-3 text-left text-xs text-neutral-200 transition-colors hover:border-emerald-300/35 hover:bg-emerald-300/[0.1] hover:text-white sm:text-sm"
+                      className="group flex min-h-[4.25rem] items-center justify-between gap-2 rounded-2xl border border-emerald-200/20 bg-emerald-200/[0.055] px-3 py-2.5 text-left text-[11px] text-neutral-200 transition-colors hover:border-emerald-200/35 hover:bg-emerald-200/[0.09] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/60 sm:min-h-[4.75rem] sm:gap-3 sm:px-4 sm:py-3 sm:text-sm"
                     >
-                      <span><span className="block font-medium text-white">Explain an FIR or complaint</span><span className="mt-1 block text-[11px] text-neutral-400">Open the document analysis tool</span></span>
-                      <FileText className="h-4 w-4 shrink-0 text-emerald-200" />
+                      <span><span className="block font-medium leading-4 text-white sm:leading-5">Explain a document</span><span className="mt-1 hidden text-[11px] leading-4 text-neutral-400 sm:block">Review an FIR or complaint</span></span>
+                      <FileText className="h-3.5 w-3.5 shrink-0 text-emerald-100 sm:h-4 sm:w-4" />
                     </button>
                   </div>
                 </div>
@@ -1411,18 +1395,21 @@ export function ChatViewContent() {
             )}
 
             {/* Sensitive Case Toggle & Advocate Routing */}
-            <div className="mb-2 sm:mb-2.5 rounded-xl border border-rose-500/30 bg-rose-950/20 p-2.5 sm:p-3 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <label className="flex items-center gap-2 cursor-pointer select-none">
+            <div className={`mb-2 rounded-2xl border p-2.5 text-xs transition-colors sm:mb-2.5 sm:p-3 ${isSensitiveCase ? "border-amber-300/25 bg-amber-200/[0.045]" : "border-white/[0.08] bg-white/[0.025]"}`}>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <label className="flex min-w-0 cursor-pointer select-none items-start gap-2.5">
                   <input
                     type="checkbox"
                     checked={isSensitiveCase}
                     onChange={(e) => setIsSensitiveCase(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-rose-500/50 bg-black text-rose-500 accent-rose-500 focus:ring-rose-500/30 cursor-pointer shrink-0"
+                    className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-white/20 bg-black accent-amber-300 focus:ring-amber-200/40"
                   />
-                  <span className="font-semibold text-rose-200 flex items-center gap-1.5 text-[11px] sm:text-xs">
-                    <ShieldAlert className="w-3.5 h-3.5 text-rose-400" />
-                    Sensitive Case (Extra Privacy &amp; Real Lawyer Option)
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-1.5 text-[11px] font-semibold text-neutral-200 sm:text-xs">
+                      <ShieldAlert className={`h-3.5 w-3.5 shrink-0 ${isSensitiveCase ? "text-amber-200" : "text-neutral-400"}`} />
+                      Sensitive matter
+                    </span>
+                    <span className="mt-0.5 block text-[10px] leading-4 text-neutral-500 sm:text-[11px]">Optional: view connection options for a real lawyer.</span>
                   </span>
                 </label>
                 {isSensitiveCase && (
@@ -1432,7 +1419,7 @@ export function ChatViewContent() {
                       setModalInitialView('directory');
                       setIsConnectModalOpen(true);
                     }}
-                    className="px-3 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-rose-600 hover:bg-rose-500 text-white flex items-center gap-1 transition-all cursor-pointer shadow-sm active:scale-95 shrink-0"
+                    className="inline-flex min-h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-amber-200/20 bg-amber-100 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#17130b] shadow-sm transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/60 active:scale-[0.99] sm:w-auto"
                   >
                     <Scale className="w-3 h-3" />
                     <span>Send to Real Lawyer</span>
@@ -1441,8 +1428,8 @@ export function ChatViewContent() {
               </div>
 
               {isSensitiveCase && (
-                <div className="mt-2 pt-2 border-t border-rose-500/20 flex items-start gap-2 text-[11px] text-amber-200 leading-relaxed animate-in fade-in duration-150">
-                  <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                <div className="mt-2 flex animate-in items-start gap-2 rounded-xl border border-amber-200/10 bg-black/15 px-3 py-2 text-[10px] leading-4 text-neutral-300 fade-in duration-150 sm:text-[11px]">
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-200" />
                   <div>
                     <strong className="text-white font-medium">Important Fee Disclaimer:</strong> The fee between the citizen and the lawyer should be discussed properly and agreed upon directly between both parties. TRANA provides statutory legal aid information and does not arbitrate, set, or charge advocate consultation fees.
                   </div>
@@ -1450,7 +1437,7 @@ export function ChatViewContent() {
               )}
             </div>
 
-            <div className="chat-view__input-shell flex items-center gap-2 sm:gap-3 bg-white/[0.05] border border-white/15 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 shadow-sm focus-within:border-amber-400/80 focus-within:ring-1 focus-within:ring-amber-400/50 transition-all">
+            <div className="chat-view__input-shell flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.045] px-3 py-2 shadow-[0_10px_35px_rgba(0,0,0,0.2)] transition-colors focus-within:border-sky-200/35 focus-within:ring-2 focus-within:ring-sky-200/10 sm:gap-3 sm:px-4 sm:py-2.5">
               <input
                 type="file"
                 ref={fileInputRef}
@@ -1473,7 +1460,7 @@ export function ChatViewContent() {
                 multiple
               />
               <button
-                className="chat-view__attach-button text-neutral-400 hover:text-neutral-200 transition-colors p-1.5 shrink-0"
+                className="chat-view__attach-button shrink-0 rounded-lg p-2 text-neutral-400 transition-colors hover:bg-sky-200/[0.06] hover:text-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-200/50"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={!user || shouldShowChatLoading}
                 title="Attach PDFs or photos to this chat"
@@ -1494,7 +1481,7 @@ export function ChatViewContent() {
               />
 
               <button
-                className="chat-view__send-button bg-neutral-200 text-neutral-900 hover:bg-white p-2 rounded-lg disabled:opacity-40 transition-colors cursor-pointer shrink-0"
+                className="chat-view__send-button shrink-0 cursor-pointer rounded-xl border border-sky-100/20 bg-sky-100 px-3 py-2.5 text-slate-950 transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-100/60 disabled:cursor-not-allowed disabled:opacity-40 sm:px-3.5"
                 onClick={handleSend}
                 disabled={isLoading || (!input.trim() && pendingFiles.length === 0)}
                 type="button"

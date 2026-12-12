@@ -540,7 +540,7 @@ function Consultations() {
                         {initial}
                       </div>
                       {isUnread && (
-                        <span className="absolute -top-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-500 border-2 border-[#121216] shadow-[0_0_8px_rgba(52,211,153,0.9)] animate-pulse" />
+                        <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-[#121216] bg-emerald-400" />
                       )}
                     </div>
 
@@ -604,21 +604,34 @@ function Consultations() {
                         <h2 className="font-semibold text-sm text-white truncate">
                           {activeChat.lawyerName}
                         </h2>
-                        <span className="rounded-full border border-emerald-300/20 bg-emerald-300/[0.08] px-2 py-0.5 text-[0.65rem] font-mono uppercase text-emerald-200">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-300/20 bg-emerald-300/[0.07] px-2 py-0.5 text-[0.62rem] font-mono uppercase tracking-wide text-emerald-100">
+                          <ShieldCheck className="h-3 w-3" />
                           Verified
                         </span>
                       </div>
-                      <p className="truncate text-[0.65rem] font-mono text-neutral-400">
-                        Confidential channel · {activeChat.consultType} consultation
+                      <p className="truncate text-[0.65rem] text-neutral-400">
+                        Private consultation · {activeChat.consultType === "Call" ? "Phone" : "Written"} communication
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
+                  <div className="flex min-w-0 shrink-0 flex-wrap items-center justify-start gap-1.5 sm:justify-end sm:gap-2">
+                    <span className={`mr-auto inline-flex min-h-9 items-center rounded-full border px-2.5 text-[9px] font-mono uppercase tracking-wide sm:mr-0 ${
+                      activeChat.status === "Confirmed"
+                        ? "border-emerald-200/20 bg-emerald-200/[0.06] text-emerald-100"
+                        : activeChat.status === "Cancelled" || activeChat.status === "Denied"
+                          ? "border-rose-200/20 bg-rose-200/[0.05] text-rose-100"
+                          : activeChat.status === "Completed"
+                            ? "border-sky-200/20 bg-sky-200/[0.05] text-sky-100"
+                            : "border-amber-200/20 bg-amber-200/[0.05] text-amber-100"
+                    }`}>
+                      {activeChat.status}
+                    </span>
                     {activeChat.intakeBrief && (
                       <button
                         type="button"
                         onClick={() => setShowCaseSummary(true)}
+                      aria-label="View case brief"
                         className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 text-xs text-white transition-colors hover:border-sky-300/30 hover:bg-white/[0.08] sm:px-3"
                       >
                         <FileText className="h-3.5 w-3.5 text-neutral-300" />
@@ -629,6 +642,7 @@ function Consultations() {
                     <button
                       type="button"
                       onClick={handleConcludeSession}
+                      aria-label="Conclude consultation"
                       className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 text-xs text-neutral-300 transition-colors hover:border-amber-300/30 hover:bg-amber-300/[0.06] hover:text-amber-100 sm:px-3"
                       title="Conclude representation to consult another advocate"
                     >
@@ -639,6 +653,7 @@ function Consultations() {
                     <button
                       type="button"
                       onClick={handleDeleteChat}
+                      aria-label="Delete consultation chat"
                       className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-rose-300/15 bg-rose-300/[0.04] px-2.5 text-xs text-neutral-300 transition-colors hover:border-rose-300/35 hover:bg-rose-300/[0.08] hover:text-rose-100 sm:px-3"
                       title="Permanently delete this chat conversation"
                     >
@@ -649,18 +664,16 @@ function Consultations() {
                 </div>
 
                 {/* Privileged Relay Banner */}
-                <div className="flex shrink-0 items-start justify-between gap-3 border-b border-white/[0.08] bg-black/10 px-4 py-2.5 text-[0.68rem] font-mono text-neutral-400 sm:items-center">
+                <div className="flex shrink-0 items-start justify-between gap-3 border-b border-white/[0.08] bg-black/10 px-4 py-2.5 text-[0.68rem] text-neutral-400 sm:items-center">
                   <div className="flex min-w-0 items-start gap-2 sm:items-center">
                     <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300 sm:mt-0" />
                     <span className="leading-5">Confidential consultation channel with your selected advocate.</span>
                   </div>
-                  <span className="hidden sm:inline rounded-full border border-sky-300/15 bg-sky-300/[0.05] px-2 py-1 text-[0.6rem] text-sky-100">
-                    CONSULTATION
-                  </span>
+                  <span className="hidden shrink-0 sm:inline">Contact your legal representative in this conversation.</span>
                 </div>
 
                 {/* Messages Feed */}
-                <div className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-transparent p-3 md:p-4">
+                <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-transparent p-3 sm:p-4 md:p-6">
                   {activeChat.messages.length === 0 && (
                     <div className="flex h-full min-h-32 items-center justify-center p-6 text-center">
                       <p className="max-w-sm text-sm leading-6 text-neutral-400">
@@ -712,7 +725,7 @@ function Consultations() {
                         </div>
 
                         <div
-                          className={`max-w-[88%] rounded-2xl px-4 py-3 text-xs leading-6 md:max-w-[78%] md:text-sm ${
+                          className={`max-w-[92%] whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-2xl px-4 py-3 text-[13px] leading-6 sm:max-w-[88%] sm:px-5 md:max-w-[76%] md:text-sm ${
                             isClient
                               ? "rounded-tr-md border border-sky-300/20 bg-sky-300/[0.08] text-white shadow-md"
                               : "rounded-tl-md border border-purple-300/15 bg-[#17131f]/90 text-neutral-100 shadow-md"
@@ -745,19 +758,20 @@ function Consultations() {
                     disabled={!inputText.trim()}
                     className="h-11 w-11 rounded-full bg-white hover:bg-neutral-200 text-black flex items-center justify-center transition-colors disabled:opacity-30 shrink-0"
                     title="Send message"
+                    aria-label="Send message to advocate"
                   >
                     <Send className="h-4 w-4" />
                   </button>
                 </form>
               </>
             ) : (
-              <div className="flex-1 flex flex-col items-center justify-center p-12 text-center text-xs text-[#777777] font-mono gap-3">
-                <div className="h-16 w-16 rounded-full bg-[#181818] border border-white/10 flex items-center justify-center text-neutral-400">
+              <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-sky-200/15 bg-sky-200/[0.05] text-sky-100">
                   <Lock className="h-7 w-7" />
                 </div>
-                <h3 className="font-display text-xl text-white">End-to-End Encrypted Legal Channel</h3>
-                <p className="text-xs text-[#888888] max-w-sm">
-                  Select a consultation from the left list to review transcripts and send messages to counsel.
+                <h3 className="font-display text-xl text-white">Select a consultation</h3>
+                <p className="max-w-sm text-sm leading-6 text-neutral-400">
+                  Choose an advocate conversation to review the discussion and send a follow-up message.
                 </p>
               </div>
             )}
