@@ -2038,3 +2038,11 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - The change is limited to the homepage background; content, interactions, and workspace backgrounds are unchanged.
+
+# [2026-12-13] - Made the Homepage Courtroom Backdrop More Visible
+
+### Changes
+- Increased the contrast and scale of the courtroom watermark on the “Legal Guidance, Within Reach” homepage, with adjusted placement for mobile screens.
+
+### Considerations
+- The CSS selector matches only the homepage root in `src/routes/index.tsx`; the artwork is not applied to other pages.
