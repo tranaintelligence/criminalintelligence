@@ -2030,3 +2030,11 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - Only background CSS changed; homepage content and all other site backgrounds remain intact.
+
+# [2026-12-13] - Replaced the Homepage Justice Mark with a Courtroom Scene
+
+### Changes
+- Replaced the homepage scales watermark with subtle courtroom line art, retaining the original black background and responsive placement.
+
+### Considerations
+- The change is limited to the homepage background; content, interactions, and workspace backgrounds are unchanged.
