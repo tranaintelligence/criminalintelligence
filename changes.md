@@ -1994,3 +1994,12 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 ### Considerations
 - Eligibility and income thresholds are assessed under the applicable rules by the relevant Legal Services Authority; the page directs users to official NALSA guidance and does not determine eligibility.
 - The page provides public-service information, not legal advice. Verify current details with NALSA or the relevant State/District Legal Services Authority.
+# [2026-12-12] - Contained the Legal First Aid Composer on Mobile
+
+### Changes
+- Accounted for the top, bottom, and side safe areas around the Legal First Aid viewport and its composer.
+- Added minimum-size constraints to the chat flex containers and bounded the question input shell to prevent horizontal overflow and keep it visible on narrow screens.
+
+### Considerations
+- This is a layout-only change; chat, attachment, and submission behavior remain unchanged.
+- Keep safe-area spacing when adjusting the citizen mobile header or chat composer so controls remain clear of notches and home indicators.

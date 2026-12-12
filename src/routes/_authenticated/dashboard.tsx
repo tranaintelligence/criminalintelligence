@@ -403,7 +403,7 @@ function DashboardLayout() {
       </aside>
 
       {/* Mobile Top Header */}
-      <header className="flex items-center justify-between border-b border-white/10 bg-[#0d0b14]/80 backdrop-blur-2xl px-4 py-3 md:hidden sticky top-0 z-40 shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
+      <header className="flex items-center justify-between border-b border-white/10 bg-[#0d0b14]/80 backdrop-blur-2xl px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 md:hidden sticky top-0 z-40 shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg bg-black border border-white/20 flex items-center justify-center shadow-md overflow-hidden shrink-0">
             <img src="/favicon.svg" alt="TRANA" className="w-full h-full object-cover" />
@@ -440,7 +440,7 @@ function DashboardLayout() {
       <main
         className={`md:ml-[280px] text-[#F0F0F0] relative z-10 ${
           location.pathname.startsWith("/dashboard/chat")
-            ? "h-[calc(100dvh-53px)] md:h-screen flex flex-col overflow-hidden p-0"
+            ? "h-[calc(100dvh-53px-env(safe-area-inset-top))] min-h-0 min-w-0 w-full overflow-x-hidden md:h-dvh md:w-auto flex flex-col overflow-hidden p-0"
             : "min-h-screen p-4 md:p-6 lg:p-8"
         }`}
         onClickCapture={(e) => {

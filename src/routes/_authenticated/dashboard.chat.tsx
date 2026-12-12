@@ -934,7 +934,7 @@ export function ChatViewContent() {
 
   return (
     <div
-      className="chat-view relative flex h-full w-full overflow-hidden bg-[#0b0b10]/95 backdrop-blur-xl md:rounded-2xl md:border md:border-white/10 md:shadow-[0_24px_70px_rgba(0,0,0,0.38)]"
+      className="chat-view relative flex h-full min-h-0 min-w-0 w-full max-w-full overflow-hidden bg-[#0b0b10]/95 backdrop-blur-xl md:rounded-2xl md:border md:border-white/10 md:shadow-[0_24px_70px_rgba(0,0,0,0.38)]"
       onPaste={handleChatPaste}
     >
       {/* ── Mobile Sessions Drawer (Portal to document.body) ───────────── */}
@@ -1155,7 +1155,7 @@ export function ChatViewContent() {
       </aside>
 
       {/* ── Main Conversation Area ─────────────────────────────────────── */}
-      <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-transparent">
+      <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-transparent">
         {/* Header */}
         <header className="chat-view__header z-10 flex h-13 shrink-0 items-center justify-between border-b border-white/[0.08] bg-white/[0.035] px-3 backdrop-blur-xl md:h-14 sm:px-5">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -1342,8 +1342,8 @@ export function ChatViewContent() {
         </div>
 
         {/* Input Composer - Pinned cleanly to bottom */}
-        <div className="chat-view__composer shrink-0 border-t border-white/[0.08] bg-white/[0.035] p-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:p-4">
-          <div className="max-w-4xl mx-auto w-full">
+        <div className="chat-view__composer shrink-0 max-w-full border-t border-white/[0.08] bg-white/[0.035] px-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))] py-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:px-4 sm:pl-[max(1rem,env(safe-area-inset-left))] sm:pr-[max(1rem,env(safe-area-inset-right))] sm:py-4 sm:pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="mx-auto w-full min-w-0 max-w-4xl">
             {(chatAttachments.length > 0 || pendingFiles.length > 0) && (
               <div className="mb-2 sm:mb-3 flex flex-wrap gap-2" aria-label="Chat attachments">
                 {chatAttachments.map((attachment) => (
@@ -1437,7 +1437,7 @@ export function ChatViewContent() {
               )}
             </div>
 
-            <div className="chat-view__input-shell flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.045] px-3 py-2 shadow-[0_10px_35px_rgba(0,0,0,0.2)] transition-colors focus-within:border-sky-200/35 focus-within:ring-2 focus-within:ring-sky-200/10 sm:gap-3 sm:px-4 sm:py-2.5">
+            <div className="chat-view__input-shell flex min-w-0 w-full items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.045] px-2.5 py-2 shadow-[0_10px_35px_rgba(0,0,0,0.2)] transition-colors focus-within:border-sky-200/35 focus-within:ring-2 focus-within:ring-sky-200/10 sm:gap-3 sm:px-4 sm:py-2.5">
               <input
                 type="file"
                 ref={fileInputRef}
