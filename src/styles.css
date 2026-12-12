@@ -169,18 +169,34 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; borde
   background-color: #000 !important;
   background-image:
     radial-gradient(ellipse 68% 48% at 12% 10%, rgba(142, 111, 58, 0.18), transparent 68%),
-    linear-gradient(180deg, #000 0%, #050505 54%, #000 100%),
-    url("/courtroom-scene.svg");
-  background-size: auto, auto, min(72vw, 850px) auto;
-  background-position: center, center, right 0 top 11%;
+    linear-gradient(180deg, #000 0%, #050505 54%, #000 100%);
+  background-size: auto, auto;
+  background-position: center;
   background-repeat: no-repeat;
   background-attachment: fixed !important;
 }
 
+.homepage-courtroom-art {
+  position: absolute;
+  z-index: -1;
+  top: clamp(130px, 16vh, 230px);
+  right: clamp(0px, 1.5vw, 28px);
+  width: min(78vw, 1120px);
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 0 36px rgba(184, 146, 72, 0.18));
+}
+
 @media (max-width: 640px) {
   .min-h-screen.bg-background.text-foreground.border-l.border-r.border-black {
-    background-size: auto, auto, 100vw auto;
-    background-position: center, center, right -24% top 12%;
+    background-size: auto, auto;
+  }
+
+  .homepage-courtroom-art {
+    top: clamp(125px, 16vh, 190px);
+    right: -38vw;
+    width: 130vw;
+    opacity: 0.72;
   }
 }
 

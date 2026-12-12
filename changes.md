@@ -2056,6 +2056,15 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 ### Considerations
 - Styling remains scoped to the homepage root; no content, workspace background, or behavior changes.
 
+# [2026-12-13] - Rendered the Homepage Courtroom Scene Inline
+
+### Changes
+- Replaced the missing file-based background artwork with an inline 2D courtroom illustration positioned behind the homepage content.
+- Used visible warm gold, stone, and wood shapes with responsive sizing, retaining the black background.
+
+### Considerations
+- Inline SVG avoids a separate background asset request; the illustration remains decorative and homepage-only.
+
 # [2026-12-13] - Replaced the Homepage Watermark with a 2D Courtroom
 
 ### Changes
