@@ -152,16 +152,28 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; borde
    Inspired by Apple visionOS & macOS Sonoma floating glass workspaces
    ========================================================================== */
 
-/* Ambient canvas background: subtle monochrome white / graphite luminescence */
+/* Ambient TRANA canvas: ink navy with restrained violet and warm-gold light */
 .apple-glass-canvas,
 .founders-canvas {
-  background-color: #08080a !important;
-  background-image: 
-    radial-gradient(ellipse 70% 50% at 10% 12%, rgba(255, 255, 255, 0.04), transparent 55%),
-    radial-gradient(ellipse 65% 50% at 85% 18%, rgba(255, 255, 255, 0.03), transparent 60%),
-    radial-gradient(ellipse 60% 45% at 50% 80%, rgba(255, 255, 255, 0.02), transparent 60%) !important;
+  background-color: #080b14 !important;
+  background-image:
+    radial-gradient(ellipse 68% 48% at 8% 8%, rgba(89, 78, 160, 0.19), transparent 62%),
+    radial-gradient(ellipse 56% 45% at 92% 16%, rgba(45, 94, 119, 0.14), transparent 64%),
+    radial-gradient(ellipse 62% 48% at 52% 100%, rgba(119, 83, 43, 0.10), transparent 68%),
+    linear-gradient(145deg, #0a0d18 0%, #080a12 48%, #0b0c14 100%) !important;
   background-attachment: fixed !important;
   min-height: 100vh;
+}
+
+/* Public landing-page canvas, kept behind all existing page sections */
+.min-h-screen.bg-background.text-foreground.border-l.border-r.border-black {
+  background-color: #080b14 !important;
+  background-image:
+    radial-gradient(ellipse 72% 52% at 12% 10%, rgba(89, 78, 160, 0.17), transparent 62%),
+    radial-gradient(ellipse 58% 46% at 90% 22%, rgba(45, 94, 119, 0.13), transparent 64%),
+    radial-gradient(ellipse 62% 45% at 54% 92%, rgba(119, 83, 43, 0.09), transparent 68%),
+    linear-gradient(145deg, #0a0d18 0%, #080a12 52%, #0b0c14 100%) !important;
+  background-attachment: fixed !important;
 }
 
 /* Floating VisionOS Glass Sidebar Panel */

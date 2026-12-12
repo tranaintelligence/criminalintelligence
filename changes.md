@@ -2013,3 +2013,11 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 ### Considerations
 - Footer link grouping and presentation are limited to the homepage; route behavior and existing page content are unchanged.
 - Keep future footer links in their corresponding labeled group and preserve the statutory disclaimer event action.
+
+# [2026-12-13] - Added a Sleek TRANA Site Background
+
+### Changes
+- Updated only the shared CSS background treatment for the public landing canvas and existing workspace canvases, using layered ink-navy, violet, teal, and warm-gold gradients.
+
+### Considerations
+- Page content, layout, links, and interactions were not changed; keep future work for this request limited to background styles.
