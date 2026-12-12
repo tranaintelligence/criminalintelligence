@@ -2003,3 +2003,13 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 ### Considerations
 - This is a layout-only change; chat, attachment, and submission behavior remain unchanged.
 - Keep safe-area spacing when adjusting the citizen mobile header or chat composer so controls remain clear of notches and home indicators.
+# [2026-12-13] - Organized the Public Site Footer
+
+### Changes
+- Rebuilt the homepage footer into clearly labeled Citizens, Professionals, Students, About, Policies, and Contact link groups.
+- Moved the platform and Bar Council disclaimers into a separate, easy-to-scan section and added responsive two-, three-, and six-column layouts.
+- Preserved the existing destinations and statutory disclaimer action, including Team Login under About.
+
+### Considerations
+- Footer link grouping and presentation are limited to the homepage; route behavior and existing page content are unchanged.
+- Keep future footer links in their corresponding labeled group and preserve the statutory disclaimer event action.

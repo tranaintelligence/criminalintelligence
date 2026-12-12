@@ -303,52 +303,66 @@ function Index() {
         )}
       </section>
 
-      <footer className="bg-secondary py-8 md:py-16">
-        <div className="mx-auto max-w-7xl px-4 md:px-6">
-          <div className="flex flex-col justify-between gap-6 md:gap-8 md:flex-row">
-            <div>
-              <p className="font-display text-2xl md:text-3xl font-semibold tracking-[0.25em]">TRANA</p>
-              <p className="mt-1 md:mt-2 font-display italic text-muted-foreground">त्राणा — Protection.</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted-foreground md:text-sm">
-              {["For Citizens", "For Legal Professionals", "For Students", "About", "Privacy Policy", "Terms & Conditions", "Contact", "Bar Council Disclaimer", "Team Login"].map((l) => {
-                if (l === "For Citizens") {
-                  return <Link key={l} to="/dashboard" className="hover:text-foreground">{l}</Link>;
-                } else if (l === "For Legal Professionals") {
-                  return <Link key={l} to="/lawyer" className="hover:text-foreground">{l}</Link>;
-                } else if (l === "For Students") {
-                  return <Link key={l} to="/student" className="hover:text-foreground">{l}</Link>;
-                } else if (l === "About") {
-                  return <Link key={l} to="/about" className="hover:text-foreground">{l}</Link>;
-                } else if (l === "Privacy Policy") {
-                  return <Link key={l} to="/privacy-policy" search={{ tab: "privacy" }} className="hover:text-foreground">{l}</Link>;
-                } else if (l === "Terms & Conditions") {
-                  return <Link key={l} to="/privacy-policy" search={{ tab: "terms" }} className="hover:text-foreground">{l}</Link>;
-                } else if (l === "Contact") {
-                  return <Link key={l} to="/dashboard/help" className="hover:text-foreground">{l}</Link>;
-                } else if (l === "Bar Council Disclaimer") {
-                  return (
-                    <button
-                      key={l}
-                      type="button"
-                      onClick={() => window.dispatchEvent(new CustomEvent("open_statutory_disclaimer"))}
-                      className="hover:text-foreground text-left transition-colors cursor-pointer"
-                    >
-                      {l}
-                    </button>
-                  );
-                } else if (l === "Team Login") {
-                  return <Link key={l} to="/founders" className="hover:text-foreground border-l border-border pl-4">{l}</Link>;
-                } else {
-                  return <a key={l} href="#top" className="hover:text-foreground text-[13px] md:text-sm">{l}</a>;
-                }
-              })}
-            </div>
+      <footer className="border-t border-border bg-secondary">
+        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-6 md:py-14">
+          <div className="mb-8">
+            <p className="font-display text-2xl font-semibold tracking-[0.25em]">TRANA</p>
+            <p className="mt-1 font-display italic text-sm text-muted-foreground">त्राणा — Protection.</p>
           </div>
-          <p className="mt-6 md:mt-12 max-w-2xl text-[13px] leading-relaxed text-muted-foreground">
-            TRANA provides legal information and first aid only. Nothing on this platform constitutes legal advice. Always consult a qualified legal professional.
-          </p>
-          <p className="mt-4 md:mt-6 text-[13px] text-muted-foreground">© 2026 TRANA. All rights reserved.</p>
+
+          <div className="grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-8">
+            <nav aria-label="Citizens" className="space-y-3">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">Citizens</h2>
+              <Link to="/dashboard" className="block text-sm text-muted-foreground transition-colors hover:text-foreground">Citizen workspace</Link>
+            </nav>
+
+            <nav aria-label="Professionals" className="space-y-3">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">Professionals</h2>
+              <Link to="/lawyer" className="block text-sm text-muted-foreground transition-colors hover:text-foreground">Legal professional workspace</Link>
+            </nav>
+
+            <nav aria-label="Students" className="space-y-3">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">Students</h2>
+              <Link to="/student" className="block text-sm text-muted-foreground transition-colors hover:text-foreground">Student workspace</Link>
+            </nav>
+
+            <nav aria-label="About TRANA" className="space-y-3">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">About</h2>
+              <Link to="/about" className="block text-sm text-muted-foreground transition-colors hover:text-foreground">Our platform</Link>
+              <Link to="/founders" className="block text-sm text-muted-foreground transition-colors hover:text-foreground">Team login</Link>
+            </nav>
+
+            <nav aria-label="Policies" className="space-y-3">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">Policies</h2>
+              <Link to="/privacy-policy" search={{ tab: "privacy" }} className="block text-sm text-muted-foreground transition-colors hover:text-foreground">Privacy policy</Link>
+              <Link to="/privacy-policy" search={{ tab: "terms" }} className="block text-sm text-muted-foreground transition-colors hover:text-foreground">Terms &amp; conditions</Link>
+            </nav>
+
+            <nav aria-label="Contact" className="col-span-2 space-y-3 sm:col-span-1">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">Contact</h2>
+              <Link to="/dashboard/help" className="block text-sm text-muted-foreground transition-colors hover:text-foreground">Get in touch</Link>
+            </nav>
+          </div>
+
+          <section aria-labelledby="footer-disclaimer" className="mt-10 border-t border-border pt-6 md:mt-12 md:flex md:items-start md:justify-between md:gap-10">
+            <div className="max-w-3xl">
+              <h2 id="footer-disclaimer" className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">Disclaimer</h2>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                TRANA provides legal information and first aid only. Nothing on this platform constitutes legal advice. Always consult a qualified legal professional.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("open_statutory_disclaimer"))}
+              className="mt-4 shrink-0 text-left text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground md:mt-0"
+            >
+              Bar Council disclaimer
+            </button>
+          </section>
+
+          <div className="mt-7 border-t border-border pt-5 text-xs text-muted-foreground">
+            © 2026 TRANA. All rights reserved.
+          </div>
         </div>
       </footer>
     </div>
