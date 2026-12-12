@@ -2021,3 +2021,12 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - Page content, layout, links, and interactions were not changed; keep future work for this request limited to background styles.
+
+# [2026-12-13] - Restored Black Site Theme and Limited Legal Artwork to Homepage
+
+### Changes
+- Restored the shared workspace canvas to its original monochrome black and graphite gradients.
+- Replaced the homepage-only navy treatment with a black background and a faint, responsive scales-of-justice line-art watermark.
+
+### Considerations
+- Only background CSS changed; homepage content and all other site backgrounds remain intact.
