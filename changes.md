@@ -1,3 +1,24 @@
+# [2026-12-13] - Expanded Citizens Justice Access
+
+### Changes
+- Preserved Justice Access as a native Citizens Dashboard tool and organised it into five responsive sections: Legal Aid & Assistance, Report an Incident, Know Your Rights, Victim Support, and TRANA SOS.
+- Kept the NALSA 15100 call action, State/District legal-aid lookup guidance, Section 12 categories, official NALSA/legal-services links, and preparation checklist in the Legal Aid section. The competent Legal Services Authority is clearly identified as the decision-maker for eligibility and assistance.
+- Added a guided incident form with incident categories, State/UT and optional district, date/time/location, user-worded description, optional persons, danger and urgency fields. Drafts are editable, copyable, and downloadable in temporary page state only; no report is submitted or acknowledged by TRANA.
+- Added clear plain-language distinctions among an FIR, a police complaint, and non-cognizable information; linked to the official State Police Citizen Portal directory, National Cyber Crime Reporting Portal, BNSS, and relevant helpline routes where appropriate.
+- Added eight Police Rights scenarios covering public stops, couples questioned in hotels, family calls, intimidation, police-station visits, detention/arrest, statements, and legal representation, with official Constitution/BNSS/Supreme Court references and practical next steps.
+- Added victim support routes to TRANA's existing Find a Professional page, NALSA and Supreme Court legal services, State Police portals, cybercrime reporting, safety planning, and human-support boundaries.
+- Added a distinct SOS section with a user-initiated 112 call link, quick/custom silent messages, optional device location permission, and a user-reviewed SMS handoff. It does not silently share location, auto-send messages, or claim ERSS dispatch/delivery. Added a leave-page shortcut and clear privacy limitations.
+- Added keyboard-operable section tabs, accessible form labels/status feedback, and mobile spacing that keeps the floating SOS action from covering page content.
+
+### Verification
+- Reviewed all new sections and official links in code. A local production build could not run: `npm` is unavailable in this environment, and `pnpm run build` could not access the package registry (EACCES), so dependencies/build tools were not available for compilation or browser/device testing.
+
+### Considerations
+- No police, ERSS, encrypted-storage, or advocate-referral API is configured. Keep the UI explicit that these sections prepare information and open user-selected official/device apps; they do not submit, dispatch, share to third parties, or confirm delivery.
+- Incident narrative and emergency contact details remain only in in-memory page state. Do not persist them to local storage, analytics, server logs, or notifications without a separately reviewed consent and security design.
+- State e-FIR and complaint availability varies. Continue directing users to the official MHA State Police Citizen Portal directory unless state-specific official links and applicability are verified.
+- Review statutory content and referral wording with qualified Indian legal and safeguarding reviewers before treating it as legal advice or an operational emergency service.
+
 # [2026-12-12] - Refined Legal First Aid and Consultation Presentation
 
 ### Changes
