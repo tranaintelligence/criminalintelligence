@@ -2065,6 +2065,15 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 ### Considerations
 - Inline SVG avoids a separate background asset request; the illustration remains decorative and homepage-only.
 
+# [2026-12-13] - Changed Homepage Backdrop to White and Silver
+
+### Changes
+- Replaced the brown-gold homepage glow and courtroom artwork with a clean white-silver glow and monochrome courtroom scene.
+- Kept the black homepage canvas and all text, buttons, navigation, and other content unchanged for contrast and theme continuity.
+
+### Considerations
+- The color update is limited to the homepage background and decorative courtroom art; other pages are unchanged.
+
 # [2026-12-13] - Replaced the Homepage Watermark with a 2D Courtroom
 
 ### Changes
