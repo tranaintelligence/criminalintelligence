@@ -164,39 +164,25 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; borde
   min-height: 100vh;
 }
 
-/* Homepage only: original black canvas with a refined white-silver courtroom scene */
+/* Homepage only: layered graphite, slate, and indigo light over black */
 .min-h-screen.bg-background.text-foreground.border-l.border-r.border-black {
-  background-color: #000 !important;
+  background-color: #05060a !important;
   background-image:
-    radial-gradient(ellipse 66% 54% at 76% 38%, rgba(224, 231, 241, 0.14), transparent 70%),
-    linear-gradient(180deg, #000 0%, #050505 54%, #000 100%);
-  background-size: auto, auto;
+    radial-gradient(ellipse 70% 54% at 83% 16%, rgba(64, 78, 126, 0.24), transparent 72%),
+    radial-gradient(ellipse 58% 52% at 12% 84%, rgba(39, 52, 77, 0.20), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(180, 193, 220, 0.018) 0, rgba(180, 193, 220, 0.018) 1px, transparent 1px, transparent 88px),
+    repeating-linear-gradient(90deg, rgba(180, 193, 220, 0.014) 0, rgba(180, 193, 220, 0.014) 1px, transparent 1px, transparent 88px),
+    linear-gradient(138deg, #05060a 0%, #090b12 48%, #05060a 100%);
+  background-size: auto;
   background-position: center;
-  background-repeat: no-repeat;
+  background-repeat: repeat;
   background-attachment: fixed !important;
-}
-
-.homepage-courtroom-art {
-  position: absolute;
-  z-index: -1;
-  top: clamp(130px, 16vh, 230px);
-  right: clamp(0px, 1.5vw, 28px);
-  width: min(78vw, 1120px);
-  height: auto;
-  pointer-events: none;
-  filter: drop-shadow(0 0 42px rgba(224, 231, 241, 0.22));
 }
 
 @media (max-width: 640px) {
   .min-h-screen.bg-background.text-foreground.border-l.border-r.border-black {
-    background-size: auto, auto;
-  }
-
-  .homepage-courtroom-art {
-    top: clamp(125px, 16vh, 190px);
-    right: -38vw;
-    width: 130vw;
-    opacity: 0.72;
+    background-attachment: scroll !important;
+    background-size: auto;
   }
 }
 

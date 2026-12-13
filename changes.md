@@ -2074,6 +2074,15 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 ### Considerations
 - The color update is limited to the homepage background and decorative courtroom art; other pages are unchanged.
 
+# [2026-12-13] - Replaced the Courtroom with a Cool Graphite Homepage Background
+
+### Changes
+- Removed the homepage's decorative courtroom illustration and its white-silver palette.
+- Added a layered black and graphite background with restrained indigo-slate light and a fine geometric grid, scoped to the homepage.
+
+### Considerations
+- Homepage copy, controls, black elements, layout, and all other page backgrounds remain unchanged.
+
 # [2026-12-13] - Replaced the Homepage Watermark with a 2D Courtroom
 
 ### Changes

@@ -43,44 +43,7 @@ function Index() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
-    <div className="bg-background text-foreground border-l border-r border-black min-h-screen relative isolate">
-      <svg
-        className="homepage-courtroom-art"
-        aria-hidden="true"
-        focusable="false"
-        viewBox="0 0 1000 760"
-        fill="none"
-      >
-        <defs>
-          <linearGradient id="courtroom-stone" x1="0" y1="0" x2="1" y2="0">
-            <stop stopColor="#9eabc0" stopOpacity=".32" />
-            <stop offset=".5" stopColor="#f5f7fb" stopOpacity=".58" />
-            <stop offset="1" stopColor="#8997ad" stopOpacity=".32" />
-          </linearGradient>
-          <linearGradient id="courtroom-wood" x1="0" y1="0" x2="0" y2="1">
-            <stop stopColor="#8f9bad" stopOpacity=".58" />
-            <stop offset="1" stopColor="#343a45" stopOpacity=".88" />
-          </linearGradient>
-        </defs>
-        <ellipse cx="500" cy="694" rx="420" ry="28" fill="#e8edf5" fillOpacity=".16" />
-        <path d="M190 590V290Q500 50 810 290V590H190Z" fill="#111318" fillOpacity=".86" stroke="#c0c9d7" strokeOpacity=".82" strokeWidth="4" />
-        <path d="M220 575V302Q500 86 780 302V575" stroke="#c0c9d7" strokeOpacity=".52" strokeWidth="3" />
-        <path d="M92 258 500 58 908 258H92Z" fill="#171a20" fillOpacity=".94" stroke="#eef2f8" strokeOpacity=".94" strokeWidth="5" />
-        <path d="M184 237 500 84 816 237H184ZM112 270H888M130 286H870" stroke="#e0e6ef" strokeOpacity=".78" strokeWidth="5" />
-        <g stroke="#e0e6ef" strokeOpacity=".88" strokeWidth="4" fill="url(#courtroom-stone)">
-          <path d="M151 300H237V324H226V526H162V324H151V300Z" />
-          <path d="M328 300H414V324H403V526H339V324H328V300Z" />
-          <path d="M586 300H672V324H661V526H597V324H586V300Z" />
-          <path d="M763 300H849V324H838V526H774V324H763V300Z" />
-        </g>
-        <path d="M155 536H845M168 548H832" stroke="#e0e6ef" strokeOpacity=".82" strokeWidth="6" />
-        <circle cx="500" cy="326" r="24" fill="#f2f5fa" fillOpacity=".94" />
-        <path d="M459 355Q500 330 541 355L550 428H450L459 355Z" fill="#aeb9ca" fillOpacity=".7" stroke="#e0e6ef" strokeOpacity=".88" strokeWidth="4" />
-        <path d="M248 430H752V586H248V430Z" fill="url(#courtroom-wood)" stroke="#eef2f8" strokeOpacity=".96" strokeWidth="5" />
-        <path d="M270 452H730V565H270V452ZM350 460V558M500 460V558M650 460V558" stroke="#d8e0ec" strokeOpacity=".76" strokeWidth="3" />
-        <path d="M170 612H830V646H170V612ZM195 646V676M805 646V676" fill="#3b414b" fillOpacity=".9" stroke="#d8e0ec" strokeOpacity=".85" strokeWidth="5" />
-        <path d="M278 355V390M722 355V390M262 392H294L286 410H270L262 392ZM706 392H738L730 410H714L706 392Z" stroke="#d8e0ec" strokeOpacity=".86" strokeWidth="4" fill="#e5ebf3" fillOpacity=".7" />
-      </svg>
+    <div className="bg-background text-foreground border-l border-r border-black min-h-screen">
       <nav className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 md:px-6 py-3 md:py-4">
           <a href="#top" className="font-display text-xl md:text-2xl font-semibold tracking-[0.25em]">TRANA</a>
