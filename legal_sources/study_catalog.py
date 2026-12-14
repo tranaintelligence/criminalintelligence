@@ -1151,8 +1151,8 @@ DOMAIN_JUDGMENTS: Dict[str, Dict[str, Any]] = {
         "summary": "A minor mortgaged his immovable property to a money-lender who knew of his minority. When the minor later sued to cancel the mortgage deed, the lender claimed restitution of the advanced loan amount.",
         "legal_significance": "Settle the foundational rule under Section 11 of the Indian Contract Act, 1872: an agreement with a minor is not merely voidable, but strictly void ab initio (non-existent in law), and Sections 64/65 restitution does not ordinarily compel repayment against a minor.",
         "linked_sections": ["Contract Act Sec. 10", "Contract Act Sec. 11", "Specific Relief Act Sec. 33"],
-        "source_label": "India Code — Indian Contract Act, 1872 (Sec. 11)",
-        "source_url": "https://www.indiacode.nic.in/handle/123456789/2182",
+        "source_label": "Indian Kanoon — Indian Contract Act, 1872 (Sec. 11 Bare Act)",
+        "source_url": "https://indiankanoon.org/doc/171398/",
     },
     "administrative-law": {
         "id": "jotd-admin-1",
@@ -1174,7 +1174,7 @@ DOMAIN_JUDGMENTS: Dict[str, Dict[str, Any]] = {
         "legal_significance": "Clarified the jurisprudential limits of stare decisis in India: the phrase 'all courts' in Article 141 refers to courts other than the Supreme Court itself, enabling the apex court to overrule plainly erroneous constitutional precedents.",
         "linked_sections": ["Constitution Art. 141", "Stare Decisis", "Overruling"],
         "source_label": "Supreme Court Constitution Bench / Indian Kanoon",
-        "source_url": "https://indiankanoon.org/doc/1305415/",
+        "source_url": "https://indiankanoon.org/doc/1629830/",
     },
     "law-structures": {
         "id": "jotd-struct-1",
@@ -1268,7 +1268,7 @@ DOMAIN_JUDGMENTS: Dict[str, Dict[str, Any]] = {
         "legal_significance": "Struck down Section 66A in toto as vague, overbroad, and causing a chilling effect outside Article 19(2) exceptions; upheld Section 69A due to procedural safeguards; and read down Section 79(3)(b) intermediary liability to require court orders or government notifications.",
         "linked_sections": ["IT Act Sec. 66A (Struck Down)", "IT Act Sec. 69A & 79", "Constitution Art. 19(1)(a)"],
         "source_label": "Supreme Court of India / Indian Kanoon",
-        "source_url": "https://indiankanoon.org/doc/110813504/",
+        "source_url": "https://indiankanoon.org/doc/110813550/",
     },
     "media-entertainment": {
         "id": "jotd-media-1",
@@ -1280,7 +1280,7 @@ DOMAIN_JUDGMENTS: Dict[str, Dict[str, Any]] = {
         "legal_significance": "Upheld the constitutionality of criminal defamation by balancing Article 19(1)(a) free expression with an individual's right to reputation under Article 21 dignity, holding reputation cannot be sacrificed solely at the altar of another's speech.",
         "linked_sections": ["BNS Sec. 356", "Constitution Art. 19(2)", "Right to Reputation (Art. 21)"],
         "source_label": "Supreme Court of India / Indian Kanoon",
-        "source_url": "https://indiankanoon.org/doc/95255479/",
+        "source_url": "https://indiankanoon.org/doc/80997184/",
     },
     "health-medical": {
         "id": "jotd-health-1",

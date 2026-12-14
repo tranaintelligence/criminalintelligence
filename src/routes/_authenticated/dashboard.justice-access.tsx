@@ -1,30 +1,26 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AlertTriangle, ArrowLeft, FilePlus2, HeartHandshake, Scale, ShieldCheck, Siren } from "lucide-react";
+import { ArrowLeft, FilePlus2, HeartHandshake, Scale } from "lucide-react";
 import { LegalAidSection } from "@/components/justice-access/LegalAidSection";
 import { ReportIncidentSection } from "@/components/justice-access/ReportIncidentSection";
-import { KnowYourRightsSection } from "@/components/justice-access/KnowYourRightsSection";
 import { VictimSupportSection } from "@/components/justice-access/VictimSupportSection";
-import { TranaSOSSection } from "@/components/justice-access/TranaSOSSection";
 
 export const Route = createFileRoute("/_authenticated/dashboard/justice-access")({
-  head: () => ({ meta: [{ title: "Justice Access — Citizens Dashboard — TRANA" }, { name: "description", content: "Find legal aid, understand your rights, prepare an incident report, and access emergency options." }] }),
+  head: () => ({ meta: [{ title: "Justice Access — Citizens Dashboard — TRANA" }, { name: "description", content: "Find legal aid, prepare an incident report, and locate victim support resources." }] }),
   component: JusticeAccessPage,
 });
 
 const sections = [
   { id: "aid", label: "Legal Aid & Assistance", short: "Legal Aid", icon: Scale },
   { id: "incident", label: "Report an Incident", short: "Report", icon: FilePlus2 },
-  { id: "rights", label: "Know Your Rights", short: "Rights", icon: ShieldCheck },
   { id: "victim", label: "Victim Support", short: "Support", icon: HeartHandshake },
-  { id: "sos", label: "TRANA SOS", short: "SOS", icon: Siren },
 ] as const;
 
 function JusticeAccessPage() {
   const [active, setActive] = useState<(typeof sections)[number]["id"]>("aid");
   const [legalAidState, setLegalAidState] = useState("");
   const [legalAidDistrict, setLegalAidDistrict] = useState("");
-  return <div className={`mx-auto max-w-6xl space-y-6 ${active === "sos" ? "pb-10" : "pb-24"}`}>
+  return <div className="mx-auto max-w-6xl space-y-6 pb-10">
     <Link to="/dashboard" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 text-xs text-neutral-300 transition hover:border-emerald-300/30 hover:text-white"><ArrowLeft className="h-4 w-4" />Citizens Dashboard</Link>
 
     <header className="relative overflow-hidden rounded-3xl border border-emerald-300/20 bg-gradient-to-br from-[#10251f] via-[#11141b] to-[#171126] p-5 sm:p-8">
@@ -49,12 +45,9 @@ function JusticeAccessPage() {
     <main id={`justice-panel-${active}`} role="tabpanel" aria-labelledby={`justice-tab-${active}`} className="min-w-0">
       {active === "aid" && <LegalAidSection state={legalAidState} onStateChange={setLegalAidState} district={legalAidDistrict} onDistrictChange={setLegalAidDistrict} />}
       {active === "incident" && <ReportIncidentSection />}
-      {active === "rights" && <KnowYourRightsSection />}
       {active === "victim" && <VictimSupportSection />}
-      {active === "sos" && <TranaSOSSection />}
     </main>
 
-    {active !== "sos" && <button type="button" onClick={() => setActive("sos")} className="fixed bottom-4 right-4 z-30 inline-flex min-h-12 items-center gap-2 rounded-full border border-rose-300/30 bg-[#2b1017]/95 px-4 text-xs font-semibold text-rose-100 shadow-[0_12px_36px_rgba(0,0,0,0.45)] backdrop-blur-xl transition hover:border-rose-200/50 hover:bg-[#3a131e] sm:bottom-6 sm:right-6"><AlertTriangle className="h-4 w-4" />SOS <span className="hidden sm:inline">· Emergency options</span></button>}
-    <p className="text-center text-[11px] leading-5 text-neutral-500">Justice Access provides information and links to public services. It does not determine legal outcomes, provide emergency dispatch, or create a lawyer-client relationship. In an emergency call 112.</p>
+    <p className="text-center text-[11px] leading-5 text-neutral-500">Justice Access provides information and links to public services. It does not determine legal outcomes or create a lawyer-client relationship.</p>
   </div>;
 }
