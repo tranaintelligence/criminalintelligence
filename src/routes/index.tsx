@@ -108,7 +108,8 @@ function Index() {
       </nav>
 
       {/* Hero */}
-      <section id="top" className="mx-auto flex min-h-[70vh] md:min-h-[88vh] max-w-7xl flex-col justify-center px-4 md:px-6 py-8 md:py-24">
+      <section id="top" className="homepage-hero relative isolate mx-auto flex min-h-[70vh] md:min-h-[88vh] max-w-7xl flex-col justify-center overflow-hidden px-4 md:px-6 py-8 md:py-24">
+        <div aria-hidden="true" className="homepage-pixel-art pointer-events-none absolute inset-y-0 right-0 z-[-1] w-[min(68%,860px)]" />
         <p className="reveal mb-4 md:mb-8 font-display text-base md:text-xl italic text-muted-foreground">त्राणा — Protection.</p>
         <h1 className="reveal font-display text-[38px] leading-[0.95] font-medium md:text-6xl lg:text-[8.5rem]">
           Legal Guidance,<br /><em className="font-normal">Within Reach.</em>

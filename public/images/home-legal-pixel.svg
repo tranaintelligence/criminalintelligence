@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" shape-rendering="crispEdges" fill="none">
+  <g opacity=".72">
+    <!-- soft moonlit court silhouette -->
+    <path fill="#101522" d="M304 166h352v32H304zM272 198h416v24H272zM240 222h480v24H240zM272 246h416v30H272zM304 276h352v42H304zM328 318h40v176h-40zM432 318h40v176h-40zM536 318h40v176h-40zM640 318h32v176h-32zM288 494h384v26H288zM256 520h448v24H256zM224 544h512v34H224zM192 578h576v28H192z"/>
+    <path fill="#20283a" d="M480 120h16v22h-16zM448 142h80v16h-80zM384 158h208v12H384z"/>
+    <!-- muted indigo roof -->
+    <path fill="#323d5b" d="M480 164h16v16h-16zM448 180h80v16h-80zM400 196h176v16H400zM352 212h272v16H352zM304 228h352v16H304z"/>
+    <!-- discreet brass trim -->
+    <path fill="#8b7650" d="M304 244h352v6H304zM288 516h384v6H288zM256 542h448v6H256zM224 572h512v6H224zM192 600h576v6H192z"/>
+    <!-- pixel columns -->
+    <path fill="#293249" d="M336 286h24v12h-24zM328 298h40v12h-40zM336 310h24v8h-24zM440 286h24v12h-24zM432 298h40v12h-40zM440 310h24v8h-24zM544 286h24v12h-24zM536 298h40v12h-40zM544 310h24v8h-24zM640 286h24v12h-24zM632 298h40v12h-40zM640 310h24v8h-24z"/>
+    <!-- scales of justice icon in a small pixel medallion -->
+    <path fill="#b49a67" d="M792 302h16v16h-16zM784 318h32v12h-32zM800 330h8v80h-8zM760 350h88v8h-88zM772 358h8v20h-8zM836 358h8v20h-8zM756 378h40v8h-40zM824 378h40v8h-40zM764 386h24v8h-24zM832 386h24v8h-24zM780 394h8v8h-8zM848 394h8v8h-8zM776 410h56v8h-56zM768 418h72v8h-72z"/>
+    <!-- pixel book at the courthouse steps -->
+    <path fill="#171c29" d="M760 486h56v8h-56zM752 494h64v8h-64zM760 502h24v24h-24zM788 502h28v24h-28zM752 526h64v8h-64z"/>
+    <path fill="#8b7650" d="M784 502h4v24h-4zM760 494h56v4h-56z"/>
+    <!-- ground and sparse pixel lights -->
+    <path fill="#20283a" d="M120 624h720v12H120zM168 652h80v8h-80zM712 652h96v8h-96z"/>
+    <path fill="#8b7650" d="M144 620h8v8h-8zM824 620h8v8h-8zM688 642h8v8h-8z"/>
+  </g>
+</svg>

@@ -179,6 +179,37 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; borde
   background-attachment: fixed !important;
 }
 
+/* Homepage-only legal pixel art: a restrained 8-bit courthouse and scales. */
+.homepage-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #05060a 0%, rgba(5, 6, 10, 0.94) 27%, rgba(5, 6, 10, 0.42) 64%, rgba(5, 6, 10, 0.12) 100%);
+}
+
+.homepage-pixel-art {
+  background-image: url("/images/home-legal-pixel.svg");
+  background-position: right center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  image-rendering: pixelated;
+  opacity: 0.76;
+}
+
+@media (max-width: 640px) {
+  .homepage-pixel-art {
+    width: 100%;
+    opacity: 0.34;
+    background-position: 72% center;
+  }
+
+  .homepage-hero::after {
+    background: linear-gradient(90deg, rgba(5, 6, 10, 0.92), rgba(5, 6, 10, 0.64)), linear-gradient(0deg, #05060a 0%, transparent 58%);
+  }
+}
+
 @media (max-width: 640px) {
   .min-h-screen.bg-background.text-foreground.border-l.border-r.border-black {
     background-attachment: scroll !important;

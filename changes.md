@@ -1,3 +1,14 @@
+# [2026-12-14] - Added Legal Pixel Art to Homepage Hero
+
+### Changes
+- Added an original pixel-art courthouse, justice scales, and book scene to the homepage hero only, using muted indigo, slate, and restrained brass against the existing charcoal palette.
+- Layered a dark readability gradient over the art so the existing heading, description, and buttons remain readable; adjusted the art opacity and placement for narrow screens.
+- Left other homepage sections, dashboard pages, and existing copy unchanged.
+
+### Considerations
+- The artwork is a decorative, pointer-inert SVG at `public/images/home-legal-pixel.svg`; it has no external asset dependency.
+- Keep it scoped to the homepage hero and preserve the text contrast overlay if changing the SVG palette or mobile opacity.
+
 # [2026-12-13] - Expanded Citizens Justice Access
 
 ### Changes
