@@ -22,7 +22,7 @@ const nav = [
   { to: "/dashboard", label: "Home", exact: true },
   { to: "/dashboard/chat", label: "Legal First Aid" },
   { to: "/dashboard/justice-access", label: "Justice Access" },
-  { to: "/dashboard/police-rights", label: "Police Rights Assistant" },
+  { to: "/dashboard/police-rights", label: "Police Rights Guide" },
   { to: "/dashboard/analyse", label: "Complaint Analyser" },
   { to: "/dashboard/lawyers", label: "Find a Professional" },
   { to: "/dashboard/consultations", label: "My Consultations" },
