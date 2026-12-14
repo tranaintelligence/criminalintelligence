@@ -23,11 +23,11 @@ const nav = [
   { to: "/dashboard/chat", label: "Legal First Aid" },
   { to: "/dashboard/justice-access", label: "Justice Access" },
   { to: "/dashboard/police-rights", label: "Police Rights Assistant" },
-  { to: "/dashboard/sos", label: "TRANA SOS" },
   { to: "/dashboard/analyse", label: "Complaint Analyser" },
   { to: "/dashboard/lawyers", label: "Find a Professional" },
   { to: "/dashboard/consultations", label: "My Consultations" },
   { to: "/dashboard/help", label: "Help & Support" },
+  { to: "/dashboard/sos", label: "TRANA SOS" },
 ] as const;
 
 export function useProfile() {
