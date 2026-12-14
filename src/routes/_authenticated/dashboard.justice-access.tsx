@@ -28,8 +28,8 @@ function JusticeAccessPage() {
       <div className="relative max-w-3xl"><span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/25 bg-emerald-300/10 px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.18em] text-emerald-200"><Scale className="h-3.5 w-3.5" />Citizens · Justice Access</span><h1 className="mt-4 font-display text-3xl font-semibold text-white sm:text-4xl">Legal help, rights and support.</h1><p className="mt-3 text-sm leading-7 text-neutral-300">Choose a starting point. Use official services for urgent or formal action; TRANA can help you understand options and prepare, but it does not submit reports or dispatch emergency assistance.</p></div>
     </header>
 
-    <section aria-label="Justice Access sections" className="apple-glass-card p-2 sm:p-3">
-      <div role="tablist" aria-label="Justice Access" className="flex gap-2 overflow-x-auto pb-1" onKeyDown={(event) => {
+    <section aria-label="Justice Access sections" className="apple-glass-card w-fit max-w-full p-2 sm:p-3">
+      <div role="tablist" aria-label="Justice Access" className="flex w-max max-w-full gap-2 overflow-x-auto pb-1" onKeyDown={(event) => {
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         event.preventDefault();
         const currentIndex = sections.findIndex((section) => section.id === active);
@@ -38,7 +38,7 @@ function JusticeAccessPage() {
         setActive(next.id);
         document.getElementById(`justice-tab-${next.id}`)?.focus();
       }}>
-        {sections.map(({ id, label, short, icon: Icon }) => <button key={id} id={`justice-tab-${id}`} type="button" role="tab" tabIndex={active === id ? 0 : -1} aria-selected={active === id} aria-controls={`justice-panel-${id}`} onClick={() => setActive(id)} className={`flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-medium transition sm:px-4 sm:text-sm ${active === id ? "border-emerald-300/30 bg-emerald-300/10 text-white shadow-[0_8px_24px_rgba(16,185,129,0.08)]" : "border-transparent bg-transparent text-neutral-400 hover:border-white/10 hover:bg-white/[0.035] hover:text-neutral-100"}`}><Icon className={`h-4 w-4 ${id === "sos" ? "text-rose-200" : ""}`} /><span className="sm:hidden">{short}</span><span className="hidden sm:inline">{label}</span></button>)}
+        {sections.map(({ id, label, short, icon: Icon }) => <button key={id} id={`justice-tab-${id}`} type="button" role="tab" tabIndex={active === id ? 0 : -1} aria-selected={active === id} aria-controls={`justice-panel-${id}`} onClick={() => setActive(id)} className={`flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-medium transition sm:px-4 sm:text-sm ${active === id ? "border-emerald-300/30 bg-emerald-300/10 text-white shadow-[0_8px_24px_rgba(16,185,129,0.08)]" : "border-transparent bg-transparent text-neutral-400 hover:border-white/10 hover:bg-white/[0.035] hover:text-neutral-100"}`}><Icon className="h-4 w-4" /><span className="sm:hidden">{short}</span><span className="hidden sm:inline">{label}</span></button>)}
       </div>
     </section>
 
