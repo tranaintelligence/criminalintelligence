@@ -24,8 +24,6 @@ const nav = [
   { to: "/dashboard/justice-access", label: "Justice Access" },
   { to: "/dashboard/police-rights", label: "Police Rights Assistant" },
   { to: "/dashboard/sos", label: "TRANA SOS" },
-  { to: "/dashboard/police-rights", label: "Police Rights Assistant" },
-  { to: "/dashboard/sos", label: "TRANA SOS" },
   { to: "/dashboard/analyse", label: "Complaint Analyser" },
   { to: "/dashboard/lawyers", label: "Find a Professional" },
   { to: "/dashboard/consultations", label: "My Consultations" },
