@@ -1,3 +1,21 @@
+# [2026-12-16] - Replaced Moot Courtroom Movement with Direct Scene Interaction
+
+### Changes
+- Replaced the code-drawn courtroom with the supplied 16:9 courtroom screenshot as the actual gameplay scene at `public/images/moot-court-game-scene.jpg`.
+- Removed the advocate movement loop, WASD/arrow-key guidance, virtual joystick, and move-closer requirement. Mouse, touch, and keyboard-accessible click targets operate directly on the judge’s bench, counsel tables, witness box, and registry.
+- Made the pictured Map, Present Argument, View Case File, Request Clarification, and End Submissions controls clickable. Added a responsive Court Map, editable local practice note and clarification form, case file review, visual area highlights, and sequential orientation progress saved locally.
+- Kept the screenshot artwork visually intact and layered interaction regions and live dialogue over its matching scene areas. Passed the selected case template into the playable scene so its case title and study points appear in the registry view.
+- Preserved the existing AI Case Simulator outside the playable orientation; the scene identifies its argument and clarification forms as local practice interactions and does not fabricate AI/judicial responses, filings, or scores.
+
+### Verification
+- Confirmed the supplied screenshot is present in the public image directory, removed all movement/joystick code and text, and passed `git diff --check`.
+- ESLint passed for the new component. The simulator route still reports two pre-existing `no-empty` errors at lines 295 and 388; Vite/build/browser verification was not run because the local toolchain was previously documented as damaged by zero-filled, OneDrive-linked dependencies.
+
+### Considerations
+- The uploaded image contains its own visual labels, score/rank display, and action-bar artwork. Accessible hit regions are aligned over those locations, and a live dialogue strip is layered over the static introductory text.
+- The selected active case can differ from the “State vs. Sharma” label baked into the reference image; the live case title is shown in the panel above the scene, while the uploaded scene remains unchanged.
+- Orientation progress is kept in browser local storage. Practice text is only held in component state and is not sent or persisted.
+
 # [2026-12-16] - Added the Playable Moot Court Phase 1
 
 ### Changes

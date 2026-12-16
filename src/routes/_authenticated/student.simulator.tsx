@@ -607,7 +607,10 @@ function StudentSimulatorPage() {
       </div>
 
       {isPlayableMode ? (
-        <MootCourtGame onExit={() => setIsPlayableMode(false)} />
+        <MootCourtGame
+          caseTemplate={activeTemplate ?? undefined}
+          onExit={() => setIsPlayableMode(false)}
+        />
       ) : activeTemplate ? (
         /* ══════════════════════════════════════════════════════════════════
            LIVE COURTROOM CHAMBER VIEW
