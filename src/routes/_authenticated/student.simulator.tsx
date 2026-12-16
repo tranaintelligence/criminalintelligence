@@ -41,6 +41,7 @@ import {
   PixelOppositionAvatar,
   PixelDefenseAvatar,
 } from "@/components/CourtroomPixelScene";
+import { MootCourtGame } from "@/components/MootCourtGame";
 
 export const Route = createFileRoute("/_authenticated/student/simulator")({
   head: () => ({
@@ -198,6 +199,7 @@ function buildBenchFallback(template: SimulationTemplate, round: number, avoid: 
 
 function StudentSimulatorPage() {
   const { credential } = useAuth();
+  const [isPlayableMode, setIsPlayableMode] = useState(false);
   const [templates, setTemplates] = useState<SimulationTemplate[]>([]);
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>("all");
   const [selectedField, setSelectedField] = useState<string>("all");
@@ -594,9 +596,19 @@ function StudentSimulatorPage() {
           <BookOpen className="h-4 w-4 text-amber-400" />
           <span>Statutory Library</span>
         </Link>
+        <button
+          type="button"
+          onClick={() => setIsPlayableMode(true)}
+          className="inline-flex items-center gap-2 rounded-full border border-violet-300/40 bg-violet-400/15 px-4 py-2 text-xs font-semibold text-violet-100 shadow-lg transition-colors hover:bg-violet-400/25"
+        >
+          <Play className="h-4 w-4" />
+          <span>Enter Playable Courtroom</span>
+        </button>
       </div>
 
-      {activeTemplate ? (
+      {isPlayableMode ? (
+        <MootCourtGame onExit={() => setIsPlayableMode(false)} />
+      ) : activeTemplate ? (
         /* ══════════════════════════════════════════════════════════════════
            LIVE COURTROOM CHAMBER VIEW
            ══════════════════════════════════════════════════════════════════ */

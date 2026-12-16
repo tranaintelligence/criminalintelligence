@@ -1,3 +1,26 @@
+# [2026-12-16] - Added the Playable Moot Court Phase 1
+
+### Changes
+- Added Phaser 3.90 as a direct dependency and created a browser-playable isometric Indian moot courtroom inside the existing Student Case Simulator route.
+- Added original code-drawn pixel-art court architecture, tiled floor, judge’s dais, counsel and registry desks, witness box, book shelves, stained-glass windows, tricolour flags, a court emblem, courtroom figures, and a playable advocate sprite. The supplied screenshot is available in a separate Art reference dialog; it is not used as the game background.
+- Added keyboard movement (WASD/arrows), E interaction, I case-file access, Escape pause, mobile joystick, movement bounds, furniture collision, Y-based depth sorting, nearby-area highlights, and responsive court viewing.
+- Added interactive Judge’s Bench, petitioner and respondent tables, witness box, Court Registry, and entrance; added a six-step introductory mission, fictional case file, preliminary dialogue, and browser-local mission/position save.
+- Added an Enter Playable Courtroom action while preserving the existing case selection, AI hearing, transcript, adjourn/resume, and evaluation flow. No new AI responses or scores are represented as part of Phase 1.
+- Added the supplied concept image at `public/images/moot-court-reference.jpg` and updated npm and Bun lockfiles.
+
+### Verification
+- ESLint passes for `src/components/MootCourtGame.tsx`.
+- esbuild successfully bundles the new component and Phaser browser chunk.
+- `bun install --frozen-lockfile --dry-run` passes.
+- TypeScript reported no errors in `MootCourtGame.tsx`; the project-wide check still reports existing issues in other source files, including the simulator route’s pre-existing type errors.
+- The Vite production build could not complete in this local checkout: Vite fails while loading its configuration because OneDrive-backed `node_modules` contains zero-filled, hard-linked Babel package files. This happens before the app or the new Phaser scene is compiled. A fresh deployment install should use the updated lockfiles; verify the Vercel build after sync.
+
+### Considerations
+- The tutorial case and its parties/facts are fictional. The scene does not submit court documents or claim to run a real hearing. Use the existing Case Simulator for its current AI-assisted hearing functionality.
+- Phase 1 progress is stored in this browser’s local storage (mission step and player position only); there is no game-progress API or database table wired up.
+- Phase 1 displays a starting rank/level but does not calculate XP, scores, achievements, multiplayer results, or leaderboards. Those belong to a later progression/AI phase.
+- Reinstall dependencies outside the OneDrive hard-link cache if local builds keep failing on zero-filled package files. Do not commit `node_modules` or attempt to work around this by changing application source imports.
+
 # [2026-12-14] - Added Legal Pixel Art to Homepage Hero
 
 ### Changes
