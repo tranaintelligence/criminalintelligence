@@ -2244,3 +2244,12 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - This changes only the chamber heading. Email addresses remain available in member management and assignment workflows where they are used to identify accounts.
+
+# [2026-12-24] - Reissued Client Portal Deployment Commit
+
+### Changes
+- Confirmed the connected Client Portal implementation remains present on `main` in the authenticated citizen and advocate routes and its backend/API integration.
+- Added this deployment note as a fresh commit so the repository emits a new push event for the existing Client Portal work; no portal feature code was duplicated or reset.
+
+### Considerations
+- A new Git commit can retrigger a connected Vercel deployment, but it cannot repair a disconnected Vercel Git integration, incorrect production branch, skipped build, or build failure. Check the Vercel project deployment list and build logs if this commit also does not appear.
