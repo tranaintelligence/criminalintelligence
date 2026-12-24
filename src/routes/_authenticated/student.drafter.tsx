@@ -185,7 +185,7 @@ Place: ${jurisdiction}`;
         </p>
         <div className="mt-4 flex items-start gap-3 border border-white/20 bg-[#161616] p-4 text-xs leading-relaxed text-[#CCCCCC]">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-          <p><strong className="text-white">Disclaimer:</strong> Legal drafts are starting points only. Always review and verify before use in any legal proceeding.</p>
+          <p><strong className="text-white">Reminder:</strong> Please review and verify every draft before using it.</p>
         </div>
       </div>
 
@@ -353,7 +353,7 @@ Place: ${jurisdiction}`;
           </div>
 
           <div className="mt-4 border-l-2 border-white/40 bg-[#111111] p-4 text-xs leading-relaxed text-[#999999]">
-            Legal drafts are starting points only. Always review and verify before use in any legal proceeding.
+            Please review and verify every draft before using it.
           </div>
 
           <div className="mt-4 pt-3 border-t border-[#222222] flex items-center justify-between text-[0.7rem] text-[#777777] font-mono">
