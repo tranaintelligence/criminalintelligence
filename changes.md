@@ -1,3 +1,12 @@
+# [2026-12-24] - Renamed Drafting Navigation Labels
+
+### Changes
+- Renamed the Research & Work sidebar item from “AI Drafter” to “Legal Drafts” in both the student and lawyer workspaces.
+- Kept the existing routes, icons, and lawyer “In Development” badge unchanged.
+
+### Considerations
+- This updates only the two workspace navigation labels; page titles, overview cards, and references to the drafting feature remain unchanged.
+
 # [2026-12-16] - Replaced Moot Courtroom Movement with Direct Scene Interaction
 
 ### Changes

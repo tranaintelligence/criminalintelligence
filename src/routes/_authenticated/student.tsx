@@ -56,7 +56,7 @@ function StudentLayout() {
       {
         group: "RESEARCH & WORK",
         items: [
-          { to: "/student/drafter", label: "AI Drafter", icon: Sparkles },
+          { to: "/student/drafter", label: "Legal Drafts", icon: Sparkles },
           { to: "/student/publications", label: "Research & Achievements", icon: Award },
           { to: "/student/citations", label: "Citation Finder", icon: Search },
           { to: "/student/research", label: "Case Research", icon: Landmark },

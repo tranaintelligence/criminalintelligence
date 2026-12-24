@@ -70,7 +70,7 @@ const navItems = [
   { to: "/lawyer/referrals", label: "Client Referrals", icon: Briefcase },
   { to: "/lawyer/inbox", label: "Inbox", icon: MessageSquare },
   { to: "/lawyer/queries", label: "Citizen Queries", icon: Users },
-  { to: "/lawyer/drafter", label: "AI Drafter", icon: Sparkles, badge: "In Development" },
+  { to: "/lawyer/drafter", label: "Legal Drafts", icon: Sparkles, badge: "In Development" },
   { to: "/lawyer/citations", label: "Citation Finder", icon: BookOpen, badge: "In Development" },
   { to: "/lawyer/research", label: "Case Research", icon: Search, badge: "Planned" },
   { to: "/lawyer/library", label: "Legal Library", icon: Library },
