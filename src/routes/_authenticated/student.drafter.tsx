@@ -12,9 +12,9 @@ import { DraftLibraryPicker, type OpenedDraftTemplate } from "@/components/Draft
 export const Route = createFileRoute("/_authenticated/student/drafter")({
   head: () => ({
     meta: [
-      { title: "Academic AI Drafter — TRANA Student" },
-      { name: "description", content: "Generate moot court memorials, bail applications, petitions, and legal opinions for academic research." },
-      { property: "og:title", content: "Academic AI Drafter — TRANA Student" },
+      { title: "Legal Drafts — TRANA Student" },
+      { name: "description", content: "Prepare moot court memorials, bail applications, petitions, and legal opinions for academic research." },
+      { property: "og:title", content: "Legal Drafts — TRANA Student" },
     ],
   }),
   component: StudentDrafter,
@@ -174,7 +174,7 @@ Place: ${jurisdiction}`;
       <div className="border-b border-[#222222] pb-6">
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-display text-3xl md:text-4xl font-medium text-white">
-            Academic AI Drafter
+            Legal Drafts
           </span>
           <span className="border border-purple-500/40 bg-purple-950/20 px-3 py-1 text-xs uppercase tracking-[0.15em] text-purple-300 font-mono">
             Law Student Edition
@@ -183,6 +183,10 @@ Place: ${jurisdiction}`;
         <p className="mt-2 text-xs md:text-sm text-[#999999]">
           Draft moot court memorials, anticipatory bail applications under BNSS, writ petitions, and legal opinions for clinical legal education.
         </p>
+        <div className="mt-4 flex items-start gap-3 border border-white/20 bg-[#161616] p-4 text-xs leading-relaxed text-[#CCCCCC]">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+          <p><strong className="text-white">Disclaimer:</strong> Legal drafts are starting points only. Always review and verify before use in any legal proceeding.</p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -277,7 +281,7 @@ Place: ${jurisdiction}`;
               ) : (
                 <>
                   <Sparkles className="h-3.5 w-3.5" />
-                  <span>Generate AI Pleading</span>
+                  <span>Generate Draft</span>
                 </>
               )}
             </button>
@@ -342,10 +346,14 @@ Place: ${jurisdiction}`;
             ) : (
               <div className="py-24 text-center text-[#666666] font-mono text-xs space-y-2">
                 <FileText className="h-8 w-8 mx-auto text-[#444444]" />
-                <p>{practiceArea && (!isCriminalPracticeArea || draftLanguage === "Hindi") ? "Select a title to open the full source document." : "Configure criminal draft parameters and click \"Generate AI Pleading\"."}</p>
+                <p>{practiceArea && (!isCriminalPracticeArea || draftLanguage === "Hindi") ? "Select a title to open the full source document." : "Configure criminal draft parameters and click \"Generate Draft\"."}</p>
                 <p className="text-[0.7rem] text-[#555555]">The selected source file opens here in full.</p>
               </div>
             )}
+          </div>
+
+          <div className="mt-4 border-l-2 border-white/40 bg-[#111111] p-4 text-xs leading-relaxed text-[#999999]">
+            Legal drafts are starting points only. Always review and verify before use in any legal proceeding.
           </div>
 
           <div className="mt-4 pt-3 border-t border-[#222222] flex items-center justify-between text-[0.7rem] text-[#777777] font-mono">

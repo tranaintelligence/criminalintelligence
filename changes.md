@@ -1,3 +1,12 @@
+# [2026-12-24] - Renamed Student Drafting Page and Added Disclaimer
+
+### Changes
+- Renamed the student drafting page heading and metadata to “Legal Drafts” and removed “AI” from its generate action and empty-state prompt.
+- Added the same legal-draft disclaimer to the student page header and output area: “Legal drafts are starting points only. Always review and verify before use in any legal proceeding.”
+
+### Considerations
+- Existing source browsing, draft generation, and save behavior are unchanged.
+
 # [2026-12-24] - Updated Lawyer Legal Drafts Page Wording
 
 ### Changes
