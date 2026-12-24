@@ -376,6 +376,13 @@ def _migrate_db_schema():
                 "chat_attachments",
                 "chat_messages",
                 "chat_sessions",
+                "client_portal_appointments",
+                "client_portal_audit",
+                "client_portal_case_shares",
+                "client_portal_documents",
+                "client_portal_engagements",
+                "client_portal_messages",
+                "client_portal_updates",
                 "court_api_keys",
                 "founder_emails",
                 "gemini_api_key_usage",
@@ -5435,6 +5442,436 @@ def delete_student_bookmark(
         db.delete(bm)
         db.commit()
     return {"ok": True, "message": "Bookmark removed."}
+
+
+# Client Portal — permissions are always resolved from the signed-in email.
+def _portal_require_verified_advocate(db: Session, email: str):
+    advocate = db.query(db_models.Lawyer).filter(db_models.Lawyer.email == _normal_email(email)).first()
+    if not advocate or not advocate.approved or advocate.verification_status != "VERIFIED":
+        raise HTTPException(status_code=403, detail="Client Portal management is available to advocates whose TRANA verification is approved.")
+    return advocate
+
+
+def _portal_engagement_for_advocate(db: Session, engagement_id: str, email: str, active_only: bool = True):
+    _portal_require_verified_advocate(db, email)
+    q = db.query(db_models.ClientPortalEngagement).filter(
+        db_models.ClientPortalEngagement.id == engagement_id,
+        db_models.ClientPortalEngagement.advocate_email == _normal_email(email),
+    )
+    if active_only:
+        q = q.filter(db_models.ClientPortalEngagement.status == "active", db_models.ClientPortalEngagement.revoked_at.is_(None))
+    row = q.first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Active client portal access was not found.")
+    return row
+
+
+def _portal_engagement_for_client(db: Session, engagement_id: str, email: str):
+    row = db.query(db_models.ClientPortalEngagement).filter(
+        db_models.ClientPortalEngagement.id == engagement_id,
+        db_models.ClientPortalEngagement.client_email == _normal_email(email),
+        db_models.ClientPortalEngagement.status == "active",
+        db_models.ClientPortalEngagement.revoked_at.is_(None),
+    ).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="This advocate has not shared an active portal relationship with this account.")
+    return row
+
+
+def _portal_audit(db: Session, engagement_id: str, actor_email: str, action: str, target_id: str | None = None):
+    db.add(db_models.ClientPortalAudit(engagement_id=engagement_id, actor_email=_normal_email(actor_email), action=action[:60], target_id=(target_id or "")[:100] or None))
+
+
+def _portal_shared_case(db: Session, engagement, cnr: str):
+    share = db.query(db_models.ClientPortalCaseShare).filter(
+        db_models.ClientPortalCaseShare.engagement_id == engagement.id,
+        db_models.ClientPortalCaseShare.case_cnr == cnr,
+    ).first()
+    if not share:
+        raise HTTPException(status_code=403, detail="This case has not been shared with this client.")
+    case = db.query(db_models.TrackedCase).filter(
+        db_models.TrackedCase.user_email == share.case_owner_email,
+        db_models.TrackedCase.cnr == share.case_cnr,
+    ).first()
+    if not case:
+        raise HTTPException(status_code=404, detail="The linked case is no longer available.")
+    return share, case
+
+
+def _portal_case_projection(case):
+    # Deliberately excludes raw_data, internal intelligence, chamber allocations and private notes.
+    return {"cnr": case.cnr, "formatted_cnr": case.formatted_cnr, "case_type": case.case_type,
+            "case_number": case.case_number, "court_name": case.court_name, "court_room": case.court_room,
+            "judge": case.judge, "petitioner": case.petitioner, "respondent": case.respondent,
+            "current_stage": case.current_stage, "next_hearing_date": case.next_hearing_date,
+            "hearing_purpose": case.hearing_purpose, "case_status": case.case_status,
+            "last_order_date": case.last_order_date, "last_order_summary": case.last_order_summary}
+
+
+def _portal_document_dict(row):
+    return {"id": row.id, "engagement_id": row.engagement_id, "case_cnr": row.case_cnr,
+            "filename": _decrypt_chamber_value(row.filename), "content_type": row.content_type,
+            "size": row.size, "direction": row.direction, "status": row.status,
+            "note": _decrypt_chamber_value(row.note) if row.note else "", "created_by_email": row.created_by_email,
+            "created_at": row.created_at.isoformat(), "updated_at": row.updated_at.isoformat(),
+            "source_document_id": row.source_document_id}
+
+
+@app.get("/api/client-portal/advocate/clients", tags=["Client Portal"])
+def portal_advocate_clients(user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    email = _normal_email(user_email)
+    _portal_require_verified_advocate(db, email)
+    rows = db.query(db_models.ClientPortalEngagement).filter(db_models.ClientPortalEngagement.advocate_email == email).order_by(db_models.ClientPortalEngagement.updated_at.desc()).all()
+    result = []
+    for row in rows:
+        shares = db.query(db_models.ClientPortalCaseShare).filter(db_models.ClientPortalCaseShare.engagement_id == row.id).all()
+        cases = []
+        for share in shares:
+            case = db.query(db_models.TrackedCase).filter(db_models.TrackedCase.user_email == share.case_owner_email, db_models.TrackedCase.cnr == share.case_cnr).first()
+            if case:
+                cases.append(_portal_case_projection(case))
+        result.append({"id": row.id, "advocate_email": row.advocate_email, "client_email": row.client_email, "client_name": row.client_name, "status": row.status,
+                       "created_at": row.created_at.isoformat(), "cases": cases})
+    return result
+
+
+@app.post("/api/client-portal/advocate/invites", tags=["Client Portal"])
+def portal_create_invite(req: schemas.ClientPortalInviteCreate, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    advocate = _normal_email(user_email)
+    _portal_require_verified_advocate(db, advocate)
+    client = _normal_email(req.client_email)
+    if "@" not in client or client == advocate:
+        raise HTTPException(status_code=400, detail="Enter the client’s valid email address.")
+    case = db.query(db_models.TrackedCase).filter(db_models.TrackedCase.user_email == advocate, db_models.TrackedCase.cnr == req.case_cnr).first()
+    if not case:
+        raise HTTPException(status_code=404, detail="Select a case already present in your Case Tracker.")
+    existing = db.query(db_models.ClientPortalEngagement).filter(db_models.ClientPortalEngagement.advocate_email == advocate, db_models.ClientPortalEngagement.client_email == client).first()
+    if existing and existing.status != "revoked":
+        raise HTTPException(status_code=409, detail="A portal invitation or active client relationship already exists for this email.")
+    token = secrets.token_urlsafe(36)
+    if existing:
+        row = existing
+        row.client_name = req.client_name.strip(); row.status = "invited"; row.invite_hash = hashlib.sha256(token.encode()).hexdigest()
+        row.invite_expires_at = datetime.utcnow() + timedelta(days=7); row.accepted_at = None; row.revoked_at = None; row.updated_at = datetime.utcnow()
+    else:
+        row = db_models.ClientPortalEngagement(advocate_email=advocate, client_email=client, client_name=req.client_name.strip(),
+            status="invited", invite_hash=hashlib.sha256(token.encode()).hexdigest(), invite_expires_at=datetime.utcnow() + timedelta(days=7))
+        db.add(row)
+        db.flush()
+    if not db.query(db_models.ClientPortalCaseShare).filter(db_models.ClientPortalCaseShare.engagement_id == row.id, db_models.ClientPortalCaseShare.case_cnr == case.cnr).first():
+        db.add(db_models.ClientPortalCaseShare(engagement_id=row.id, case_owner_email=advocate, case_cnr=case.cnr))
+    _portal_audit(db, row.id, advocate, "invitation_created", case.cnr)
+    db.commit()
+    db.refresh(row)
+    return {"ok": True, "engagement_id": row.id, "token": token, "expires_at": row.invite_expires_at.isoformat(),
+            "delivery": "copy_link", "message": "Share this one-time link with the client. Portal access starts only after they sign in with the invited email and accept."}
+
+
+@app.post("/api/client-portal/invites/accept", tags=["Client Portal"])
+def portal_accept_invite(req: schemas.ClientPortalInviteAccept, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    token_hash = hashlib.sha256(req.token.encode()).hexdigest()
+    row = db.query(db_models.ClientPortalEngagement).filter(db_models.ClientPortalEngagement.invite_hash == token_hash).first()
+    if not row or row.status != "invited" or row.invite_expires_at < datetime.utcnow() or row.revoked_at:
+        raise HTTPException(status_code=404, detail="This invitation is expired, revoked, or already used.")
+    if _normal_email(user_email) != row.client_email:
+        raise HTTPException(status_code=403, detail="Sign in using the email address this invitation was sent to.")
+    row.status = "active"
+    row.accepted_at = datetime.utcnow()
+    row.invite_hash = hashlib.sha256(secrets.token_bytes(32)).hexdigest()
+    row.updated_at = datetime.utcnow()
+    _portal_audit(db, row.id, user_email, "invitation_accepted")
+    db.commit()
+    return {"ok": True, "engagement_id": row.id}
+
+
+@app.post("/api/client-portal/advocate/{engagement_id}/revoke", tags=["Client Portal"])
+def portal_revoke(engagement_id: str, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    row = _portal_engagement_for_advocate(db, engagement_id, user_email, active_only=False)
+    row.status = "revoked"
+    row.revoked_at = datetime.utcnow()
+    row.updated_at = datetime.utcnow()
+    _portal_audit(db, row.id, user_email, "access_revoked")
+    db.commit()
+    return {"ok": True, "status": row.status}
+
+
+@app.post("/api/client-portal/advocate/{engagement_id}/cases/{case_cnr}/share", tags=["Client Portal"])
+def portal_share_case(engagement_id: str, case_cnr: str, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    engagement = _portal_engagement_for_advocate(db, engagement_id, user_email)
+    case = db.query(db_models.TrackedCase).filter(db_models.TrackedCase.user_email == _normal_email(user_email), db_models.TrackedCase.cnr == case_cnr).first()
+    if not case:
+        raise HTTPException(status_code=404, detail="That case is not in your Case Tracker.")
+    existing = db.query(db_models.ClientPortalCaseShare).filter(db_models.ClientPortalCaseShare.engagement_id == engagement.id, db_models.ClientPortalCaseShare.case_cnr == case_cnr).first()
+    if not existing:
+        db.add(db_models.ClientPortalCaseShare(engagement_id=engagement.id, case_owner_email=case.user_email, case_cnr=case.cnr))
+        _portal_audit(db, engagement.id, user_email, "case_shared", case.cnr)
+        db.commit()
+    return {"ok": True}
+
+
+@app.get("/api/client-portal/overview", tags=["Client Portal"])
+def portal_overview(user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    email = _normal_email(user_email)
+    engagements = db.query(db_models.ClientPortalEngagement).filter(db_models.ClientPortalEngagement.client_email == email,
+        db_models.ClientPortalEngagement.status == "active", db_models.ClientPortalEngagement.revoked_at.is_(None)).all()
+    cases, updates, documents, messages, appointments = [], [], [], [], []
+    for engagement in engagements:
+        case_shares = db.query(db_models.ClientPortalCaseShare).filter(db_models.ClientPortalCaseShare.engagement_id == engagement.id).all()
+        for share in case_shares:
+            case = db.query(db_models.TrackedCase).filter(db_models.TrackedCase.user_email == share.case_owner_email, db_models.TrackedCase.cnr == share.case_cnr).first()
+            if case:
+                projected = _portal_case_projection(case)
+                projected.update({"engagement_id": engagement.id, "advocate_email": engagement.advocate_email, "advocate_name": engagement.advocate_email.split("@")[0]})
+                cases.append(projected)
+                for update in db.query(db_models.ClientPortalUpdate).filter(db_models.ClientPortalUpdate.engagement_id == engagement.id, db_models.ClientPortalUpdate.case_cnr == case.cnr).order_by(db_models.ClientPortalUpdate.created_at.desc()).all():
+                    updates.append({"id": update.id, "case_cnr": update.case_cnr, "body": _decrypt_chamber_value(update.body), "created_at": update.created_at.isoformat()})
+        docs = db.query(db_models.ClientPortalDocument).filter(db_models.ClientPortalDocument.engagement_id == engagement.id).order_by(db_models.ClientPortalDocument.created_at.desc()).all()
+        documents.extend(_portal_document_dict(doc) for doc in docs)
+        msgs = db.query(db_models.ClientPortalMessage).filter(db_models.ClientPortalMessage.engagement_id == engagement.id).order_by(db_models.ClientPortalMessage.created_at.asc()).all()
+        messages.extend({"id": m.id, "engagement_id": m.engagement_id, "case_cnr": m.case_cnr, "sender_email": m.sender_email,
+                         "body": _decrypt_chamber_value(m.body), "read": bool(m.read_at), "created_at": m.created_at.isoformat()} for m in msgs)
+        appts = db.query(db_models.ClientPortalAppointment).filter(db_models.ClientPortalAppointment.engagement_id == engagement.id).order_by(db_models.ClientPortalAppointment.updated_at.desc()).all()
+        appointments.extend({"id": a.id, "engagement_id": a.engagement_id, "case_cnr": a.case_cnr, "requested_by_email": a.requested_by_email,
+            "scheduled_at": a.scheduled_at.isoformat() if a.scheduled_at else None, "mode": a.mode, "status": a.status,
+            "note": _decrypt_chamber_value(a.note) if a.note else "", "created_at": a.created_at.isoformat()} for a in appts)
+    cases.sort(key=lambda c: (c.get("next_hearing_date") or "9999", c["case_number"]))
+    db.commit()
+    return {"cases": cases, "updates": updates, "documents": documents, "messages": messages, "appointments": appointments,
+            "payments_available": False, "billing_message": "Invoice and payment access is not configured in TRANA yet."}
+
+
+@app.post("/api/client-portal/advocate/updates", tags=["Client Portal"])
+def portal_create_update(req: schemas.ClientPortalUpdateCreate, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    email = _normal_email(user_email)
+    _portal_require_verified_advocate(db, email)
+    shares = db.query(db_models.ClientPortalCaseShare).filter(db_models.ClientPortalCaseShare.case_owner_email == email, db_models.ClientPortalCaseShare.case_cnr == req.case_cnr).all()
+    if not shares:
+        raise HTTPException(status_code=404, detail="Share this Case Tracker matter with a client before posting an update.")
+    for share in shares:
+        engagement = db.query(db_models.ClientPortalEngagement).filter(db_models.ClientPortalEngagement.id == share.engagement_id, db_models.ClientPortalEngagement.status == "active", db_models.ClientPortalEngagement.revoked_at.is_(None)).first()
+        if engagement:
+            db.add(db_models.ClientPortalUpdate(engagement_id=engagement.id, case_owner_email=email, case_cnr=req.case_cnr, body=_encrypt_chamber_value(req.body.strip())))
+            _portal_audit(db, engagement.id, email, "case_update_shared", req.case_cnr)
+    db.commit()
+    return {"ok": True}
+
+
+@app.get("/api/client-portal/advocate/cases", tags=["Client Portal"])
+def portal_advocate_cases(user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    email = _normal_email(user_email)
+    _portal_require_verified_advocate(db, email)
+    rows = db.query(db_models.TrackedCase).filter(db_models.TrackedCase.user_email == email).order_by(db_models.TrackedCase.updated_at.desc()).all()
+    return [_portal_case_projection(row) for row in rows]
+
+
+@app.post("/api/client-portal/messages", tags=["Client Portal"])
+def portal_send_message(req: schemas.ClientPortalMessageCreate, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    email = _normal_email(user_email)
+    engagement = db.query(db_models.ClientPortalEngagement).filter(db_models.ClientPortalEngagement.id == req.engagement_id, db_models.ClientPortalEngagement.status == "active", db_models.ClientPortalEngagement.revoked_at.is_(None)).first()
+    if not engagement or email not in {engagement.client_email, engagement.advocate_email}:
+        raise HTTPException(status_code=404, detail="No active advocate-client conversation was found.")
+    if email == engagement.advocate_email:
+        _portal_require_verified_advocate(db, email)
+    if req.case_cnr:
+        if email == engagement.client_email:
+            _portal_shared_case(db, engagement, req.case_cnr)
+        elif not db.query(db_models.ClientPortalCaseShare).filter(db_models.ClientPortalCaseShare.engagement_id == engagement.id, db_models.ClientPortalCaseShare.case_owner_email == email, db_models.ClientPortalCaseShare.case_cnr == req.case_cnr).first():
+            raise HTTPException(status_code=403, detail="That case is not shared in this conversation.")
+    message = db_models.ClientPortalMessage(engagement_id=engagement.id, case_cnr=req.case_cnr, sender_email=email, body=_encrypt_chamber_value(req.body.strip()))
+    db.add(message)
+    _portal_audit(db, engagement.id, email, "message_sent", req.case_cnr)
+    db.commit()
+    return {"ok": True}
+
+
+@app.post("/api/client-portal/messages/read", tags=["Client Portal"])
+def portal_mark_messages_read(req: schemas.ClientPortalReadRequest, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    email = _normal_email(user_email)
+    engagement = db.query(db_models.ClientPortalEngagement).filter(db_models.ClientPortalEngagement.id == req.engagement_id,
+        db_models.ClientPortalEngagement.client_email == email, db_models.ClientPortalEngagement.status == "active",
+        db_models.ClientPortalEngagement.revoked_at.is_(None)).first()
+    if not engagement:
+        raise HTTPException(status_code=404, detail="No active client conversation was found.")
+    db.query(db_models.ClientPortalMessage).filter(db_models.ClientPortalMessage.engagement_id == engagement.id,
+        db_models.ClientPortalMessage.sender_email == engagement.advocate_email, db_models.ClientPortalMessage.read_at.is_(None)).update({"read_at": datetime.utcnow()}, synchronize_session=False)
+    db.commit()
+    return {"ok": True}
+
+
+@app.post("/api/client-portal/appointments", tags=["Client Portal"])
+def portal_request_appointment(req: schemas.ClientPortalAppointmentCreate, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    email = _normal_email(user_email)
+    engagement = db.query(db_models.ClientPortalEngagement).filter(db_models.ClientPortalEngagement.id == req.engagement_id, db_models.ClientPortalEngagement.client_email == email, db_models.ClientPortalEngagement.status == "active", db_models.ClientPortalEngagement.revoked_at.is_(None)).first()
+    if not engagement:
+        raise HTTPException(status_code=404, detail="No active advocate relationship was found.")
+    if req.case_cnr:
+        _portal_shared_case(db, engagement, req.case_cnr)
+    db.add(db_models.ClientPortalAppointment(engagement_id=engagement.id, case_cnr=req.case_cnr, requested_by_email=email,
+        scheduled_at=req.scheduled_at, mode=req.mode, status="requested", note=_encrypt_chamber_value(req.note.strip()) if req.note.strip() else None))
+    _portal_audit(db, engagement.id, email, "appointment_requested", req.case_cnr)
+    db.commit()
+    return {"ok": True}
+
+
+@app.patch("/api/client-portal/appointments/{appointment_id}", tags=["Client Portal"])
+def portal_update_appointment(appointment_id: str, req: schemas.ClientPortalAppointmentUpdate, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    email = _normal_email(user_email)
+    row = db.query(db_models.ClientPortalAppointment).filter(db_models.ClientPortalAppointment.id == appointment_id).first()
+    engagement = db.query(db_models.ClientPortalEngagement).filter(db_models.ClientPortalEngagement.id == row.engagement_id).first() if row else None
+    if not row or not engagement or email not in {engagement.client_email, engagement.advocate_email} or engagement.status != "active":
+        raise HTTPException(status_code=404, detail="The appointment is not available to this account.")
+    if email == engagement.advocate_email:
+        _portal_require_verified_advocate(db, email)
+    if email == engagement.client_email and req.status not in {"reschedule_requested", "cancelled"}:
+        raise HTTPException(status_code=403, detail="Clients can request a change or cancellation; the advocate confirms appointment details.")
+    row.status = req.status
+    if req.scheduled_at is not None and email == engagement.advocate_email:
+        row.scheduled_at = req.scheduled_at
+    if req.mode is not None and email == engagement.advocate_email:
+        row.mode = req.mode
+    if req.note is not None:
+        row.note = _encrypt_chamber_value(req.note.strip()) if req.note.strip() else None
+    row.updated_at = datetime.utcnow()
+    _portal_audit(db, engagement.id, email, "appointment_updated", row.id)
+    db.commit()
+    return {"ok": True, "status": row.status}
+
+
+@app.post("/api/client-portal/documents/{engagement_id}/{case_cnr}/upload", tags=["Client Portal"])
+async def portal_upload_document(engagement_id: str, case_cnr: str, file: UploadFile = File(...), user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    email = _normal_email(user_email)
+    engagement = db.query(db_models.ClientPortalEngagement).filter(db_models.ClientPortalEngagement.id == engagement_id,
+        db_models.ClientPortalEngagement.client_email == email, db_models.ClientPortalEngagement.status == "active",
+        db_models.ClientPortalEngagement.revoked_at.is_(None)).first()
+    if not engagement:
+        raise HTTPException(status_code=403, detail="An active client portal relationship is required.")
+    _portal_shared_case(db, engagement, case_cnr)
+    content = await file.read(10 * 1024 * 1024 + 1)
+    if not content or len(content) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Choose a non-empty file up to 10 MB.")
+    filename = Path(file.filename or "document").name[:180]
+    allowed = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".docx", ".doc", ".txt"}
+    if Path(filename).suffix.lower() not in allowed:
+        raise HTTPException(status_code=415, detail="Supported formats: PDF, DOCX, DOC, TXT, PNG, JPG, and WEBP.")
+    from cryptography.fernet import Fernet
+    key = str(settings.api_key_encryption_key or "").strip()
+    try:
+        encrypted = Fernet(key.encode()).encrypt(content)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Secure document storage is unavailable until the backend encryption key is configured.") from exc
+    case_share = db.query(db_models.ClientPortalCaseShare).filter(db_models.ClientPortalCaseShare.engagement_id == engagement.id, db_models.ClientPortalCaseShare.case_cnr == case_cnr).first()
+    request_row = db.query(db_models.ClientPortalDocument).filter(db_models.ClientPortalDocument.engagement_id == engagement.id,
+        db_models.ClientPortalDocument.case_cnr == case_cnr, db_models.ClientPortalDocument.direction == "request",
+        db_models.ClientPortalDocument.status.in_(["requested", "requires_resubmission"])).order_by(db_models.ClientPortalDocument.created_at.asc()).first()
+    row = request_row or db_models.ClientPortalDocument(engagement_id=engagement.id, case_owner_email=case_share.case_owner_email, case_cnr=case_cnr, direction="client_upload", created_by_email=email)
+    row.filename = _encrypt_chamber_value(filename)
+    row.content_type = file.content_type or "application/octet-stream"
+    row.size = len(content)
+    row.content_encrypted = encrypted
+    row.direction = "client_upload"
+    row.status = "pending_review"
+    row.note = None
+    row.updated_at = datetime.utcnow()
+    if not request_row:
+        db.add(row)
+    _portal_audit(db, engagement.id, email, "document_uploaded", row.id)
+    db.commit()
+    db.refresh(row)
+    return _portal_document_dict(row)
+
+
+@app.get("/api/client-portal/documents/{document_id}/download", tags=["Client Portal"])
+def portal_download_document(document_id: str, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    email = _normal_email(user_email)
+    row = db.query(db_models.ClientPortalDocument).filter(db_models.ClientPortalDocument.id == document_id).first()
+    engagement = db.query(db_models.ClientPortalEngagement).filter(db_models.ClientPortalEngagement.id == row.engagement_id).first() if row else None
+    if not row or not engagement or engagement.status != "active" or engagement.revoked_at or email not in {engagement.client_email, engagement.advocate_email}:
+        raise HTTPException(status_code=404, detail="This document is not shared with this account.")
+    if row.direction == "client_upload" and email != engagement.advocate_email and row.status != "accepted":
+        raise HTTPException(status_code=403, detail="Client submissions are only available to the advocate until explicitly shared.")
+    filename = _decrypt_chamber_value(row.filename)
+    if row.source_document_id:
+        source = db.query(db_models.CaseIntelligenceDocument).filter(db_models.CaseIntelligenceDocument.id == row.source_document_id).first()
+        if not source:
+            raise HTTPException(status_code=404, detail="The source document is no longer available.")
+        from cryptography.fernet import Fernet
+        content = Fernet(str(settings.api_key_encryption_key).encode()).decrypt(source.content) if source.content else b""
+    else:
+        from cryptography.fernet import Fernet
+        content = Fernet(str(settings.api_key_encryption_key).encode()).decrypt(row.content_encrypted)
+    _portal_audit(db, engagement.id, email, "document_downloaded", row.id)
+    db.commit()
+    return Response(content=content, media_type=row.content_type, headers={"Content-Disposition": f"attachment; filename*=UTF-8''{urllib.parse.quote(filename)}"})
+
+
+@app.post("/api/client-portal/advocate/documents/{document_id}/decision", tags=["Client Portal"])
+def portal_document_decision(document_id: str, req: schemas.ClientPortalDocumentDecision, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    email = _normal_email(user_email)
+    _portal_require_verified_advocate(db, email)
+    row = db.query(db_models.ClientPortalDocument).filter(db_models.ClientPortalDocument.id == document_id).first()
+    engagement = db.query(db_models.ClientPortalEngagement).filter(db_models.ClientPortalEngagement.id == row.engagement_id).first() if row else None
+    if not row or not engagement or engagement.advocate_email != email or engagement.status != "active":
+        raise HTTPException(status_code=404, detail="The client submission is not available to this account.")
+    row.status = req.status
+    row.note = _encrypt_chamber_value(req.note.strip()) if req.note.strip() else None
+    row.updated_at = datetime.utcnow()
+    _portal_audit(db, engagement.id, email, "document_reviewed", row.id)
+    db.commit()
+    return {"ok": True, "status": row.status}
+
+
+# Explicit advocate-controlled document visibility and advocate-side conversation panel.
+@app.post("/api/client-portal/advocate/{engagement_id}/documents/request", tags=["Client Portal"])
+def portal_request_document(engagement_id: str, req: schemas.ClientPortalDocumentRequest, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    engagement = _portal_engagement_for_advocate(db, engagement_id, user_email)
+    _portal_shared_case(db, engagement, req.case_cnr)
+    row = db_models.ClientPortalDocument(engagement_id=engagement.id, case_owner_email=engagement.advocate_email, case_cnr=req.case_cnr,
+        filename=_encrypt_chamber_value(req.title.strip()), content_type="application/octet-stream", size=0, content_encrypted=b"",
+        direction="request", status="requested", note=_encrypt_chamber_value(req.note.strip()) if req.note.strip() else None, created_by_email=engagement.advocate_email)
+    db.add(row)
+    _portal_audit(db, engagement.id, user_email, "document_requested", row.id)
+    db.commit()
+    db.refresh(row)
+    return _portal_document_dict(row)
+
+
+@app.post("/api/client-portal/advocate/{engagement_id}/documents/share", tags=["Client Portal"])
+def portal_share_document(engagement_id: str, req: schemas.ClientPortalDocumentShare, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    engagement = _portal_engagement_for_advocate(db, engagement_id, user_email)
+    share, _case = _portal_shared_case(db, engagement, req.case_cnr)
+    source = db.query(db_models.CaseIntelligenceDocument).filter(db_models.CaseIntelligenceDocument.id == req.source_document_id,
+        db_models.CaseIntelligenceDocument.case_owner_email == share.case_owner_email, db_models.CaseIntelligenceDocument.case_cnr == req.case_cnr).first()
+    if not source:
+        raise HTTPException(status_code=404, detail="Choose a source document from this case’s Case Intelligence files.")
+    existing = db.query(db_models.ClientPortalDocument).filter(db_models.ClientPortalDocument.engagement_id == engagement.id,
+        db_models.ClientPortalDocument.source_document_id == source.id).first()
+    if existing:
+        existing.direction = "advocate_share"; existing.status = "shared"; existing.updated_at = datetime.utcnow()
+        row = existing
+    else:
+        row = db_models.ClientPortalDocument(engagement_id=engagement.id, case_owner_email=share.case_owner_email, case_cnr=req.case_cnr,
+            filename=source.filename, content_type=source.content_type, size=source.size, content_encrypted=b"", source_document_id=source.id,
+            direction="advocate_share", status="shared", created_by_email=_normal_email(user_email))
+        db.add(row)
+    db.commit(); db.refresh(row)
+    _portal_audit(db, engagement.id, user_email, "document_shared", row.id)
+    db.commit()
+    return _portal_document_dict(row)
+
+
+@app.get("/api/client-portal/advocate/{engagement_id}/activity", tags=["Client Portal"])
+def portal_advocate_activity(engagement_id: str, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    engagement = _portal_engagement_for_advocate(db, engagement_id, user_email)
+    messages = db.query(db_models.ClientPortalMessage).filter(db_models.ClientPortalMessage.engagement_id == engagement.id).order_by(db_models.ClientPortalMessage.created_at.asc()).all()
+    appointments = db.query(db_models.ClientPortalAppointment).filter(db_models.ClientPortalAppointment.engagement_id == engagement.id).order_by(db_models.ClientPortalAppointment.updated_at.desc()).all()
+    documents = db.query(db_models.ClientPortalDocument).filter(db_models.ClientPortalDocument.engagement_id == engagement.id).order_by(db_models.ClientPortalDocument.created_at.desc()).all()
+    for message in messages:
+        if message.sender_email != engagement.advocate_email and not message.read_at:
+            message.read_at = datetime.utcnow()
+    db.commit()
+    return {"messages": [{"id": m.id, "case_cnr": m.case_cnr, "sender_email": m.sender_email, "body": _decrypt_chamber_value(m.body), "read": bool(m.read_at), "created_at": m.created_at.isoformat()} for m in messages],
+        "appointments": [{"id": a.id, "case_cnr": a.case_cnr, "requested_by_email": a.requested_by_email, "scheduled_at": a.scheduled_at.isoformat() if a.scheduled_at else None, "mode": a.mode, "status": a.status, "note": _decrypt_chamber_value(a.note) if a.note else "", "created_at": a.created_at.isoformat()} for a in appointments],
+        "documents": [_portal_document_dict(d) for d in documents]}
 
 
 # Error Handlers

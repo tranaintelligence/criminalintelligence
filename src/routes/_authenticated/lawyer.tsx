@@ -71,6 +71,7 @@ const navItems = [
   { to: "/lawyer/tasks", label: "Tasks & Assignments", icon: ClipboardList },
   { to: "/lawyer/intelligence", label: "Case Intelligence", icon: ScanSearch },
   { to: "/lawyer/referrals", label: "Client Referrals", icon: Briefcase },
+  { to: "/lawyer/clients", label: "Client Portal", icon: ShieldCheck },
   { to: "/lawyer/inbox", label: "Inbox", icon: MessageSquare },
   { to: "/lawyer/queries", label: "Citizen Queries", icon: Users },
   { to: "/lawyer/drafter", label: "Legal Drafts", icon: Sparkles, badge: "In Development" },

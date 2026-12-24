@@ -268,6 +268,102 @@ class TrackedCase(Base):
     )
 
 
+class ClientPortalEngagement(Base):
+    """Explicit advocate-client engagement; case visibility is granted separately."""
+    __tablename__ = "client_portal_engagements"
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    advocate_email = Column(String(255), nullable=False, index=True)
+    client_email = Column(String(255), nullable=False, index=True)
+    client_name = Column(String(180), nullable=False)
+    status = Column(String(20), nullable=False, default="invited", index=True)
+    invite_hash = Column(String(64), nullable=False, unique=True, index=True)
+    invite_expires_at = Column(DateTime, nullable=False)
+    accepted_at = Column(DateTime, nullable=True)
+    revoked_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    __table_args__ = (UniqueConstraint("advocate_email", "client_email", name="uq_client_portal_engagement"),)
+
+
+class ClientPortalCaseShare(Base):
+    __tablename__ = "client_portal_case_shares"
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    engagement_id = Column(String(36), ForeignKey("client_portal_engagements.id", ondelete="CASCADE"), nullable=False, index=True)
+    case_owner_email = Column(String(255), nullable=False)
+    case_cnr = Column(String(20), nullable=False)
+    shared_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    __table_args__ = (
+        ForeignKeyConstraint(["case_owner_email", "case_cnr"], ["tracked_cases.user_email", "tracked_cases.cnr"], ondelete="CASCADE"),
+        UniqueConstraint("engagement_id", "case_owner_email", "case_cnr", name="uq_client_case_share"),
+    )
+
+
+class ClientPortalUpdate(Base):
+    __tablename__ = "client_portal_updates"
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    engagement_id = Column(String(36), ForeignKey("client_portal_engagements.id", ondelete="CASCADE"), nullable=False, index=True)
+    case_owner_email = Column(String(255), nullable=False)
+    case_cnr = Column(String(20), nullable=False)
+    body = Column(Text, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class ClientPortalDocument(Base):
+    __tablename__ = "client_portal_documents"
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    engagement_id = Column(String(36), ForeignKey("client_portal_engagements.id", ondelete="CASCADE"), nullable=False, index=True)
+    case_owner_email = Column(String(255), nullable=False)
+    case_cnr = Column(String(20), nullable=False)
+    filename = Column(Text, nullable=False)
+    content_type = Column(String(160), nullable=False)
+    size = Column(Integer, nullable=False)
+    content_encrypted = Column(LargeBinary, nullable=False)
+    source_document_id = Column(String(36), nullable=True, index=True)
+    direction = Column(String(20), nullable=False)  # client_upload / advocate_share / request
+    status = Column(String(30), nullable=False, default="pending_review")
+    note = Column(Text, nullable=True)
+    created_by_email = Column(String(255), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class ClientPortalMessage(Base):
+    __tablename__ = "client_portal_messages"
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    engagement_id = Column(String(36), ForeignKey("client_portal_engagements.id", ondelete="CASCADE"), nullable=False, index=True)
+    case_owner_email = Column(String(255), nullable=True)
+    case_cnr = Column(String(20), nullable=True)
+    sender_email = Column(String(255), nullable=False, index=True)
+    body = Column(Text, nullable=False)
+    read_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class ClientPortalAppointment(Base):
+    __tablename__ = "client_portal_appointments"
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    engagement_id = Column(String(36), ForeignKey("client_portal_engagements.id", ondelete="CASCADE"), nullable=False, index=True)
+    case_owner_email = Column(String(255), nullable=True)
+    case_cnr = Column(String(20), nullable=True)
+    requested_by_email = Column(String(255), nullable=False)
+    scheduled_at = Column(DateTime, nullable=True)
+    mode = Column(String(30), nullable=False, default="Online")
+    status = Column(String(30), nullable=False, default="requested")
+    note = Column(Text, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class ClientPortalAudit(Base):
+    __tablename__ = "client_portal_audit"
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    engagement_id = Column(String(36), ForeignKey("client_portal_engagements.id", ondelete="CASCADE"), nullable=False, index=True)
+    actor_email = Column(String(255), nullable=False, index=True)
+    action = Column(String(60), nullable=False, index=True)
+    target_id = Column(String(100), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow, index=True)
+
+
 class AdvocateChamber(Base):
     """Private chamber owned by one authenticated advocate account."""
 

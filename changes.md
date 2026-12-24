@@ -1,3 +1,27 @@
+# [2026-12-24] - Added the Connected Client Portal
+
+### Changes
+- Added `/client-portal` inside authenticated TRANA routes and linked it from Citizens Dashboard. The client view includes explicitly shared Case Tracker matters, shared hearing/status summaries, advocate-posted updates, document requests/submissions, case-linked messaging, appointments, and read/unread states.
+- Added an Advocate Workspace Client Portal page. Verified advocates can invite a client against an existing tracked case, share additional tracked cases and selected Case Intelligence documents, post client-safe updates, request documents, review submissions, message clients, confirm/decline appointment requests, and revoke access.
+- Added one-time, seven-day invitations bound to the invited authenticated email. The invitation token is hashed in the backend; its link is shown once to the advocate for private sharing. Sign-in redirects preserve the invitation query string.
+- Added persistent engagement, case-share, update, portal-document, message, appointment, and audit tables linked to existing `TrackedCase` records. Backend startup creates these tables and applies the existing backend-only RLS/revocation setup.
+- Encrypted portal document bytes, message bodies, case updates, filenames, notes, and appointment notes with the existing `API_KEY_ENCRYPTION_KEY`. Client file uploads accept PDF, DOC/DOCX, TXT, PNG, JPG, and WEBP up to 10 MB. Downloads require an active relationship and an explicit share/accepted state.
+- Restricted advocate-side portal management to TRANA profiles approved as `VERIFIED`. Clients can access only engagements accepted under their signed-in email and cases shared to that engagement. Case responses omit raw eCourts data and internal case-intelligence notes/strategy. Access revocation immediately blocks portal APIs.
+- Kept Payments out of navigation because billing/payment infrastructure is not configured. No payment processing, external message/email delivery, push notifications, appointment calendar integration, or police/emergency functionality was added.
+
+### Verification
+- Python syntax compilation passed for `main.py`, `models/db_models.py`, and `models/schemas.py`.
+- Targeted TypeScript checking reported no errors in the new client portal pages/API helper and route tree. The repository check still reports an existing Supabase typing error in `dashboard.index.tsx` around the pre-existing `advocate_disclaimers` insert.
+- `git diff --check` passed.
+- Production build could not start because the local `node_modules/rolldown/dist/filter-index.mjs` is zero-filled/corrupt and Vite fails parsing it before app compilation. No live Render/Supabase or browser/device integration test was available in this run.
+
+### Considerations
+- Render must have the same stable, valid `API_KEY_ENCRYPTION_KEY` used by the Advocate Workspace; losing or rotating it without migration makes encrypted portal content unreadable. Database tables are created on backend startup, but production RLS and permissions should be confirmed against the deployed Supabase project.
+- Invitations are copied/shared manually because no email delivery provider is wired for this feature. This is a one-time secret link and should be shared privately. In-app message data persists, but push/email notifications are not configured.
+- Existing My Documents content is browser-local and cannot safely be shared server-side. The portal’s advocate share control therefore uses authenticated Case Intelligence source documents, which are encrypted and case-linked.
+- Portal uploads are size/extension validated and encrypted at rest, but no malware scanning or OCR is configured. Appointment requests and portal messages are not emergency channels. Payment/invoice support remains unavailable until a billing system is integrated.
+- Review client-facing case summaries, retention policy, and portal terms with qualified Indian legal/privacy reviewers before treating the portal as a production client-service channel.
+
 # [2026-12-24] - Expanded the Advocate Workspace
 
 ### Changes

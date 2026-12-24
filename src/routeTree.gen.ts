@@ -17,6 +17,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as FoundersRouteImport } from './routes/founders'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedClientPortalRouteImport } from './routes/_authenticated/client-portal'
 import { Route as AuthenticatedLawyerRouteImport } from './routes/_authenticated/lawyer'
 import { Route as AuthenticatedStudentRouteImport } from './routes/_authenticated/student'
 import { Route as FoundersIndexRouteImport } from './routes/founders.index'
@@ -56,6 +57,7 @@ import { Route as AuthenticatedLawyerNetworkRouteImport } from './routes/_authen
 import { Route as AuthenticatedLawyerProfileRouteImport } from './routes/_authenticated/lawyer.profile'
 import { Route as AuthenticatedLawyerQueriesRouteImport } from './routes/_authenticated/lawyer.queries'
 import { Route as AuthenticatedLawyerReferralsRouteImport } from './routes/_authenticated/lawyer.referrals'
+import { Route as AuthenticatedLawyerClientsRouteImport } from './routes/_authenticated/lawyer.clients'
 import { Route as AuthenticatedLawyerResearchRouteImport } from './routes/_authenticated/lawyer.research'
 import { Route as AuthenticatedStudentIndexRouteImport } from './routes/_authenticated/student.index'
 import { Route as AuthenticatedStudentCasesRouteImport } from './routes/_authenticated/student.cases'
@@ -121,6 +123,11 @@ const AuthenticatedLawyerRoute = AuthenticatedLawyerRouteImport.update({
 const AuthenticatedStudentRoute = AuthenticatedStudentRouteImport.update({
   id: '/student',
   path: '/student',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedClientPortalRoute = AuthenticatedClientPortalRouteImport.update({
+  id: '/client-portal',
+  path: '/client-portal',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const FoundersIndexRoute = FoundersIndexRouteImport.update({
@@ -302,6 +309,9 @@ const AuthenticatedLawyerReferralsRoute =
     path: '/referrals',
     getParentRoute: () => AuthenticatedLawyerRoute,
   } as any)
+const AuthenticatedLawyerClientsRoute = AuthenticatedLawyerClientsRouteImport.update({
+  id: '/clients', path: '/clients', getParentRoute: () => AuthenticatedLawyerRoute,
+} as any)
 const AuthenticatedLawyerResearchRoute =
   AuthenticatedLawyerResearchRouteImport.update({
     id: '/research',
@@ -411,6 +421,7 @@ export interface FileRoutesByFullPath {
   '/founders': typeof FoundersRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
+  '/client-portal': typeof AuthenticatedClientPortalRoute
   '/dashboard/justice-access': typeof AuthenticatedDashboardJusticeAccessRoute
   '/lawyer': typeof AuthenticatedLawyerRouteWithChildren
   '/student': typeof AuthenticatedStudentRouteWithChildren
@@ -446,6 +457,7 @@ export interface FileRoutesByFullPath {
   '/lawyer/profile': typeof AuthenticatedLawyerProfileRoute
   '/lawyer/queries': typeof AuthenticatedLawyerQueriesRoute
   '/lawyer/referrals': typeof AuthenticatedLawyerReferralsRoute
+  '/lawyer/clients': typeof AuthenticatedLawyerClientsRoute
   '/lawyer/research': typeof AuthenticatedLawyerResearchRoute
   '/student/cases': typeof AuthenticatedStudentCasesRoute
   '/student/citations': typeof AuthenticatedStudentCitationsRoute
@@ -483,6 +495,7 @@ export interface FileRoutesByTo {
   '/founders/students': typeof FoundersStudentsRoute
   '/founders': typeof FoundersIndexRoute
   '/dashboard/analyse': typeof AuthenticatedDashboardAnalyseRoute
+  '/client-portal': typeof AuthenticatedClientPortalRoute
   '/dashboard/cases': typeof AuthenticatedDashboardCasesRoute
   '/dashboard/chat': typeof AuthenticatedDashboardChatRouteWithChildren
   '/dashboard/consultations': typeof AuthenticatedDashboardConsultationsRoute
@@ -502,6 +515,7 @@ export interface FileRoutesByTo {
   '/lawyer/profile': typeof AuthenticatedLawyerProfileRoute
   '/lawyer/queries': typeof AuthenticatedLawyerQueriesRoute
   '/lawyer/referrals': typeof AuthenticatedLawyerReferralsRoute
+  '/lawyer/clients': typeof AuthenticatedLawyerClientsRoute
   '/lawyer/research': typeof AuthenticatedLawyerResearchRoute
   '/student/cases': typeof AuthenticatedStudentCasesRoute
   '/student/citations': typeof AuthenticatedStudentCitationsRoute
@@ -532,6 +546,7 @@ export interface FileRoutesById {
   '/founders': typeof FoundersRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
+  '/_authenticated/client-portal': typeof AuthenticatedClientPortalRoute
   '/_authenticated/lawyer': typeof AuthenticatedLawyerRouteWithChildren
   '/_authenticated/student': typeof AuthenticatedStudentRouteWithChildren
   '/founders/admin': typeof FoundersAdminRoute
@@ -565,6 +580,7 @@ export interface FileRoutesById {
   '/_authenticated/lawyer/profile': typeof AuthenticatedLawyerProfileRoute
   '/_authenticated/lawyer/queries': typeof AuthenticatedLawyerQueriesRoute
   '/_authenticated/lawyer/referrals': typeof AuthenticatedLawyerReferralsRoute
+  '/_authenticated/lawyer/clients': typeof AuthenticatedLawyerClientsRoute
   '/_authenticated/lawyer/research': typeof AuthenticatedLawyerResearchRoute
   '/_authenticated/student/cases': typeof AuthenticatedStudentCasesRoute
   '/_authenticated/student/citations': typeof AuthenticatedStudentCitationsRoute
@@ -595,6 +611,7 @@ export interface FileRouteTypes {
     | '/founders'
     | '/privacy-policy'
     | '/dashboard'
+    | '/client-portal'
     | '/lawyer'
     | '/student'
     | '/founders/admin'
@@ -629,6 +646,7 @@ export interface FileRouteTypes {
     | '/lawyer/profile'
     | '/lawyer/queries'
     | '/lawyer/referrals'
+    | '/lawyer/clients'
     | '/lawyer/research'
     | '/student/cases'
     | '/student/citations'
@@ -666,6 +684,7 @@ export interface FileRouteTypes {
     | '/founders/students'
     | '/founders'
     | '/dashboard/analyse'
+    | '/client-portal'
     | '/dashboard/cases'
     | '/dashboard/chat'
     | '/dashboard/consultations'
@@ -686,6 +705,7 @@ export interface FileRouteTypes {
     | '/lawyer/profile'
     | '/lawyer/queries'
     | '/lawyer/referrals'
+    | '/lawyer/clients'
     | '/lawyer/research'
     | '/student/cases'
     | '/student/citations'
@@ -715,6 +735,7 @@ export interface FileRouteTypes {
     | '/founders'
     | '/privacy-policy'
     | '/_authenticated/dashboard'
+    | '/_authenticated/client-portal'
     | '/_authenticated/lawyer'
     | '/_authenticated/student'
     | '/founders/admin'
@@ -749,6 +770,7 @@ export interface FileRouteTypes {
     | '/_authenticated/lawyer/profile'
     | '/_authenticated/lawyer/queries'
     | '/_authenticated/lawyer/referrals'
+    | '/_authenticated/lawyer/clients'
     | '/_authenticated/lawyer/research'
     | '/_authenticated/student/cases'
     | '/_authenticated/student/citations'
@@ -795,6 +817,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/client-portal': {
+      id: '/_authenticated/client-portal'
+      path: '/client-portal'
+      fullPath: '/client-portal'
+      preLoaderRoute: typeof AuthenticatedClientPortalRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/about': {
       id: '/about'
@@ -1072,6 +1101,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLawyerReferralsRouteImport
       parentRoute: typeof AuthenticatedLawyerRoute
     }
+    '/_authenticated/lawyer/clients': {
+      id: '/_authenticated/lawyer/clients'
+      path: '/clients'
+      fullPath: '/lawyer/clients'
+      preLoaderRoute: typeof AuthenticatedLawyerClientsRouteImport
+      parentRoute: typeof AuthenticatedLawyerRoute
+    }
     '/_authenticated/lawyer/research': {
       id: '/_authenticated/lawyer/research'
       path: '/research'
@@ -1254,6 +1290,7 @@ interface AuthenticatedLawyerRouteChildren {
   AuthenticatedLawyerProfileRoute: typeof AuthenticatedLawyerProfileRoute
   AuthenticatedLawyerQueriesRoute: typeof AuthenticatedLawyerQueriesRoute
   AuthenticatedLawyerReferralsRoute: typeof AuthenticatedLawyerReferralsRoute
+  AuthenticatedLawyerClientsRoute: typeof AuthenticatedLawyerClientsRoute
   AuthenticatedLawyerResearchRoute: typeof AuthenticatedLawyerResearchRoute
   AuthenticatedLawyerIndexRoute: typeof AuthenticatedLawyerIndexRoute
 }
@@ -1272,6 +1309,7 @@ const AuthenticatedLawyerRouteChildren: AuthenticatedLawyerRouteChildren = {
   AuthenticatedLawyerProfileRoute: AuthenticatedLawyerProfileRoute,
   AuthenticatedLawyerQueriesRoute: AuthenticatedLawyerQueriesRoute,
   AuthenticatedLawyerReferralsRoute: AuthenticatedLawyerReferralsRoute,
+  AuthenticatedLawyerClientsRoute: AuthenticatedLawyerClientsRoute,
   AuthenticatedLawyerResearchRoute: AuthenticatedLawyerResearchRoute,
   AuthenticatedLawyerIndexRoute: AuthenticatedLawyerIndexRoute,
 }
@@ -1315,12 +1353,14 @@ const AuthenticatedStudentRouteWithChildren =
   AuthenticatedStudentRoute._addFileChildren(AuthenticatedStudentRouteChildren)
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedClientPortalRoute: typeof AuthenticatedClientPortalRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRouteWithChildren
   AuthenticatedLawyerRoute: typeof AuthenticatedLawyerRouteWithChildren
   AuthenticatedStudentRoute: typeof AuthenticatedStudentRouteWithChildren
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedClientPortalRoute: AuthenticatedClientPortalRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRouteWithChildren,
   AuthenticatedLawyerRoute: AuthenticatedLawyerRouteWithChildren,
   AuthenticatedStudentRoute: AuthenticatedStudentRouteWithChildren,

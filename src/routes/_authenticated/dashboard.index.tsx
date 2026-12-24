@@ -82,6 +82,13 @@ const cards = [
     cta: "Explore Justice Access",
     to: "/dashboard/justice-access",
   },
+  {
+    title: "Client Portal",
+    badge: "For represented clients",
+    body: "If an advocate has invited you, securely view cases, shared documents, messages and appointment details.",
+    cta: "Open Client Portal",
+    to: "/client-portal",
+  },
 ] as const;
 
 interface ActivityItem {

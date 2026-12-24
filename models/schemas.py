@@ -726,3 +726,59 @@ class CaseIntelligenceNoteCreate(BaseModel):
 
 class CaseIntelligenceAnalyzeRequest(BaseModel):
     document_ids: list[str] = Field(default_factory=list, max_length=10)
+
+
+class ClientPortalInviteCreate(BaseModel):
+    client_email: str = Field(..., min_length=5, max_length=255)
+    client_name: str = Field(..., min_length=1, max_length=180)
+    case_cnr: str = Field(..., min_length=8, max_length=20)
+
+
+class ClientPortalInviteAccept(BaseModel):
+    token: str = Field(..., min_length=32, max_length=128)
+
+
+class ClientPortalUpdateCreate(BaseModel):
+    case_cnr: str = Field(..., min_length=8, max_length=20)
+    body: str = Field(..., min_length=1, max_length=5000)
+
+
+class ClientPortalMessageCreate(BaseModel):
+    engagement_id: str = Field(..., min_length=36, max_length=36)
+    body: str = Field(..., min_length=1, max_length=5000)
+    case_cnr: Optional[str] = Field(default=None, max_length=20)
+
+
+class ClientPortalReadRequest(BaseModel):
+    engagement_id: str = Field(..., min_length=36, max_length=36)
+
+
+class ClientPortalDocumentDecision(BaseModel):
+    status: Literal["accepted", "requires_resubmission"]
+    note: str = Field(default="", max_length=2000)
+
+
+class ClientPortalDocumentRequest(BaseModel):
+    case_cnr: str = Field(..., min_length=8, max_length=20)
+    title: str = Field(..., min_length=1, max_length=180)
+    note: str = Field(default="", max_length=2000)
+
+
+class ClientPortalDocumentShare(BaseModel):
+    case_cnr: str = Field(..., min_length=8, max_length=20)
+    source_document_id: str = Field(..., min_length=36, max_length=36)
+
+
+class ClientPortalAppointmentCreate(BaseModel):
+    engagement_id: str = Field(..., min_length=36, max_length=36)
+    scheduled_at: Optional[datetime] = None
+    mode: Literal["Online", "Phone", "In person"] = "Online"
+    note: str = Field(default="", max_length=2000)
+    case_cnr: Optional[str] = Field(default=None, max_length=20)
+
+
+class ClientPortalAppointmentUpdate(BaseModel):
+    status: Literal["confirmed", "declined", "reschedule_requested", "cancelled"]
+    scheduled_at: Optional[datetime] = None
+    mode: Optional[Literal["Online", "Phone", "In person"]] = None
+    note: Optional[str] = Field(default=None, max_length=2000)

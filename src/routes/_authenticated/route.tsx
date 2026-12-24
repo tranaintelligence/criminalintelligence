@@ -39,18 +39,20 @@ export const Route = createFileRoute("/_authenticated")({
       if (data?.user) {
         void syncUserStatutoryAcknowledgement({
           id: data.user.id,
-          email: data.user.email,
-          name: (data.user.user_metadata?.full_name as string) || data.user.email?.split("@")[0] || "User",
+          email: data.user.email || null,
+          name: (data.user.user_metadata?.["full_name"] as string) || data.user.email?.split("@")[0] || "User",
         });
         return { user: data.user };
       }
 
-      throw redirect({ to: "/auth", search: { redirect: location.pathname } });
+      const redirectTo = `${location.pathname}${(location as { searchStr?: string }).searchStr || ""}`;
+      throw redirect({ to: "/auth", search: { redirect: redirectTo } });
     } catch (err) {
       if (err && typeof err === "object" && ("to" in err || "href" in err || "status" in err || "statusCode" in err)) {
         throw err;
       }
-      throw redirect({ to: "/auth", search: { redirect: location.pathname } });
+      const redirectTo = `${location.pathname}${(location as { searchStr?: string }).searchStr || ""}`;
+      throw redirect({ to: "/auth", search: { redirect: redirectTo } });
     }
   },
   component: () => <Outlet />,
