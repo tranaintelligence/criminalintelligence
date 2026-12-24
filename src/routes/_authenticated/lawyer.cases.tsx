@@ -7,6 +7,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useLawyerAuth } from "./lawyer";
+import { useTranaCredential } from "@/lib/trana-auth";
+import { createChamberTask, getChamberTasks, updateChamberTask, type ChamberTask } from "@/lib/lawyer-workspace";
 import { API_URL } from "@/lib/trana-backend";
 import { 
   validateCnr, 
@@ -32,12 +34,39 @@ export const Route = createFileRoute("/_authenticated/lawyer/cases")({
 function LawyerCaseTrackerPage() {
   const { user } = Route.useRouteContext();
   const { data: lawyer } = useLawyerAuth();
+  const { credential } = useTranaCredential();
   
   const [cnrInput, setCnrInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [activeCase, setActiveCase] = useState<ECourtCaseRecord | null>(null);
   const [trackedCases, setTrackedCases] = useState<ECourtCaseRecord[]>([]);
+  const [caseTasks, setCaseTasks] = useState<ChamberTask[]>([]);
+  const [taskTitle, setTaskTitle] = useState("");
+  const [taskBusy, setTaskBusy] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    if (credential && activeCase && user?.email) {
+      getChamberTasks(credential, { case_cnr: activeCase.cnr, case_owner_email: user.email })
+        .then((rows) => { if (active) setCaseTasks(rows); })
+        .catch(() => { if (active) setCaseTasks([]); });
+    } else setCaseTasks([]);
+    return () => { active = false; };
+  }, [credential, activeCase?.cnr, user?.email]);
+
+  async function addCaseTask(event: React.FormEvent) {
+    event.preventDefault();
+    if (!credential || !activeCase || !user?.email || !taskTitle.trim()) return;
+    setTaskBusy(true);
+    try {
+      await createChamberTask(credential, { title: taskTitle.trim(), description: "", case_owner_email: user.email, case_cnr: activeCase.cnr, assignee_email: user.email, category: "Hearing Preparation", priority: "Normal", due_at: null });
+      setTaskTitle("");
+      setCaseTasks(await getChamberTasks(credential, { case_cnr: activeCase.cnr, case_owner_email: user.email }));
+      toast.success("Case preparation task added.");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Could not add a case task."); }
+    finally { setTaskBusy(false); }
+  }
 
   // Chamber alert inputs
   const [smsPhone, setSmsPhone] = useState(lawyer?.phone || "");
@@ -53,7 +82,7 @@ function LawyerCaseTrackerPage() {
       const local = getSavedCases("lawyer", user.id);
       if (local.length > 0 && isMounted) {
         setTrackedCases(local);
-        setActiveCase(local[0]);
+        setActiveCase(local[0] ?? null);
       }
 
       // 2. Fetch from backend API /api/cases/tracked
@@ -67,7 +96,7 @@ function LawyerCaseTrackerPage() {
             const serverCases: ECourtCaseRecord[] = await res.json();
             if (Array.isArray(serverCases) && serverCases.length > 0 && isMounted) {
               setTrackedCases(serverCases);
-              setActiveCase(serverCases[0]);
+              setActiveCase(serverCases[0] ?? null);
               return;
             }
           }
@@ -500,6 +529,15 @@ function LawyerCaseTrackerPage() {
               </div>
             )}
           </div>
+
+          <section className="space-y-4 rounded-lg border border-violet-300/20 bg-[#17151d]/90 p-5 shadow-xl md:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div><h3 className="font-display text-xl text-white">Case tasks & deadlines</h3><p className="mt-1 text-xs text-neutral-400">Assignments linked to this tracked matter. Hearing dates remain managed above.</p></div>
+              <Link to="/lawyer/tasks" className="text-xs text-violet-200 hover:underline">Open all tasks →</Link>
+            </div>
+            <form onSubmit={addCaseTask} className="flex flex-col gap-2 sm:flex-row"><input value={taskTitle} onChange={(event) => setTaskTitle(event.target.value)} maxLength={200} required placeholder="Add a case preparation task" className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white outline-none focus:border-violet-300/60"/><button disabled={taskBusy} className="rounded-lg bg-violet-300 px-4 py-2.5 text-xs font-semibold text-black disabled:opacity-50">{taskBusy ? "Saving…" : "Add task"}</button></form>
+            <div className="space-y-2">{caseTasks.map((task) => <div key={task.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/5 bg-black/20 p-3"><div><p className="text-sm text-neutral-100">{task.title}</p><p className="mt-1 text-[11px] text-neutral-500">{task.category} · {task.priority}{task.due_at ? ` · Due ${new Date(task.due_at).toLocaleString()}` : " · No due date"}</p></div><select aria-label={`Task status for ${task.title}`} value={task.status} onChange={async (event) => { if (!credential) return; try { const updated = await updateChamberTask(credential, task.id, { status: event.target.value as ChamberTask["status"] }); setCaseTasks((rows) => rows.map((row) => row.id === updated.id ? updated : row)); } catch (error) { toast.error(error instanceof Error ? error.message : "Task status could not be updated."); } }} className="rounded-lg border border-white/10 bg-[#101116] px-2 py-1.5 text-xs text-white">{["Pending", "In Progress", "Under Review", "Completed"].map((status) => <option key={status}>{status}</option>)}</select></div>)}{caseTasks.length === 0 && <p className="text-xs text-neutral-500">No shared chamber tasks are linked to this case.</p>}</div>
+          </section>
 
           {/* AUTOMATED HEARING REMINDERS (SMS & EMAIL) CARD */}
           <div className="bg-[#1A1A1A] border border-emerald-500/40 p-6 md:p-8 space-y-6 shadow-xl rounded-lg">

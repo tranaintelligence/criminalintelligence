@@ -6,7 +6,7 @@ import {
   Briefcase, ShieldCheck, ArrowRight, Clock, FolderOpen,
   LogOut, ExternalLink, Sparkles, BookOpen, AlertCircle, Calendar, MessageSquare,
   Award, Building2, MapPin, Phone, Mail, CheckCircle2, GraduationCap,
-  RefreshCw, Lock
+  RefreshCw, Lock, ClipboardList, ScanSearch
 } from "lucide-react";
 import { useUserRole } from "@/lib/user-role";
 import { supabase } from "@/integrations/supabase/client";
@@ -67,6 +67,9 @@ export type LawyerProfile = {
 const navItems = [
   { to: "/lawyer", label: "Overview", icon: Scale, exact: true },
   { to: "/lawyer/cases", label: "Case Tracker", icon: Calendar },
+  { to: "/lawyer/chamber", label: "Chamber Management", icon: Building2 },
+  { to: "/lawyer/tasks", label: "Tasks & Assignments", icon: ClipboardList },
+  { to: "/lawyer/intelligence", label: "Case Intelligence", icon: ScanSearch },
   { to: "/lawyer/referrals", label: "Client Referrals", icon: Briefcase },
   { to: "/lawyer/inbox", label: "Inbox", icon: MessageSquare },
   { to: "/lawyer/queries", label: "Citizen Queries", icon: Users },

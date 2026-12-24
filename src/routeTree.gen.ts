@@ -41,6 +41,12 @@ import { Route as AuthenticatedDashboardResearchRouteImport } from './routes/_au
 import { Route as AuthenticatedDashboardJusticeAccessRouteImport } from './routes/_authenticated/dashboard.justice-access'
 import { Route as AuthenticatedLawyerIndexRouteImport } from './routes/_authenticated/lawyer.index'
 import { Route as AuthenticatedLawyerCasesRouteImport } from './routes/_authenticated/lawyer.cases'
+
+import { Route as AuthenticatedLawyerChamberRouteImport } from './routes/_authenticated/lawyer.chamber'
+
+import { Route as AuthenticatedLawyerTasksRouteImport } from './routes/_authenticated/lawyer.tasks'
+
+import { Route as AuthenticatedLawyerIntelligenceRouteImport } from './routes/_authenticated/lawyer.intelligence'
 import { Route as AuthenticatedLawyerCitationsRouteImport } from './routes/_authenticated/lawyer.citations'
 import { Route as AuthenticatedLawyerDocumentsRouteImport } from './routes/_authenticated/lawyer.documents'
 import { Route as AuthenticatedLawyerDrafterRouteImport } from './routes/_authenticated/lawyer.drafter'
@@ -238,6 +244,10 @@ const AuthenticatedLawyerCasesRoute =
     path: '/cases',
     getParentRoute: () => AuthenticatedLawyerRoute,
   } as any)
+const AuthenticatedLawyerChamberRoute = AuthenticatedLawyerChamberRouteImport.update({ id: '/chamber', path: '/chamber', getParentRoute: () => AuthenticatedLawyerRoute } as any)
+const AuthenticatedLawyerTasksRoute = AuthenticatedLawyerTasksRouteImport.update({ id: '/tasks', path: '/tasks', getParentRoute: () => AuthenticatedLawyerRoute } as any)
+const AuthenticatedLawyerIntelligenceRoute = AuthenticatedLawyerIntelligenceRouteImport.update({ id: '/intelligence', path: '/intelligence', getParentRoute: () => AuthenticatedLawyerRoute } as any)
+
 const AuthenticatedLawyerCitationsRoute =
   AuthenticatedLawyerCitationsRouteImport.update({
     id: '/citations',
@@ -424,6 +434,9 @@ export interface FileRoutesByFullPath {
   '/dashboard/research': typeof AuthenticatedDashboardResearchRoute
   '/dashboard/justice-access': typeof AuthenticatedDashboardJusticeAccessRoute
   '/lawyer/cases': typeof AuthenticatedLawyerCasesRoute
+  '/lawyer/chamber': typeof AuthenticatedLawyerChamberRoute
+  '/lawyer/tasks': typeof AuthenticatedLawyerTasksRoute
+  '/lawyer/intelligence': typeof AuthenticatedLawyerIntelligenceRoute
   '/lawyer/citations': typeof AuthenticatedLawyerCitationsRoute
   '/lawyer/documents': typeof AuthenticatedLawyerDocumentsRoute
   '/lawyer/drafter': typeof AuthenticatedLawyerDrafterRoute
@@ -477,6 +490,9 @@ export interface FileRoutesByTo {
   '/dashboard/lawyers': typeof AuthenticatedDashboardLawyersRoute
   '/dashboard/research': typeof AuthenticatedDashboardResearchRoute
   '/lawyer/cases': typeof AuthenticatedLawyerCasesRoute
+  '/lawyer/chamber': typeof AuthenticatedLawyerChamberRoute
+  '/lawyer/tasks': typeof AuthenticatedLawyerTasksRoute
+  '/lawyer/intelligence': typeof AuthenticatedLawyerIntelligenceRoute
   '/lawyer/citations': typeof AuthenticatedLawyerCitationsRoute
   '/lawyer/documents': typeof AuthenticatedLawyerDocumentsRoute
   '/lawyer/drafter': typeof AuthenticatedLawyerDrafterRoute
@@ -537,6 +553,9 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/lawyers': typeof AuthenticatedDashboardLawyersRoute
   '/_authenticated/dashboard/research': typeof AuthenticatedDashboardResearchRoute
   '/_authenticated/lawyer/cases': typeof AuthenticatedLawyerCasesRoute
+  '/_authenticated/lawyer/chamber': typeof AuthenticatedLawyerChamberRoute
+  '/_authenticated/lawyer/tasks': typeof AuthenticatedLawyerTasksRoute
+  '/_authenticated/lawyer/intelligence': typeof AuthenticatedLawyerIntelligenceRoute
   '/_authenticated/lawyer/citations': typeof AuthenticatedLawyerCitationsRoute
   '/_authenticated/lawyer/documents': typeof AuthenticatedLawyerDocumentsRoute
   '/_authenticated/lawyer/drafter': typeof AuthenticatedLawyerDrafterRoute
@@ -598,6 +617,9 @@ export interface FileRouteTypes {
     | '/dashboard/research'
     | '/dashboard/justice-access'
     | '/lawyer/cases'
+    | '/lawyer/chamber'
+    | '/lawyer/tasks'
+    | '/lawyer/intelligence'
     | '/lawyer/citations'
     | '/lawyer/documents'
     | '/lawyer/drafter'
@@ -652,6 +674,9 @@ export interface FileRouteTypes {
     | '/dashboard/research'
     | '/dashboard/justice-access'
     | '/lawyer/cases'
+    | '/lawyer/chamber'
+    | '/lawyer/tasks'
+    | '/lawyer/intelligence'
     | '/lawyer/citations'
     | '/lawyer/documents'
     | '/lawyer/drafter'
@@ -712,6 +737,9 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/research'
     | '/_authenticated/dashboard/justice-access'
     | '/_authenticated/lawyer/cases'
+    | '/_authenticated/lawyer/chamber'
+    | '/_authenticated/lawyer/tasks'
+    | '/_authenticated/lawyer/intelligence'
     | '/_authenticated/lawyer/citations'
     | '/_authenticated/lawyer/documents'
     | '/_authenticated/lawyer/drafter'
@@ -978,6 +1006,9 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLawyerCasesRouteImport
       parentRoute: typeof AuthenticatedLawyerRoute
     }
+    '/_authenticated/lawyer/chamber': { id: '/_authenticated/lawyer/chamber', path: '/chamber', fullPath: '/lawyer/chamber', preLoaderRoute: typeof AuthenticatedLawyerChamberRouteImport, parentRoute: typeof AuthenticatedLawyerRoute }
+    '/_authenticated/lawyer/tasks': { id: '/_authenticated/lawyer/tasks', path: '/tasks', fullPath: '/lawyer/tasks', preLoaderRoute: typeof AuthenticatedLawyerTasksRouteImport, parentRoute: typeof AuthenticatedLawyerRoute }
+    '/_authenticated/lawyer/intelligence': { id: '/_authenticated/lawyer/intelligence', path: '/intelligence', fullPath: '/lawyer/intelligence', preLoaderRoute: typeof AuthenticatedLawyerIntelligenceRouteImport, parentRoute: typeof AuthenticatedLawyerRoute }
     '/_authenticated/lawyer/citations': {
       id: '/_authenticated/lawyer/citations'
       path: '/citations'
@@ -1211,6 +1242,9 @@ const AuthenticatedDashboardRouteWithChildren =
 
 interface AuthenticatedLawyerRouteChildren {
   AuthenticatedLawyerCasesRoute: typeof AuthenticatedLawyerCasesRoute
+  AuthenticatedLawyerChamberRoute: typeof AuthenticatedLawyerChamberRoute
+  AuthenticatedLawyerTasksRoute: typeof AuthenticatedLawyerTasksRoute
+  AuthenticatedLawyerIntelligenceRoute: typeof AuthenticatedLawyerIntelligenceRoute
   AuthenticatedLawyerCitationsRoute: typeof AuthenticatedLawyerCitationsRoute
   AuthenticatedLawyerDocumentsRoute: typeof AuthenticatedLawyerDocumentsRoute
   AuthenticatedLawyerDrafterRoute: typeof AuthenticatedLawyerDrafterRoute
@@ -1226,6 +1260,9 @@ interface AuthenticatedLawyerRouteChildren {
 
 const AuthenticatedLawyerRouteChildren: AuthenticatedLawyerRouteChildren = {
   AuthenticatedLawyerCasesRoute: AuthenticatedLawyerCasesRoute,
+  AuthenticatedLawyerChamberRoute: AuthenticatedLawyerChamberRoute,
+  AuthenticatedLawyerTasksRoute: AuthenticatedLawyerTasksRoute,
+  AuthenticatedLawyerIntelligenceRoute: AuthenticatedLawyerIntelligenceRoute,
   AuthenticatedLawyerCitationsRoute: AuthenticatedLawyerCitationsRoute,
   AuthenticatedLawyerDocumentsRoute: AuthenticatedLawyerDocumentsRoute,
   AuthenticatedLawyerDrafterRoute: AuthenticatedLawyerDrafterRoute,

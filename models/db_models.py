@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, LargeBinary
+from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, Float, ForeignKey, ForeignKeyConstraint, Index, Integer, String, Text, UniqueConstraint, LargeBinary
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from datetime import datetime
 import uuid
@@ -265,6 +265,212 @@ class TrackedCase(Base):
     __table_args__ = (
         UniqueConstraint("user_email", "cnr", name="uq_user_cnr"),
         Index("ix_tracked_cases_user_cnr", "user_email", "cnr"),
+    )
+
+
+class AdvocateChamber(Base):
+    """Private chamber owned by one authenticated advocate account."""
+
+    __tablename__ = "advocate_chambers"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    owner_email = Column(String(255), nullable=False, unique=True, index=True)
+    name = Column(String(180), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class ChamberMember(Base):
+    """A role-bearing member or pending invite within a private chamber."""
+
+    __tablename__ = "chamber_members"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    chamber_id = Column(String(36), ForeignKey("advocate_chambers.id", ondelete="CASCADE"), nullable=False, index=True)
+    email = Column(String(255), nullable=False, index=True)
+    full_name = Column(String(180), nullable=False)
+    designation = Column(String(120), nullable=False, default="Associate Advocate")
+    role = Column(String(40), nullable=False, default="Associate Advocate")
+    status = Column(String(20), nullable=False, default="invited", index=True)
+    invited_by_email = Column(String(255), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    __table_args__ = (
+        UniqueConstraint("chamber_id", "email", name="uq_chamber_member_email"),
+        CheckConstraint("role IN ('Senior Advocate','Associate Advocate','Junior Advocate','Intern','Administrative Staff')", name="ck_chamber_member_role"),
+        CheckConstraint("status IN ('invited','active','inactive')", name="ck_chamber_member_status"),
+    )
+
+
+class ChamberInvite(Base):
+    """Hashed, expiring invitation token; raw token is only returned once."""
+
+    __tablename__ = "chamber_invites"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    chamber_id = Column(String(36), ForeignKey("advocate_chambers.id", ondelete="CASCADE"), nullable=False, index=True)
+    email = Column(String(255), nullable=False, index=True)
+    role = Column(String(40), nullable=False)
+    token_hash = Column(String(64), nullable=False, unique=True, index=True)
+    expires_at = Column(DateTime, nullable=False)
+    accepted_at = Column(DateTime, nullable=True)
+    revoked_at = Column(DateTime, nullable=True)
+    created_by_email = Column(String(255), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class ChamberCaseAllocation(Base):
+    """Allocation points to the existing Case Tracker owner/CNR composite key."""
+
+    __tablename__ = "chamber_case_allocations"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    chamber_id = Column(String(36), ForeignKey("advocate_chambers.id", ondelete="CASCADE"), nullable=False, index=True)
+    case_owner_email = Column(String(255), nullable=False)
+    case_cnr = Column(String(20), nullable=False)
+    assignee_email = Column(String(255), nullable=False, index=True)
+    assigned_by_email = Column(String(255), nullable=False)
+    progress = Column(String(20), nullable=False, default="allocated")
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    __table_args__ = (
+        ForeignKeyConstraint(["case_owner_email", "case_cnr"], ["tracked_cases.user_email", "tracked_cases.cnr"], ondelete="CASCADE", name="fk_chamber_allocation_tracked_case"),
+        UniqueConstraint("chamber_id", "case_owner_email", "case_cnr", "assignee_email", name="uq_chamber_case_assignee"),
+        CheckConstraint("progress IN ('allocated','in_progress','under_review','completed')", name="ck_chamber_case_progress"),
+    )
+
+
+class ChamberTask(Base):
+    """Persistent chamber task, optionally linked to an existing tracked matter."""
+
+    __tablename__ = "chamber_tasks"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    chamber_id = Column(String(36), ForeignKey("advocate_chambers.id", ondelete="CASCADE"), nullable=False, index=True)
+    case_owner_email = Column(String(255), nullable=True)
+    case_cnr = Column(String(20), nullable=True)
+    title = Column(String(1200), nullable=False)
+    description = Column(Text, nullable=False, default="")
+    category = Column(String(40), nullable=False, default="Other")
+    assignee_email = Column(String(255), nullable=False, index=True)
+    priority = Column(String(20), nullable=False, default="Normal")
+    status = Column(String(20), nullable=False, default="Pending", index=True)
+    due_at = Column(DateTime, nullable=True, index=True)
+    created_by_email = Column(String(255), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    __table_args__ = (
+        ForeignKeyConstraint(["case_owner_email", "case_cnr"], ["tracked_cases.user_email", "tracked_cases.cnr"], ondelete="SET NULL", name="fk_chamber_task_tracked_case"),
+        CheckConstraint("category IN ('Legal Research','Document Drafting','Court Filing','Hearing Preparation','Client Follow-up','Evidence Review','Administrative Work','Other')", name="ck_chamber_task_category"),
+        CheckConstraint("priority IN ('Low','Normal','High','Urgent')", name="ck_chamber_task_priority"),
+        CheckConstraint("status IN ('Pending','In Progress','Under Review','Completed')", name="ck_chamber_task_status"),
+        Index("ix_chamber_tasks_case", "chamber_id", "case_owner_email", "case_cnr"),
+    )
+
+
+class CaseIntelligenceDocument(Base):
+    """Private file and extracted text for a case intelligence workspace."""
+
+    __tablename__ = "case_intelligence_documents"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    chamber_id = Column(String(36), ForeignKey("advocate_chambers.id", ondelete="CASCADE"), nullable=False, index=True)
+    case_owner_email = Column(String(255), nullable=False)
+    case_cnr = Column(String(20), nullable=False)
+    logical_key = Column(String(36), nullable=False, default=lambda: str(uuid.uuid4()), index=True)
+    version = Column(Integer, nullable=False, default=1)
+    category = Column(String(40), nullable=False, default="Other")
+    filename = Column(String(1200), nullable=False)
+    content_type = Column(String(100), nullable=False)
+    size = Column(Integer, nullable=False)
+    sha256 = Column(String(64), nullable=False)
+    content = Column(LargeBinary, nullable=False)
+    extracted_text = Column(Text, nullable=False, default="")
+    uploaded_by_email = Column(String(255), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+    __table_args__ = (
+        ForeignKeyConstraint(["case_owner_email", "case_cnr"], ["tracked_cases.user_email", "tracked_cases.cnr"], ondelete="CASCADE", name="fk_intelligence_document_tracked_case"),
+        CheckConstraint("category IN ('FIR','Complaint','Chargesheet','Court Order','Judgment','Witness Statement','Application','Affidavit','Evidence','Other')", name="ck_case_document_category"),
+        UniqueConstraint("logical_key", "version", name="uq_case_document_version"),
+        Index("ix_case_intelligence_documents_case", "chamber_id", "case_owner_email", "case_cnr"),
+    )
+
+
+class ChamberDocumentReview(Base):
+    """Append-only review history for a specific uploaded document version."""
+
+    __tablename__ = "chamber_document_reviews"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    document_id = Column(String(36), ForeignKey("case_intelligence_documents.id", ondelete="CASCADE"), nullable=False, index=True)
+    reviewer_email = Column(String(255), nullable=False)
+    assigned_to_email = Column(String(255), nullable=True, index=True)
+    status = Column(String(24), nullable=False, default="pending")
+    comments = Column(Text, nullable=False, default="")
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+    __table_args__ = (CheckConstraint("status IN ('pending','approved','requires_changes')", name="ck_document_review_status"),)
+
+
+class ChamberActivity(Base):
+    """Minimal audit trail without copying document contents into the log."""
+
+    __tablename__ = "chamber_activity"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    chamber_id = Column(String(36), ForeignKey("advocate_chambers.id", ondelete="CASCADE"), nullable=False, index=True)
+    actor_email = Column(String(255), nullable=False, index=True)
+    event_type = Column(String(40), nullable=False, index=True)
+    target_id = Column(String(64), nullable=True)
+    summary = Column(String(500), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow, index=True)
+
+
+class CaseIntelligenceReport(Base):
+    """Persisted structured analysis, source document IDs, and verified-source metadata."""
+
+    __tablename__ = "case_intelligence_reports"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    chamber_id = Column(String(36), ForeignKey("advocate_chambers.id", ondelete="CASCADE"), nullable=False, index=True)
+    case_owner_email = Column(String(255), nullable=False)
+    case_cnr = Column(String(20), nullable=False)
+    report_kind = Column(String(32), nullable=False, default="case_analysis")
+    source_document_ids = Column(Text, nullable=False, default="[]")
+    analysis_json = Column(Text, nullable=False)
+    created_by_email = Column(String(255), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+    __table_args__ = (
+        ForeignKeyConstraint(["case_owner_email", "case_cnr"], ["tracked_cases.user_email", "tracked_cases.cnr"], ondelete="CASCADE", name="fk_intelligence_report_tracked_case"),
+        Index("ix_case_intelligence_reports_case", "chamber_id", "case_owner_email", "case_cnr", "created_at"),
+    )
+
+
+class CaseIntelligenceNote(Base):
+    """Advocate-authored evidence, issue, argument, and private observation entries."""
+
+    __tablename__ = "case_intelligence_notes"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    chamber_id = Column(String(36), ForeignKey("advocate_chambers.id", ondelete="CASCADE"), nullable=False, index=True)
+    case_owner_email = Column(String(255), nullable=False)
+    case_cnr = Column(String(20), nullable=False)
+    document_id = Column(String(36), ForeignKey("case_intelligence_documents.id", ondelete="SET NULL"), nullable=True)
+    note_type = Column(String(24), nullable=False, default="observation")
+    title = Column(String(1200), nullable=False)
+    content = Column(Text, nullable=False)
+    created_by_email = Column(String(255), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    __table_args__ = (
+        ForeignKeyConstraint(["case_owner_email", "case_cnr"], ["tracked_cases.user_email", "tracked_cases.cnr"], ondelete="CASCADE", name="fk_case_intelligence_note_tracked_case"),
+        CheckConstraint("note_type IN ('fact','evidence','issue','argument','research','observation','missing_information')", name="ck_case_intelligence_note_type"),
     )
 
 

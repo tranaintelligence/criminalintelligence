@@ -1,3 +1,23 @@
+# [2026-12-24] - Expanded the Advocate Workspace
+
+### Changes
+- Added native Lawyer Workspace pages for Chamber Management, Tasks & Assignments, and Case Intelligence, with responsive layouts and links to the existing Case Tracker, Citation Finder, Case Research, Legal Library, Legal Drafts, and My Documents.
+- Added persistent backend records for chamber membership and invites, case allocations, task workflow, uploaded case documents and versions, review history, case analysis reports, advocate notes, and a minimal chamber activity trail. The Case Tracker remains the source of case records and hearing dates.
+- Added senior-advocate controls for team invitations, member access, allocations, task assignment, document-review assignment, and source deletion. Invite URLs are copyable, expire, and are tied to the invitee's authenticated email; email delivery is not configured.
+- Added task status, category, priority, due-date, case, assignee, search, and status filters. Added a Case Tracker task panel for the currently selected matter; it does not create a separate hearing calendar.
+- Added case document upload for PDF, DOCX, and UTF-8 text (10 MB maximum), version tracking and revision upload, authenticated downloads, document review, extracted-date chronology, structured AI case analysis, issue/evidence/argument notes linked to source documents, and a downloadable hearing-preparation text sheet.
+- Encrypts uploaded bytes, extracted text, task titles/descriptions, case notes, review comments, document names, and analysis reports before database storage using `API_KEY_ENCRYPTION_KEY`. Upload and selected-document AI processing each require explicit user confirmation. Private case APIs require authenticated, active chamber membership and enforce allocation-based access; Supabase RLS is enabled for the new backend-owned tables.
+- Added Case Tracker-linked tasks and three lawyer sidebar destinations. Existing client referrals, inbox, case tracking, and research tools remain in place.
+
+### Verification
+- Python syntax compilation passed for `main.py`, `models/db_models.py`, and `models/schemas.py`.
+- TypeScript checking reported no errors in the new chamber, tasks, intelligence, API helper, route-tree, or modified sidebar files. The repository-wide check still reports existing errors elsewhere.
+- `git diff --check` passed. The production Vite build remains blocked before app compilation by the local `@babel/core` dependency export failure; an attempted forced frozen-lockfile reinstall did not complete in this environment. Browser/device and live backend integration checks could not run here.
+
+### Considerations
+- Render must have a valid `API_KEY_ENCRYPTION_KEY`; private uploads and writes return a clear 503 until a valid key is configured. Keep this key stable for decrypting existing case records. On backend startup, SQLAlchemy creates the new tables and the existing startup routine applies RLS and revokes direct Supabase client access.
+- This workspace does not send invitations by email, connect directly to government court systems, or run OCR on image-only scans. Uploads and analysis are limited to authenticated chamber workflows; AI analysis and extracted dates require advocate verification.
+- The document owner can delete a source file and extracted text; a minimal activity entry is retained. Chamber activity is not a legal case record and does not replace the original source documents.
 # [2026-12-24] - Simplified Student Draft Review Reminder
 
 ### Changes

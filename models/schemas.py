@@ -650,3 +650,79 @@ class PeerConnectionResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+ChamberRole = Literal["Senior Advocate", "Associate Advocate", "Junior Advocate", "Intern", "Administrative Staff"]
+ChamberTaskCategory = Literal[
+    "Legal Research", "Document Drafting", "Court Filing", "Hearing Preparation",
+    "Client Follow-up", "Evidence Review", "Administrative Work", "Other",
+]
+ChamberTaskPriority = Literal["Low", "Normal", "High", "Urgent"]
+ChamberTaskStatus = Literal["Pending", "In Progress", "Under Review", "Completed"]
+
+
+class ChamberInviteCreate(BaseModel):
+    email: str = Field(..., min_length=5, max_length=255)
+    full_name: str = Field(..., min_length=1, max_length=180)
+    designation: str = Field(default="Associate Advocate", min_length=1, max_length=120)
+    role: ChamberRole = "Associate Advocate"
+
+
+class ChamberMemberUpdate(BaseModel):
+    role: Optional[ChamberRole] = None
+    designation: Optional[str] = Field(default=None, min_length=1, max_length=120)
+    status: Optional[Literal["active", "inactive"]] = None
+
+
+class ChamberInviteAccept(BaseModel):
+    token: str = Field(..., min_length=32, max_length=128)
+
+
+class ChamberCaseAllocationCreate(BaseModel):
+    case_owner_email: str = Field(..., min_length=5, max_length=255)
+    case_cnr: str = Field(..., min_length=8, max_length=20)
+    assignee_email: str = Field(..., min_length=5, max_length=255)
+
+
+class ChamberTaskCreate(BaseModel):
+    title: str = Field(..., min_length=1, max_length=200)
+    description: str = Field(default="", max_length=5000)
+    case_owner_email: Optional[str] = Field(default=None, max_length=255)
+    case_cnr: Optional[str] = Field(default=None, max_length=20)
+    assignee_email: str = Field(..., min_length=5, max_length=255)
+    due_at: Optional[datetime] = None
+    category: ChamberTaskCategory = "Other"
+    priority: ChamberTaskPriority = "Normal"
+
+    @model_validator(mode="after")
+    def require_case_pair(self) -> "ChamberTaskCreate":
+        if bool(self.case_owner_email) != bool(self.case_cnr):
+            raise ValueError("A linked matter requires both case owner email and CNR.")
+        return self
+
+
+class ChamberTaskUpdate(BaseModel):
+    title: Optional[str] = Field(default=None, min_length=1, max_length=200)
+    description: Optional[str] = Field(default=None, max_length=5000)
+    assignee_email: Optional[str] = Field(default=None, min_length=5, max_length=255)
+    due_at: Optional[datetime] = None
+    category: Optional[ChamberTaskCategory] = None
+    priority: Optional[ChamberTaskPriority] = None
+    status: Optional[ChamberTaskStatus] = None
+
+
+class ChamberDocumentReviewCreate(BaseModel):
+    status: Literal["pending", "approved", "requires_changes"]
+    comments: str = Field(default="", max_length=5000)
+    assigned_to_email: Optional[str] = Field(default=None, min_length=5, max_length=255)
+
+
+class CaseIntelligenceNoteCreate(BaseModel):
+    note_type: Literal["fact", "evidence", "issue", "argument", "research", "observation", "missing_information"]
+    title: str = Field(..., min_length=1, max_length=200)
+    content: str = Field(..., min_length=1, max_length=12000)
+    document_id: Optional[str] = Field(default=None, max_length=36)
+
+
+class CaseIntelligenceAnalyzeRequest(BaseModel):
+    document_ids: list[str] = Field(default_factory=list, max_length=10)

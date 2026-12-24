@@ -37,7 +37,7 @@ import time
 import urllib.parse
 import urllib.request
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from contextlib import asynccontextmanager
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -361,8 +361,18 @@ def _migrate_db_schema():
             # to prevent unauthorized access via Supabase PostgREST API (resolves rls_disabled_in_public
             # and sensitive_columns_exposed security advisor alerts).
             backend_tables = [
+                "advocate_chambers",
                 "allowed_ips",
                 "auth_sessions",
+                "case_intelligence_documents",
+                "case_intelligence_notes",
+                "case_intelligence_reports",
+                "chamber_activity",
+                "chamber_case_allocations",
+                "chamber_document_reviews",
+                "chamber_invites",
+                "chamber_members",
+                "chamber_tasks",
                 "chat_attachments",
                 "chat_messages",
                 "chat_sessions",
@@ -3603,6 +3613,730 @@ async def schedule_reminder(
         "cnr": clean_cnr,
         "logs": logs,
     }
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Advocate Chamber, Tasks & Case Intelligence
+# ═══════════════════════════════════════════════════════════════════════════
+
+CHAMBER_ROLES = {"Senior Advocate", "Associate Advocate", "Junior Advocate", "Intern", "Administrative Staff"}
+CHAMBER_TASK_CATEGORIES = {"Legal Research", "Document Drafting", "Court Filing", "Hearing Preparation", "Client Follow-up", "Evidence Review", "Administrative Work", "Other"}
+CHAMBER_DOCUMENT_CATEGORIES = {"FIR", "Complaint", "Chargesheet", "Court Order", "Judgment", "Witness Statement", "Application", "Affidavit", "Evidence", "Other"}
+CASE_DOCUMENT_MAX_BYTES = 10 * 1024 * 1024
+
+
+def _normal_email(value: str) -> str:
+    return str(value or "").strip().lower()
+
+
+def _chamber_context(db: Session, email: str, create_owner: bool = False):
+    """Resolve the authenticated user's chamber and role; never trust client role claims."""
+    normalized = _normal_email(email)
+    chamber = db.query(db_models.AdvocateChamber).filter(db_models.AdvocateChamber.owner_email == normalized).first()
+    if chamber:
+        owner = db.query(db_models.ChamberMember).filter(
+            db_models.ChamberMember.chamber_id == chamber.id,
+            db_models.ChamberMember.email == normalized,
+        ).first()
+        if owner is None:
+            owner = db_models.ChamberMember(
+                chamber_id=chamber.id, email=normalized, full_name=chamber.name,
+                designation="Senior Advocate", role="Senior Advocate", status="active",
+                invited_by_email=normalized,
+            )
+            db.add(owner)
+            db.commit()
+        return chamber, owner
+
+    member = db.query(db_models.ChamberMember).filter(
+        db_models.ChamberMember.email == normalized,
+        db_models.ChamberMember.status == "active",
+    ).first()
+    if member:
+        chamber = db.query(db_models.AdvocateChamber).filter(db_models.AdvocateChamber.id == member.chamber_id).first()
+        if chamber:
+            return chamber, member
+
+    if not create_owner:
+        raise HTTPException(status_code=404, detail="No active chamber membership was found.")
+
+    lawyer = db.query(db_models.Lawyer).filter(db_models.Lawyer.email == normalized).first()
+    name = (lawyer.full_name if lawyer else None) or normalized.split("@", 1)[0]
+    chamber = db_models.AdvocateChamber(owner_email=normalized, name=f"{name}'s Chamber")
+    db.add(chamber)
+    try:
+        db.flush()
+        owner = db_models.ChamberMember(
+            chamber_id=chamber.id, email=normalized, full_name=name,
+            designation="Senior Advocate", role="Senior Advocate", status="active",
+            invited_by_email=normalized,
+        )
+        db.add(owner)
+        db.commit()
+        db.refresh(chamber)
+        db.refresh(owner)
+        return chamber, owner
+    except IntegrityError:
+        db.rollback()
+        chamber = db.query(db_models.AdvocateChamber).filter(db_models.AdvocateChamber.owner_email == normalized).first()
+        if chamber:
+            member = db.query(db_models.ChamberMember).filter(db_models.ChamberMember.chamber_id == chamber.id, db_models.ChamberMember.email == normalized).first()
+            if member:
+                return chamber, member
+        raise HTTPException(status_code=409, detail="The chamber was created concurrently. Reload and try again.")
+
+
+def _require_chamber_manager(member):
+    if member.role != "Senior Advocate":
+        raise HTTPException(status_code=403, detail="Only an authorised Senior Advocate can manage chamber access and allocations.")
+
+
+def _active_chamber_member(db: Session, chamber_id: str, email: str):
+    return db.query(db_models.ChamberMember).filter(
+        db_models.ChamberMember.chamber_id == chamber_id,
+        db_models.ChamberMember.email == _normal_email(email),
+        db_models.ChamberMember.status == "active",
+    ).first()
+
+
+def _assert_case_access(db: Session, chamber, member, owner_email: str, cnr: str):
+    owner_email = _normal_email(owner_email)
+    cnr = re.sub(r"[^A-Za-z0-9]", "", cnr).upper()
+    row = db.query(db_models.TrackedCase).filter(
+        db_models.TrackedCase.user_email == owner_email,
+        db_models.TrackedCase.cnr == cnr,
+    ).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="The linked case is not in Case Tracker.")
+    chamber_emails = {
+        item.email for item in db.query(db_models.ChamberMember).filter(
+            db_models.ChamberMember.chamber_id == chamber.id,
+            db_models.ChamberMember.status == "active",
+        ).all()
+    }
+    if owner_email not in chamber_emails:
+        raise HTTPException(status_code=403, detail="This case does not belong to an active chamber member.")
+    if member.role == "Senior Advocate":
+        return row
+    if member.role == "Administrative Staff":
+        raise HTTPException(status_code=403, detail="Administrative Staff cannot access case files or intelligence.")
+    if owner_email == member.email:
+        return row
+    allocation = db.query(db_models.ChamberCaseAllocation).filter(
+        db_models.ChamberCaseAllocation.chamber_id == chamber.id,
+        db_models.ChamberCaseAllocation.case_owner_email == owner_email,
+        db_models.ChamberCaseAllocation.case_cnr == cnr,
+        db_models.ChamberCaseAllocation.assignee_email == member.email,
+    ).first()
+    if not allocation:
+        raise HTTPException(status_code=403, detail="This matter has not been allocated to your chamber account.")
+    return row
+
+
+def _case_tracker_summary(row, current_email: str, restricted: bool = False) -> dict:
+    title = f"{row.petitioner} v. {row.respondent}"
+    if restricted:
+        title = "Restricted chamber matter"
+    return {
+        "case_owner_email": row.user_email,
+        "cnr": row.cnr,
+        "formatted_cnr": row.formatted_cnr,
+        "title": title,
+        "petitioner": None if restricted else row.petitioner,
+        "respondent": None if restricted else row.respondent,
+        "court_name": None if restricted else row.court_name,
+        "case_type": row.case_type,
+        "case_number": row.case_number,
+        "case_status": row.case_status,
+        "current_stage": row.current_stage,
+        "next_hearing_date": row.next_hearing_date,
+        "hearing_purpose": row.hearing_purpose,
+        "last_order_date": row.last_order_date,
+        "last_order_summary": None if restricted else row.last_order_summary,
+        "source": row.source,
+        "assigned_to": current_email if row.user_email == current_email else None,
+    }
+
+
+def _activity(db: Session, chamber_id: str, actor_email: str, event_type: str, target_id: str | None, summary: str):
+    db.add(db_models.ChamberActivity(
+        chamber_id=chamber_id, actor_email=_normal_email(actor_email), event_type=event_type,
+        target_id=target_id, summary=summary[:500],
+    ))
+
+
+def _encrypt_chamber_value(value: str) -> str:
+    key = str(settings.api_key_encryption_key or "").strip()
+    if not key:
+        raise HTTPException(status_code=503, detail="Private case storage is unavailable until API_KEY_ENCRYPTION_KEY is configured on the backend.")
+    from cryptography.fernet import Fernet
+    try:
+        return Fernet(key.encode("utf-8")).encrypt(value.encode("utf-8")).decode("utf-8")
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(status_code=503, detail="Private case storage requires a valid API_KEY_ENCRYPTION_KEY on the backend.") from exc
+
+
+def _decrypt_chamber_value(value: str) -> str:
+    key = str(settings.api_key_encryption_key or "").strip()
+    if not key:
+        raise HTTPException(status_code=503, detail="Private case storage is unavailable until API_KEY_ENCRYPTION_KEY is configured on the backend.")
+    from cryptography.fernet import Fernet, InvalidToken
+    try:
+        return Fernet(key.encode("utf-8")).decrypt(value.encode("utf-8")).decode("utf-8")
+    except (InvalidToken, ValueError, TypeError, UnicodeDecodeError) as exc:
+        logger.exception("Could not decrypt a private chamber record")
+        raise HTTPException(status_code=503, detail="This private record could not be decrypted. Verify the backend encryption key configuration.") from exc
+
+
+def _task_to_dict(task, restricted: bool = False) -> dict:
+    return {
+        "id": task.id, "title": _decrypt_chamber_value(task.title), "description": _decrypt_chamber_value(task.description) if task.description else "",
+        "case_owner_email": None if restricted else task.case_owner_email,
+        "case_cnr": task.case_cnr,
+        "category": task.category, "assignee_email": task.assignee_email,
+        "priority": task.priority, "status": task.status,
+        "due_at": task.due_at.isoformat() if task.due_at else None,
+        "created_by_email": task.created_by_email,
+        "created_at": task.created_at.isoformat(), "updated_at": task.updated_at.isoformat(),
+        "case_label": "Restricted matter" if restricted and task.case_cnr else (task.case_cnr or "Unlinked"),
+    }
+
+
+@app.get("/api/lawyer-workspace/chamber", tags=["Advocate Workspace"])
+def get_chamber(user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    chamber, member = _chamber_context(db, user_email, create_owner=True)
+    return {"id": chamber.id, "name": chamber.name, "owner_email": chamber.owner_email, "role": member.role, "member_status": member.status}
+
+
+@app.get("/api/lawyer-workspace/members", tags=["Advocate Workspace"])
+def list_chamber_members(user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    chamber, current = _chamber_context(db, user_email)
+    rows = db.query(db_models.ChamberMember).filter(db_models.ChamberMember.chamber_id == chamber.id).order_by(db_models.ChamberMember.created_at.asc()).all()
+    return [{"id": m.id, "email": m.email, "full_name": m.full_name, "designation": m.designation, "role": m.role, "status": m.status, "created_at": m.created_at.isoformat()} for m in rows if current.role == "Senior Advocate" or m.status == "active"]
+
+
+@app.post("/api/lawyer-workspace/invites", tags=["Advocate Workspace"])
+def create_chamber_invite(req: schemas.ChamberInviteCreate, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    chamber, member = _chamber_context(db, user_email)
+    _require_chamber_manager(member)
+    invite_email = _normal_email(req.email)
+    if "@" not in invite_email or invite_email == member.email:
+        raise HTTPException(status_code=400, detail="Enter a different, valid team member email.")
+    existing = db.query(db_models.ChamberMember).filter(db_models.ChamberMember.chamber_id == chamber.id, db_models.ChamberMember.email == invite_email).first()
+    if existing and existing.status != "inactive":
+        raise HTTPException(status_code=409, detail="This email is already an active member or has a pending invite.")
+    token = secrets.token_urlsafe(32)
+    row = db_models.ChamberInvite(
+        chamber_id=chamber.id, email=invite_email, role=req.role,
+        token_hash=hashlib.sha256(token.encode()).hexdigest(), expires_at=datetime.utcnow() + timedelta(days=7),
+        created_by_email=member.email,
+    )
+    if existing:
+        existing.full_name = req.full_name.strip()
+        existing.designation = req.designation.strip()
+        existing.role = req.role
+        existing.status = "invited"
+        existing.invited_by_email = member.email
+        existing.updated_at = datetime.utcnow()
+    else:
+        db.add(db_models.ChamberMember(
+            chamber_id=chamber.id, email=invite_email, full_name=req.full_name.strip(),
+            designation=req.designation.strip(), role=req.role, status="invited", invited_by_email=member.email,
+        ))
+    db.add(row)
+    _activity(db, chamber.id, member.email, "member_invited", invite_email, f"Invite created for {invite_email} ({req.role}).")
+    db.commit()
+    return {"ok": True, "email": invite_email, "role": req.role, "token": token, "expires_at": row.expires_at.isoformat(), "delivery": "copy_link"}
+
+
+@app.post("/api/lawyer-workspace/invites/accept", tags=["Advocate Workspace"])
+def accept_chamber_invite(req: schemas.ChamberInviteAccept, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    token_hash = hashlib.sha256(req.token.encode()).hexdigest()
+    invite = db.query(db_models.ChamberInvite).filter(db_models.ChamberInvite.token_hash == token_hash).first()
+    if not invite or invite.accepted_at or invite.revoked_at or invite.expires_at < datetime.utcnow():
+        raise HTTPException(status_code=404, detail="This invitation is invalid, expired, or already used.")
+    if _normal_email(user_email) != invite.email:
+        raise HTTPException(status_code=403, detail="Sign in with the email address this invitation was sent to.")
+    member = db.query(db_models.ChamberMember).filter(db_models.ChamberMember.chamber_id == invite.chamber_id, db_models.ChamberMember.email == invite.email).first()
+    if not member:
+        raise HTTPException(status_code=404, detail="The chamber membership invitation was not found.")
+    member.status = "active"
+    member.updated_at = datetime.utcnow()
+    invite.accepted_at = datetime.utcnow()
+    _activity(db, invite.chamber_id, member.email, "invite_accepted", member.id, f"{member.email} joined the chamber as {member.role}.")
+    db.commit()
+    return {"ok": True, "chamber_id": invite.chamber_id, "role": member.role}
+
+
+@app.patch("/api/lawyer-workspace/members/{member_id}", tags=["Advocate Workspace"])
+def update_chamber_member(member_id: str, req: schemas.ChamberMemberUpdate, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    chamber, current = _chamber_context(db, user_email)
+    _require_chamber_manager(current)
+    member = db.query(db_models.ChamberMember).filter(db_models.ChamberMember.id == member_id, db_models.ChamberMember.chamber_id == chamber.id).first()
+    if not member:
+        raise HTTPException(status_code=404, detail="Team member not found.")
+    if member.email == chamber.owner_email:
+        raise HTTPException(status_code=400, detail="The chamber owner role cannot be deactivated or reassigned.")
+    changes = req.model_dump(exclude_unset=True)
+    for key, value in changes.items():
+        setattr(member, key, value)
+    member.updated_at = datetime.utcnow()
+    _activity(db, chamber.id, current.email, "member_updated", member.id, f"Team access updated for {member.email}.")
+    db.commit()
+    return {"ok": True, "member_id": member.id, "status": member.status, "role": member.role}
+
+
+@app.get("/api/lawyer-workspace/cases", tags=["Advocate Workspace"])
+def list_chamber_cases(user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    chamber, member = _chamber_context(db, user_email)
+    if member.role == "Administrative Staff":
+        return []
+    current_email = member.email
+    if member.role == "Senior Advocate":
+        emails = [r.email for r in db.query(db_models.ChamberMember).filter(db_models.ChamberMember.chamber_id == chamber.id, db_models.ChamberMember.status == "active").all()]
+        rows = db.query(db_models.TrackedCase).filter(db_models.TrackedCase.user_email.in_(emails)).order_by(db_models.TrackedCase.updated_at.desc()).all() if emails else []
+    else:
+        allocations = db.query(db_models.ChamberCaseAllocation).filter(db_models.ChamberCaseAllocation.chamber_id == chamber.id, db_models.ChamberCaseAllocation.assignee_email == current_email).all()
+        rows = db.query(db_models.TrackedCase).filter(db_models.TrackedCase.user_email == current_email).order_by(db_models.TrackedCase.updated_at.desc()).all()
+        seen = {case.cnr for case in rows}
+        for allocation in allocations:
+            case = db.query(db_models.TrackedCase).filter(db_models.TrackedCase.user_email == allocation.case_owner_email, db_models.TrackedCase.cnr == allocation.case_cnr).first()
+            if case and case.cnr not in seen:
+                rows.append(case)
+                seen.add(case.cnr)
+    return [_case_tracker_summary(row, current_email) for row in rows]
+
+
+@app.get("/api/lawyer-workspace/allocations", tags=["Advocate Workspace"])
+def list_case_allocations(user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    chamber, member = _chamber_context(db, user_email)
+    query = db.query(db_models.ChamberCaseAllocation).filter(db_models.ChamberCaseAllocation.chamber_id == chamber.id)
+    if member.role != "Senior Advocate":
+        query = query.filter(db_models.ChamberCaseAllocation.assignee_email == member.email)
+    return [{"id": a.id, "case_owner_email": a.case_owner_email, "case_cnr": a.case_cnr, "assignee_email": a.assignee_email, "progress": a.progress, "created_at": a.created_at.isoformat()} for a in query.order_by(db_models.ChamberCaseAllocation.created_at.desc()).all()]
+
+
+@app.post("/api/lawyer-workspace/allocations", tags=["Advocate Workspace"])
+def allocate_case(req: schemas.ChamberCaseAllocationCreate, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    chamber, member = _chamber_context(db, user_email)
+    _require_chamber_manager(member)
+    assignee_email = _normal_email(req.assignee_email)
+    assignee = _active_chamber_member(db, chamber.id, assignee_email)
+    if not assignee or assignee.role == "Senior Advocate":
+        raise HTTPException(status_code=400, detail="Select an active non-owner chamber member.")
+    row = _assert_case_access(db, chamber, member, req.case_owner_email, req.case_cnr)
+    clean_cnr = re.sub(r"[^A-Za-z0-9]", "", req.case_cnr).upper()
+    allocation = db.query(db_models.ChamberCaseAllocation).filter(
+        db_models.ChamberCaseAllocation.chamber_id == chamber.id,
+        db_models.ChamberCaseAllocation.case_owner_email == row.user_email,
+        db_models.ChamberCaseAllocation.case_cnr == clean_cnr,
+        db_models.ChamberCaseAllocation.assignee_email == assignee_email,
+    ).first()
+    if not allocation:
+        allocation = db_models.ChamberCaseAllocation(
+            chamber_id=chamber.id, case_owner_email=row.user_email, case_cnr=clean_cnr,
+            assignee_email=assignee_email, assigned_by_email=member.email,
+        )
+        db.add(allocation)
+    _activity(db, chamber.id, member.email, "case_allocated", allocation.id if allocation.id else None, f"Matter {clean_cnr} allocated to {assignee_email}.")
+    db.commit()
+    return {"ok": True, "case_owner_email": row.user_email, "case_cnr": clean_cnr, "assignee_email": assignee_email}
+
+
+@app.get("/api/lawyer-workspace/tasks", tags=["Advocate Workspace"])
+def list_chamber_tasks(
+    case_cnr: str | None = Query(default=None), case_owner_email: str | None = Query(default=None), assignee_email: str | None = Query(default=None),
+    priority: str | None = Query(default=None), status: str | None = Query(default=None),
+    user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db),
+):
+    chamber, member = _chamber_context(db, user_email)
+    query = db.query(db_models.ChamberTask).filter(db_models.ChamberTask.chamber_id == chamber.id)
+    if member.role == "Administrative Staff":
+        query = query.filter(db_models.ChamberTask.category == "Administrative Work")
+    elif member.role != "Senior Advocate":
+        query = query.filter(or_(db_models.ChamberTask.assignee_email == member.email, db_models.ChamberTask.created_by_email == member.email))
+    if case_cnr:
+        query = query.filter(db_models.ChamberTask.case_cnr == re.sub(r"[^A-Za-z0-9]", "", case_cnr).upper())
+    if case_owner_email:
+        query = query.filter(db_models.ChamberTask.case_owner_email == _normal_email(case_owner_email))
+    if assignee_email and member.role == "Senior Advocate":
+        query = query.filter(db_models.ChamberTask.assignee_email == _normal_email(assignee_email))
+    if priority:
+        query = query.filter(db_models.ChamberTask.priority == priority)
+    if status:
+        query = query.filter(db_models.ChamberTask.status == status)
+    tasks = query.order_by(db_models.ChamberTask.due_at.asc().nullslast(), db_models.ChamberTask.created_at.desc()).all()
+    return [_task_to_dict(task, restricted=member.role == "Administrative Staff") for task in tasks]
+
+
+@app.post("/api/lawyer-workspace/tasks", tags=["Advocate Workspace"])
+def create_chamber_task(req: schemas.ChamberTaskCreate, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    chamber, member = _chamber_context(db, user_email)
+    if member.role == "Administrative Staff" and req.category != "Administrative Work":
+        raise HTTPException(status_code=403, detail="Administrative Staff can create only administrative tasks.")
+    assignee_email = _normal_email(req.assignee_email)
+    if member.role != "Senior Advocate" and assignee_email != member.email:
+        raise HTTPException(status_code=403, detail="You can create tasks only for yourself.")
+    assignee = _active_chamber_member(db, chamber.id, assignee_email)
+    if not assignee:
+        raise HTTPException(status_code=400, detail="Assign the task to an active chamber member.")
+    owner_email = _normal_email(req.case_owner_email) if req.case_owner_email else None
+    case_cnr = re.sub(r"[^A-Za-z0-9]", "", req.case_cnr).upper() if req.case_cnr else None
+    if case_cnr:
+        _assert_case_access(db, chamber, member, owner_email or "", case_cnr)
+        if assignee.role != "Senior Advocate":
+            assigned = db.query(db_models.ChamberCaseAllocation).filter(
+                db_models.ChamberCaseAllocation.chamber_id == chamber.id,
+                db_models.ChamberCaseAllocation.case_owner_email == owner_email,
+                db_models.ChamberCaseAllocation.case_cnr == case_cnr,
+                db_models.ChamberCaseAllocation.assignee_email == assignee.email,
+            ).first()
+            if not assigned and member.role == "Senior Advocate":
+                raise HTTPException(status_code=400, detail="Allocate this matter to the assignee before linking a case task.")
+    due_at = req.due_at
+    if due_at and due_at.tzinfo:
+        due_at = due_at.astimezone(timezone.utc).replace(tzinfo=None)
+    task = db_models.ChamberTask(
+        chamber_id=chamber.id, case_owner_email=owner_email, case_cnr=case_cnr,
+        title=_encrypt_chamber_value(req.title.strip()), description=_encrypt_chamber_value(req.description.strip()) if req.description.strip() else "", category=req.category,
+        assignee_email=assignee_email, priority=req.priority, status="Pending", due_at=due_at,
+        created_by_email=member.email,
+    )
+    db.add(task)
+    db.flush()
+    _activity(db, chamber.id, member.email, "task_created", task.id, f"A {req.category.lower()} task was created.")
+    db.commit()
+    db.refresh(task)
+    return _task_to_dict(task, restricted=member.role == "Administrative Staff")
+
+
+@app.patch("/api/lawyer-workspace/tasks/{task_id}", tags=["Advocate Workspace"])
+def update_chamber_task(task_id: str, req: schemas.ChamberTaskUpdate, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    chamber, member = _chamber_context(db, user_email)
+    task = db.query(db_models.ChamberTask).filter(db_models.ChamberTask.id == task_id, db_models.ChamberTask.chamber_id == chamber.id).first()
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found.")
+    is_manager = member.role == "Senior Advocate"
+    is_assignee = task.assignee_email == member.email
+    is_admin = member.role == "Administrative Staff" and task.category == "Administrative Work"
+    if not (is_manager or is_assignee or is_admin):
+        raise HTTPException(status_code=403, detail="You do not have permission to update this task.")
+    changes = req.model_dump(exclude_unset=True)
+    if not is_manager and any(key != "status" for key in changes):
+        raise HTTPException(status_code=403, detail="Only a Senior Advocate can change task details or assignment.")
+    if "assignee_email" in changes:
+        new_member = _active_chamber_member(db, chamber.id, changes["assignee_email"])
+        if not new_member:
+            raise HTTPException(status_code=400, detail="Assign the task to an active chamber member.")
+        changes["assignee_email"] = new_member.email
+    if "title" in changes and changes["title"] is not None:
+        changes["title"] = _encrypt_chamber_value(changes["title"].strip())
+    if "description" in changes and changes["description"] is not None:
+        changes["description"] = _encrypt_chamber_value(changes["description"].strip()) if changes["description"].strip() else ""
+    for key, value in changes.items():
+        setattr(task, key, value)
+    task.updated_at = datetime.utcnow()
+    _activity(db, chamber.id, member.email, "task_updated", task.id, f"Task status/details updated ({task.status}).")
+    db.commit()
+    db.refresh(task)
+    return _task_to_dict(task, restricted=member.role == "Administrative Staff")
+
+
+@app.get("/api/lawyer-workspace/activity", tags=["Advocate Workspace"])
+def list_chamber_activity(user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    chamber, member = _chamber_context(db, user_email)
+    query = db.query(db_models.ChamberActivity).filter(db_models.ChamberActivity.chamber_id == chamber.id)
+    if member.role != "Senior Advocate":
+        query = query.filter(db_models.ChamberActivity.actor_email == member.email)
+    return [{"id": row.id, "actor_email": row.actor_email, "event_type": row.event_type, "summary": row.summary, "created_at": row.created_at.isoformat()} for row in query.order_by(db_models.ChamberActivity.created_at.desc()).limit(50).all()]
+
+
+def _intelligence_document_dict(row, latest_review=None):
+    extracted = _decrypt_chamber_value(row.extracted_text) if row.extracted_text else ""
+    return {
+        "id": row.id, "case_owner_email": row.case_owner_email, "case_cnr": row.case_cnr,
+        "logical_key": row.logical_key, "version": row.version, "category": row.category,
+        "filename": _decrypt_chamber_value(row.filename), "content_type": row.content_type, "size": row.size,
+        "sha256": row.sha256, "extracted_characters": len(extracted),
+        "has_extracted_text": bool(extracted.strip()),
+        "uploaded_by_email": row.uploaded_by_email, "created_at": row.created_at.isoformat(),
+        "latest_review": latest_review,
+    }
+
+
+@app.get("/api/lawyer-workspace/intelligence/cases/{case_owner_email}/{case_cnr}", tags=["Case Intelligence"])
+def get_case_intelligence(case_owner_email: str, case_cnr: str, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    chamber, member = _chamber_context(db, user_email)
+    case = _assert_case_access(db, chamber, member, case_owner_email, case_cnr)
+    documents = db.query(db_models.CaseIntelligenceDocument).filter(
+        db_models.CaseIntelligenceDocument.chamber_id == chamber.id,
+        db_models.CaseIntelligenceDocument.case_owner_email == case.user_email,
+        db_models.CaseIntelligenceDocument.case_cnr == case.cnr,
+    ).order_by(db_models.CaseIntelligenceDocument.created_at.desc()).all()
+    document_rows = []
+    for document in documents:
+        review = db.query(db_models.ChamberDocumentReview).filter(db_models.ChamberDocumentReview.document_id == document.id).order_by(db_models.ChamberDocumentReview.created_at.desc()).first()
+        last_review = {"status": review.status, "comments": _decrypt_chamber_value(review.comments) if review.comments else "", "reviewer_email": review.reviewer_email, "assigned_to_email": review.assigned_to_email, "created_at": review.created_at.isoformat()} if review else None
+        document_rows.append(_intelligence_document_dict(document, last_review))
+    reports = db.query(db_models.CaseIntelligenceReport).filter(
+        db_models.CaseIntelligenceReport.chamber_id == chamber.id,
+        db_models.CaseIntelligenceReport.case_owner_email == case.user_email,
+        db_models.CaseIntelligenceReport.case_cnr == case.cnr,
+    ).order_by(db_models.CaseIntelligenceReport.created_at.desc()).limit(10).all()
+    notes = db.query(db_models.CaseIntelligenceNote).filter(
+        db_models.CaseIntelligenceNote.chamber_id == chamber.id,
+        db_models.CaseIntelligenceNote.case_owner_email == case.user_email,
+        db_models.CaseIntelligenceNote.case_cnr == case.cnr,
+    ).order_by(db_models.CaseIntelligenceNote.created_at.desc()).all()
+    return {
+        "case": _case_tracker_summary(case, member.email),
+        "documents": document_rows,
+        "reports": [{"id": report.id, "created_at": report.created_at.isoformat(), "created_by_email": report.created_by_email, "analysis": json.loads(_decrypt_chamber_value(report.analysis_json)), "source_document_ids": json.loads(report.source_document_ids or "[]")} for report in reports],
+        "notes": [{"id": note.id, "note_type": note.note_type, "title": _decrypt_chamber_value(note.title), "content": _decrypt_chamber_value(note.content), "document_id": note.document_id, "created_by_email": note.created_by_email, "created_at": note.created_at.isoformat()} for note in notes],
+    }
+
+
+@app.post("/api/lawyer-workspace/intelligence/cases/{case_owner_email}/{case_cnr}/documents", tags=["Case Intelligence"])
+async def upload_case_intelligence_document(
+    case_owner_email: str, case_cnr: str, file: UploadFile = File(...),
+    category: str = Query(default="Other"), logical_key: str | None = Query(default=None),
+    user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db),
+):
+    chamber, member = _chamber_context(db, user_email)
+    case = _assert_case_access(db, chamber, member, case_owner_email, case_cnr)
+    if category not in CHAMBER_DOCUMENT_CATEGORIES:
+        raise HTTPException(status_code=400, detail="Select a supported case document category.")
+    filename = Path(file.filename or "case-document").name[:255]
+    ext = Path(filename).suffix.lower()
+    mime = (file.content_type or "application/octet-stream").lower()
+    allowed = {".pdf": "application/pdf", ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".txt": "text/plain"}
+    if ext not in allowed:
+        raise HTTPException(status_code=415, detail="Upload a PDF, DOCX, or plain-text case document.")
+    content = await file.read(CASE_DOCUMENT_MAX_BYTES + 1)
+    if not content or len(content) > CASE_DOCUMENT_MAX_BYTES:
+        raise HTTPException(status_code=413, detail="Case documents must be between 1 byte and 10 MB.")
+    if ext == ".txt":
+        try:
+            extracted_text = content.decode("utf-8")[:CHAT_ATTACHMENT_TEXT_LIMIT]
+        except UnicodeDecodeError:
+            raise HTTPException(status_code=415, detail="Text files must be UTF-8 encoded.")
+    else:
+        try:
+            extracted_text = _extract_chat_attachment(filename, allowed[ext], content)
+        except Exception as exc:
+            raise HTTPException(status_code=422, detail=f"Text extraction failed: {exc}")
+    key = logical_key or str(uuid.uuid4())
+    previous = db.query(db_models.CaseIntelligenceDocument).filter(
+        db_models.CaseIntelligenceDocument.chamber_id == chamber.id,
+        db_models.CaseIntelligenceDocument.logical_key == key,
+    ).order_by(db_models.CaseIntelligenceDocument.version.desc()).first()
+    if logical_key and previous and (previous.case_cnr != case.cnr or previous.case_owner_email != case.user_email):
+        raise HTTPException(status_code=400, detail="A document version key cannot be moved to another matter.")
+    row = db_models.CaseIntelligenceDocument(
+        chamber_id=chamber.id, case_owner_email=case.user_email, case_cnr=case.cnr,
+        logical_key=key, version=(previous.version + 1 if previous else 1), category=category,
+        filename=_encrypt_chamber_value(filename), content_type=allowed[ext], size=len(content),
+        sha256=hashlib.sha256(content).hexdigest(), content=_encrypt_chamber_value(base64.b64encode(content).decode("ascii")).encode("utf-8"),
+        extracted_text=_encrypt_chamber_value(extracted_text), uploaded_by_email=member.email,
+    )
+    db.add(row)
+    db.flush()
+    _activity(db, chamber.id, member.email, "document_uploaded", row.id, f"Uploaded a {category.lower()} source document (version {row.version}) for matter {case.cnr}.")
+    db.commit()
+    db.refresh(row)
+    return _intelligence_document_dict(row)
+
+
+@app.get("/api/lawyer-workspace/intelligence/documents/{document_id}/download", tags=["Case Intelligence"])
+def download_case_intelligence_document(document_id: str, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    chamber, member = _chamber_context(db, user_email)
+    document = db.query(db_models.CaseIntelligenceDocument).filter(db_models.CaseIntelligenceDocument.id == document_id, db_models.CaseIntelligenceDocument.chamber_id == chamber.id).first()
+    if not document:
+        raise HTTPException(status_code=404, detail="Document not found.")
+    _assert_case_access(db, chamber, member, document.case_owner_email, document.case_cnr)
+    filename = _decrypt_chamber_value(document.filename)
+    safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", filename)
+    try:
+        raw_content = base64.b64decode(_decrypt_chamber_value(document.content.decode("utf-8")), validate=True)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="The private source document could not be decrypted.") from exc
+    return Response(content=raw_content, media_type=document.content_type, headers={"Content-Disposition": f'attachment; filename="{safe_name}"', "Cache-Control": "private, no-store"})
+
+
+@app.delete("/api/lawyer-workspace/intelligence/documents/{document_id}", tags=["Case Intelligence"])
+def delete_case_intelligence_document(document_id: str, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    chamber, member = _chamber_context(db, user_email)
+    _require_chamber_manager(member)
+    document = db.query(db_models.CaseIntelligenceDocument).filter(db_models.CaseIntelligenceDocument.id == document_id, db_models.CaseIntelligenceDocument.chamber_id == chamber.id).first()
+    if not document:
+        raise HTTPException(status_code=404, detail="Document not found.")
+    _assert_case_access(db, chamber, member, document.case_owner_email, document.case_cnr)
+    linked_reports = db.query(db_models.CaseIntelligenceReport).filter(
+        db_models.CaseIntelligenceReport.chamber_id == chamber.id,
+        db_models.CaseIntelligenceReport.case_owner_email == document.case_owner_email,
+        db_models.CaseIntelligenceReport.case_cnr == document.case_cnr,
+    ).all()
+    deleted_reports = 0
+    for report in linked_reports:
+        try:
+            if document.id in json.loads(report.source_document_ids or "[]"):
+                db.delete(report)
+                deleted_reports += 1
+        except (TypeError, json.JSONDecodeError):
+            continue
+    for note in db.query(db_models.CaseIntelligenceNote).filter(db_models.CaseIntelligenceNote.document_id == document.id).all():
+        note.document_id = None
+    _activity(db, chamber.id, member.email, "document_deleted", document.id, f"Removed a case source document from matter {document.case_cnr}.")
+    db.delete(document)
+    db.commit()
+    return {"ok": True, "deleted_derived_reports": deleted_reports}
+
+
+@app.post("/api/lawyer-workspace/intelligence/documents/{document_id}/reviews", tags=["Case Intelligence"])
+def review_case_document(document_id: str, req: schemas.ChamberDocumentReviewCreate, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    chamber, member = _chamber_context(db, user_email)
+    document = db.query(db_models.CaseIntelligenceDocument).filter(db_models.CaseIntelligenceDocument.id == document_id, db_models.CaseIntelligenceDocument.chamber_id == chamber.id).first()
+    if not document:
+        raise HTTPException(status_code=404, detail="Document not found.")
+    _assert_case_access(db, chamber, member, document.case_owner_email, document.case_cnr)
+    assigned_to = _normal_email(req.assigned_to_email) if req.assigned_to_email else None
+    prior_review = db.query(db_models.ChamberDocumentReview).filter(db_models.ChamberDocumentReview.document_id == document.id).order_by(db_models.ChamberDocumentReview.created_at.desc()).first()
+    if req.status != "pending" and member.role != "Senior Advocate" and (not prior_review or prior_review.assigned_to_email != member.email):
+        raise HTTPException(status_code=403, detail="Only the assigned reviewer or a Senior Advocate can complete this review.")
+    if req.status != "pending" and prior_review and prior_review.assigned_to_email and prior_review.assigned_to_email != member.email and member.role != "Senior Advocate":
+        raise HTTPException(status_code=403, detail="This document review is assigned to another chamber member.")
+    if assigned_to:
+        _require_chamber_manager(member)
+        if not _active_chamber_member(db, chamber.id, assigned_to):
+            raise HTTPException(status_code=400, detail="The assigned reviewer is not an active chamber member.")
+    review = db_models.ChamberDocumentReview(document_id=document.id, reviewer_email=member.email, assigned_to_email=assigned_to, status=req.status, comments=_encrypt_chamber_value(req.comments.strip()) if req.comments.strip() else "")
+    db.add(review)
+    _activity(db, chamber.id, member.email, "document_reviewed", document.id, f"A case document review was recorded: {req.status}.")
+    db.commit()
+    db.refresh(review)
+    return {"id": review.id, "document_id": review.document_id, "status": review.status, "comments": req.comments.strip(), "reviewer_email": review.reviewer_email, "assigned_to_email": review.assigned_to_email, "created_at": review.created_at.isoformat()}
+
+
+@app.get("/api/lawyer-workspace/intelligence/cases/{case_owner_email}/{case_cnr}/chronology", tags=["Case Intelligence"])
+def get_case_chronology(case_owner_email: str, case_cnr: str, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    chamber, member = _chamber_context(db, user_email)
+    case = _assert_case_access(db, chamber, member, case_owner_email, case_cnr)
+    documents = db.query(db_models.CaseIntelligenceDocument).filter(
+        db_models.CaseIntelligenceDocument.chamber_id == chamber.id,
+        db_models.CaseIntelligenceDocument.case_owner_email == case.user_email,
+        db_models.CaseIntelligenceDocument.case_cnr == case.cnr,
+    ).order_by(db_models.CaseIntelligenceDocument.created_at.asc()).all()
+    events = []
+    date_pattern = re.compile(r"(?<!\d)(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{4})(?!\d)", re.IGNORECASE)
+    for document in documents:
+        text_value = _decrypt_chamber_value(document.extracted_text) if document.extracted_text else ""
+        for match in date_pattern.finditer(text_value):
+            start, end = max(0, match.start() - 100), min(len(text_value), match.end() + 180)
+            events.append({"date_text": match.group(0), "description": " ".join(text_value[start:end].split()), "source_document_id": document.id, "source_document": document.filename, "verification": "Date mentioned in uploaded document; verify against the original."})
+    return {"events": events[:250], "date_notice": "Dates are extracted as written and are not normalized or independently verified. No date is inferred when a document does not state one."}
+
+
+@app.post("/api/lawyer-workspace/intelligence/cases/{case_owner_email}/{case_cnr}/analyze", tags=["Case Intelligence"])
+async def analyze_case_intelligence(case_owner_email: str, case_cnr: str, req: schemas.CaseIntelligenceAnalyzeRequest, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    chamber, member = _chamber_context(db, user_email)
+    case = _assert_case_access(db, chamber, member, case_owner_email, case_cnr)
+    case_record = {
+        "CNR": case.formatted_cnr, "case_type": case.case_type, "case_number": case.case_number,
+        "court": case.court_name, "parties": f"{case.petitioner} v. {case.respondent}",
+        "current_stage": case.current_stage, "next_hearing_date": case.next_hearing_date,
+        "hearing_purpose": case.hearing_purpose, "last_order_date": case.last_order_date,
+        "last_order_summary": case.last_order_summary, "source": case.source,
+    }
+    context_parts = ["CASE TRACKER RECORD (source: existing tracked case record):\n" + json.dumps(case_record, ensure_ascii=False)]
+    documents = []
+    if req.document_ids:
+        documents = db.query(db_models.CaseIntelligenceDocument).filter(
+            db_models.CaseIntelligenceDocument.chamber_id == chamber.id,
+            db_models.CaseIntelligenceDocument.case_owner_email == case.user_email,
+            db_models.CaseIntelligenceDocument.case_cnr == case.cnr,
+            db_models.CaseIntelligenceDocument.id.in_(req.document_ids),
+        ).all()
+        if len(documents) != len(set(req.document_ids)):
+            raise HTTPException(status_code=404, detail="One or more selected case documents were not found.")
+        remaining = 42_000
+        for document in documents:
+            text_value = (_decrypt_chamber_value(document.extracted_text) if document.extracted_text else "").strip()
+            if not text_value:
+                continue
+            excerpt = text_value[:remaining]
+            context_parts.append(f"UPLOADED DOCUMENT: {document.filename} | category: {document.category} | stored SHA-256: {document.sha256}\n{excerpt}")
+            remaining -= len(excerpt)
+            if remaining <= 0:
+                break
+    context = "\n\n".join(context_parts)
+    query = (
+        "Prepare an advocate-review case intelligence report from the supplied case record and selected documents. "
+        "Separate extracted record facts from your analysis. Identify background, parties, allegations, material facts, "
+        "procedural history, current stage, pending issues, potential legal issues, arguments for each side, missing information, "
+        "and any potentially relevant Indian statutory provisions. Do not invent dates, facts, case citations, quotations, provisions, "
+        "judicial outcomes, or legal conclusions. If support is missing, say so. For every proposed legal source distinguish verified registry sources "
+        "from unverified suggestions. State clearly that an advocate must review all analysis."
+    )
+    from llm.chain import run_analysis_pipeline
+    try:
+        response = await run_analysis_pipeline(query=query, model_preference="quick", ephemeral_context=context)
+    except QuickModelUnavailableError as exc:
+        raise HTTPException(status_code=429, detail={"code": "QUICK_MODEL_UNAVAILABLE", "message": str(exc)})
+    except Exception as exc:
+        logger.exception("Case intelligence analysis failed for %s", case.cnr)
+        raise HTTPException(status_code=502, detail="Case intelligence could not complete. Check the configured analysis service and try again.") from exc
+    report = response.model_dump(mode="json")
+    row = db_models.CaseIntelligenceReport(
+        chamber_id=chamber.id, case_owner_email=case.user_email, case_cnr=case.cnr,
+        report_kind="case_analysis", source_document_ids=json.dumps([document.id for document in documents]),
+        analysis_json=_encrypt_chamber_value(json.dumps(report, ensure_ascii=False)), created_by_email=member.email,
+    )
+    db.add(row)
+    _activity(db, chamber.id, member.email, "case_analysis_created", row.id, f"Case analysis generated for {case.cnr} from {len(documents)} selected document(s).")
+    db.commit()
+    return {"id": row.id, "created_at": row.created_at.isoformat(), "created_by_email": member.email, "source_document_ids": [document.id for document in documents], "analysis": report, "review_notice": "AI-assisted research only. Verify each proposition and source against the original record and authoritative law."}
+
+
+@app.post("/api/lawyer-workspace/intelligence/cases/{case_owner_email}/{case_cnr}/notes", tags=["Case Intelligence"])
+def create_case_intelligence_note(case_owner_email: str, case_cnr: str, req: schemas.CaseIntelligenceNoteCreate, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    chamber, member = _chamber_context(db, user_email)
+    case = _assert_case_access(db, chamber, member, case_owner_email, case_cnr)
+    if req.document_id:
+        document = db.query(db_models.CaseIntelligenceDocument).filter(
+            db_models.CaseIntelligenceDocument.id == req.document_id,
+            db_models.CaseIntelligenceDocument.chamber_id == chamber.id,
+            db_models.CaseIntelligenceDocument.case_owner_email == case.user_email,
+            db_models.CaseIntelligenceDocument.case_cnr == case.cnr,
+        ).first()
+        if not document:
+            raise HTTPException(status_code=404, detail="The selected source document does not belong to this case.")
+    note = db_models.CaseIntelligenceNote(
+        chamber_id=chamber.id, case_owner_email=case.user_email, case_cnr=case.cnr,
+        document_id=req.document_id, note_type=req.note_type, title=_encrypt_chamber_value(req.title.strip()),
+        content=_encrypt_chamber_value(req.content.strip()), created_by_email=member.email,
+    )
+    db.add(note)
+    db.flush()
+    _activity(db, chamber.id, member.email, "case_note_created", note.id, f"A {req.note_type.replace('_', ' ')} note was added to matter {case.cnr}.")
+    db.commit()
+    db.refresh(note)
+    return {"id": note.id, "note_type": note.note_type, "title": note.title, "content": req.content.strip(), "document_id": note.document_id, "created_by_email": note.created_by_email, "created_at": note.created_at.isoformat()}
+
+
+@app.delete("/api/lawyer-workspace/intelligence/notes/{note_id}", tags=["Case Intelligence"])
+def delete_case_intelligence_note(note_id: str, user_email: str = Depends(get_current_user_email), db: Session = Depends(get_db)):
+    chamber, member = _chamber_context(db, user_email)
+    note = db.query(db_models.CaseIntelligenceNote).filter(db_models.CaseIntelligenceNote.id == note_id, db_models.CaseIntelligenceNote.chamber_id == chamber.id).first()
+    if not note:
+        raise HTTPException(status_code=404, detail="Note not found.")
+    _assert_case_access(db, chamber, member, note.case_owner_email, note.case_cnr)
+    if member.role != "Senior Advocate" and note.created_by_email != member.email:
+        raise HTTPException(status_code=403, detail="Only the note author or Senior Advocate can delete this note.")
+    if member.role != "Senior Advocate" and note.created_by_email != member.email:
+        raise HTTPException(status_code=403, detail="You can remove only your own note.")
+    db.delete(note)
+    db.commit()
+    return {"ok": True}
 
 
 # ═══════════════════════════════════════════════════════════════════════════
