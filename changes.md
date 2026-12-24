@@ -1,3 +1,12 @@
+# [2026-12-24] - Updated Lawyer Legal Drafts Page Wording
+
+### Changes
+- Changed the lawyer drafting page heading from “AI-Assisted Drafting” to “Legal Drafts.”
+- Updated the page, generated-draft, and print/PDF disclaimers to say: “Legal drafts are starting points only. Always review and verify before use in any legal proceeding.”
+
+### Considerations
+- Draft generation and document workflows are unchanged; the edits update labels and disclaimer wording only.
+
 # [2026-12-24] - Renamed Drafting Navigation Labels
 
 ### Changes
