@@ -2235,3 +2235,12 @@ This document tracks all changes made to the TRANA codebase, the context/reasoni
 
 ### Considerations
 - The scene is referenced only by the homepage background rule; no page content, navigation, or other backgrounds changed.
+
+# [2026-12-24] - Show the Chamber Owner Name in Chamber Management
+
+### Changes
+- Updated the “Your chamber” heading to use the chamber owner’s name followed by “’s Chamber”, instead of displaying an email address as the chamber name.
+- Added fallbacks for older chamber records whose stored chamber/member name may be missing or email-shaped.
+
+### Considerations
+- This changes only the chamber heading. Email addresses remain available in member management and assignment workflows where they are used to identify accounts.
